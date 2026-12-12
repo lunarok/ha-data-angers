@@ -9,7 +9,8 @@
 
 Une intégration Home Assistant qui rassemble les données publiques utiles au quotidien sur **Angers Loire Métropole** (29 communes), à partir du portail [data.angers.fr](https://data.angers.fr).
 
-> **État : en développement.** La 0.4.0 ajoute les transports Irigo : prochains passages en temps réel à vos arrêts et perturbations.
+**État : en développement.** La 0.4.0 ajoute les transports Irigo : prochains passages en temps réel à vos arrêts et perturbations.
+
 
 ## Fonctionnalités
 
@@ -23,7 +24,8 @@ Une intégration Home Assistant qui rassemble les données publiques utiles au q
 | Transports Irigo | 0.4 | Prochains passages à vos arrêts (temps réel), perturbations sur vos lignes. |
 | Parkings, travaux, ZFE | 0.5 | Places libres, chantiers à proximité, présence dans la ZFE. |
 | Cartes Qualité de l'air et Pollen | 0.3.5 | Cartes Lovelace fournies avec l'intégration, une par appareil : qualité de l'air et épisodes de pollution ; pollen et pollinarium. |
-| Autres cartes du tableau de bord | à venir | Une carte pour les autres types d'appareil (déchets, Irigo…). |
+| Carte Déchets | 0.3.6 | Prochaine collecte de chaque bac, puis les suivantes, et la déchèterie (ouverte ou fermée, horaires du jour). |
+| Autres cartes du tableau de bord | à venir | Une carte pour les autres types d'appareil (Irigo…). |
 
 Déchets, Qualité de l'air et Pollen sont des appareils du même lieu. Les transports Irigo sont un autre type d'appareil, un par arrêt suivi.
 
@@ -193,14 +195,16 @@ actions:
 
 L'intégration fournit une carte par type d'appareil, chargée automatiquement (rien à ajouter dans **Ressources**). Dans un tableau de bord : **Ajouter une carte**, cherchez **Data Angers**, puis choisissez le lieu. Chaque carte trouve seule les capteurs de son appareil ; son titre est le nom de l'appareil, sauf si vous en saisissez un.
 
+- **Data Angers — Waste** : prochaine collecte de chaque bac (aujourd'hui, demain, le jour de la semaine ou dans combien de jours), les dates suivantes, une étiquette quand une collecte est décalée, et la déchèterie : ouverte ou fermée, prochaine ouverture ou fermeture, horaires du jour.
 - **Data Angers — Air quality** : indice aujourd'hui et demain dans sa couleur officielle, chaque polluant sur une barre à 6 niveaux, et un bandeau quand un épisode de pollution (information ou alerte) est annoncé.
 - **Data Angers — Pollen** : indice aujourd'hui et demain, chaque pollen sur une barre à 6 niveaux avec sa concentration, l'alerte pollen et les espèces en émission au pollinarium d'Angers.
 
 ```yaml
-type: custom:data-angers-air-card   # ou custom:data-angers-pollen-card
+type: custom:data-angers-air-card   # ou data-angers-pollen-card, data-angers-waste-card
 entry: <le lieu, choisi dans l'éditeur visuel>
-show_tomorrow: true
+show_tomorrow: true                 # cartes Qualité de l'air et Pollen
 show_pollinarium: true              # carte Pollen seulement
+show_recycling_centre: true         # carte Déchets seulement
 ```
 
 Après une mise à jour, rechargez la page (Ctrl+F5) si une carte ne change pas.
