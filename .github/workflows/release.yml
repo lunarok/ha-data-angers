@@ -1,6 +1,9 @@
 name: Release
 
-# Actions > Release > Run workflow (on main), no input needed:
+# Runs by itself when a pull request that bumps "version" in manifest.json is
+# merged into main (a push to main touching manifest.json whose version has no
+# tag yet). It can also be started by hand: Actions > Release > Run workflow
+# (on main), no input needed:
 #   1. reads "version" from manifest.json (bumped beforehand in a pull request)
 #      and refuses a version that is already released,
 #   2. runs the full validation (hassfest, HACS, ruff, tests),
@@ -12,6 +15,10 @@ name: Release
 # The workflow never commits: main only changes through reviewed pull requests.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - custom_components/data_angers/manifest.json
   workflow_dispatch:
     inputs:
       draft:
@@ -50,6 +57,10 @@ jobs:
             exit 1
           fi
           if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+              echo "v$version is already released: nothing to publish."
+              exit 0
+            fi
             echo "::error::v$version is already released. Bump the version in manifest.json first."
             exit 1
           fi
@@ -58,11 +69,13 @@ jobs:
 
   validate:
     needs: version
+    if: needs.version.outputs.tag != ''
     uses: ./.github/workflows/validate.yml
 
   release:
     name: Tag and publish
     needs: [version, validate]
+    if: needs.version.outputs.tag != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -76,7 +89,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
-          DRAFT: ${{ inputs.draft }}
+          DRAFT: ${{ inputs.draft || false }}
         run: |
           python3 scripts/release_notes.py "$TAG" > notes.md
           args=(--target "$GITHUB_SHA" --title "Data Angers $TAG" --notes-file notes.md --generate-notes)
