@@ -7,23 +7,30 @@ from dataclasses import dataclass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import Address, DataAngersClient
 from .const import (
     CONF_ADDRESS,
     CONF_MODULES,
+    CONF_POLLEN_SPECIES,
     CONF_RECYCLING_CENTRE,
+    MODULE_AIR,
     MODULE_WASTE,
     NEAREST_CENTRE,
 )
-from .coordinator import CollectionCoordinator, RecyclingCoordinator
+from .coordinator import (
+    AirQualityCoordinator,
+    CollectionCoordinator,
+    PollenCoordinator,
+    RecyclingCoordinator,
+)
 
-WASTE_PLATFORMS: list[Platform] = [
-    Platform.BINARY_SENSOR,
-    Platform.CALENDAR,
-    Platform.SENSOR,
-]
+MODULE_PLATFORMS: dict[str, list[Platform]] = {
+    MODULE_WASTE: [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR],
+    MODULE_AIR: [Platform.BINARY_SENSOR, Platform.SENSOR],
+}
 
 
 @dataclass
@@ -35,13 +42,20 @@ class DataAngersData:
     modules: list[str]
     collections: CollectionCoordinator | None = None
     recycling: RecyclingCoordinator | None = None
+    air: AirQualityCoordinator | None = None
+    pollen: PollenCoordinator | None = None
 
 
 type DataAngersConfigEntry = ConfigEntry[DataAngersData]
 
 
 def _platforms(entry: DataAngersConfigEntry) -> list[Platform]:
-    return WASTE_PLATFORMS if MODULE_WASTE in entry.runtime_data.modules else []
+    platforms = {
+        platform
+        for module in entry.runtime_data.modules
+        for platform in MODULE_PLATFORMS.get(module, [])
+    }
+    return sorted(platforms)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) -> bool:
@@ -64,10 +78,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) -
         )
         await data.collections.async_config_entry_first_refresh()
         await data.recycling.async_config_entry_first_refresh()
+    if MODULE_AIR in data.modules:
+        data.air = AirQualityCoordinator(hass, entry, client, address)
+        data.pollen = PollenCoordinator(hass, entry, client)
+        await data.air.async_config_entry_first_refresh()
+        await data.pollen.async_config_entry_first_refresh()
+        _sync_pollen_entities(hass, entry)
     entry.runtime_data = data
     if data.collections and data.recycling:
         data.collections.async_start_midnight_refresh()
         data.recycling.async_start_clock()
+    if data.air:
+        data.air.async_start_midnight_refresh()
     await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
@@ -83,3 +105,21 @@ async def _async_update_listener(
 ) -> None:
     """Reload the entry when its options (modules) change."""
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+def _sync_pollen_entities(hass: HomeAssistant, entry: DataAngersConfigEntry) -> None:
+    """Remove the pollen binary sensors of species no longer chosen.
+
+    A binary sensor is created for each species ticked in the options; the
+    "species in emission" sensor covers all of them.
+    """
+    registry = er.async_get(hass)
+    chosen = set(entry.options.get(CONF_POLLEN_SPECIES, []))
+    prefix = f"{entry.unique_id}_pollen_"
+    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if (
+            entity.domain == "binary_sensor"
+            and entity.unique_id.startswith(prefix)
+            and entity.unique_id.removeprefix(prefix) not in chosen
+        ):
+            registry.async_remove(entity.entity_id)

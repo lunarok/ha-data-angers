@@ -9,7 +9,7 @@
 
 Une intégration Home Assistant qui rassemble les données publiques utiles au quotidien sur **Angers Loire Métropole** (29 communes), à partir du portail [data.angers.fr](https://data.angers.fr).
 
-> **État : en développement.** La 0.2.0 ajoute le module Déchets. L'air et les pollens arrivent en 0.3.0.
+> **État : en développement.** La 0.3.0 ajoute le module Air et pollens. Les transports Irigo arrivent en 0.4.0.
 
 ## Fonctionnalités
 
@@ -87,9 +87,37 @@ actions:
       message: "Sortir la poubelle de tri ce soir."
 ```
 
+## Module Air et pollens
+
+L'appareil **Air et pollens** rassemble :
+
+| Entité | Ce qu'elle indique |
+|---|---|
+| Qualité de l'air / Qualité de l'air demain | Indice de votre commune, par Air Pays de la Loire : bon, moyen, dégradé, mauvais, très mauvais, extrêmement mauvais (ou événement). Attributs : valeur numérique (1 à 6), couleur officielle, jour, dernière mise à jour. |
+| Indice PM2,5, PM10, O₃, NO₂, SO₂ | Sous-indice de chaque polluant aujourd'hui ; l'indice est le plus mauvais d'entre eux. Les mêmes pour demain, désactivés par défaut. |
+| Pollens en émission | Nombre d'espèces qui émettent du pollen en ce moment au pollinarium sentinelle d'Angers. Attributs : leurs noms, leurs groupes (arbre, graminée, herbacée) et la dernière mise à jour du pollinarium. |
+| Pollen *espèce* | Activé quand l'espèce émet du pollen. Seulement pour les espèces cochées dans **Configurer** (16 espèces : aulne, noisetier, bouleau, chêne, cyprès, frêne, saule, graminées, plantain, armoise…). |
+
+- L'indice porte sur la commune de l'adresse, pour aujourd'hui et demain ; les capteurs du jour prennent les valeurs du lendemain à minuit. Les données sont rafraîchies toutes les heures (air) et toutes les 3 heures (pollens).
+- Le **pollinarium** est un jardin du parc de Bellefontaine où les jardiniers observent les principales plantes allergisantes de la région et notent quand chacune commence et cesse d'émettre du pollen. Il dit **quelles espèces émettent maintenant à Angers** : ce n'est ni un niveau de risque, ni une concentration mesurée ou modélisée, et il n'a ni ambroisie ni olivier. Pour des niveaux de pollen, l'intégration [Atmo France](https://github.com/sebcaps/atmofrance) reste utile.
+- À partir du **5 janvier 2027**, l'indice national de qualité de l'air change (seuils abaissés, valeurs horaires) : attendez-vous à plus de jours « dégradé », sans que l'air soit pour autant plus pollué.
+
+Exemple, une notification quand le bouleau commence à émettre :
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.air_et_pollens_pollen_bouleau
+    to: "on"
+actions:
+  - action: notify.notify
+    data:
+      message: "Début des pollens de bouleau à Angers."
+```
+
 ## Données et licences
 
-- Données : Angers Loire Métropole et Ville d'Angers, publiées sur [data.angers.fr](https://data.angers.fr) sous [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Qualité de l'air : Air Pays de la Loire. Pollens : pollinarium sentinelle d'Angers.
+- Données : Angers Loire Métropole et Ville d'Angers, publiées sur [data.angers.fr](https://data.angers.fr) sous [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Qualité de l'air : Air Pays de la Loire. Pollens : pollinarium sentinelle d'Angers, Air Pays de la Loire, sous [ODbL](https://opendatacommons.org/licenses/odbl/).
 - Cette intégration n'est **pas** un produit officiel d'Angers Loire Métropole.
 - Code : [GPL-3.0](LICENSE). Icône et logo : création originale du projet, sous la même licence (sources dans [`docs/brand`](docs/brand)).
 

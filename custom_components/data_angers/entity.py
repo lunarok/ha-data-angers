@@ -1,4 +1,4 @@
-"""Base entity of the Data Angers waste module."""
+"""Base entities of the Data Angers modules."""
 
 from __future__ import annotations
 
@@ -9,25 +9,35 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 from . import DataAngersConfigEntry
-from .const import CATEGORY_KEYS, DOMAIN, MODULE_WASTE
+from .const import CATEGORY_KEYS, DOMAIN, MODULE_AIR, MODULE_WASTE
+
+# Publisher of each module's data, shown as the device manufacturer.
+_PUBLISHERS = {
+    MODULE_WASTE: ("Angers Loire Métropole", "https://data.angers.fr"),
+    MODULE_AIR: ("Air Pays de la Loire", "https://www.airpl.org"),
+}
 
 
-def waste_device(entry: DataAngersConfigEntry) -> DeviceInfo:
-    """The device grouping the entities of the waste module."""
+def module_device(entry: DataAngersConfigEntry, module: str) -> DeviceInfo:
+    """The device grouping the entities of a module."""
+    manufacturer, url = _PUBLISHERS[module]
     return DeviceInfo(
-        identifiers={(DOMAIN, f"{entry.entry_id}_{MODULE_WASTE}")},
-        translation_key=MODULE_WASTE,
-        manufacturer="Angers Loire Métropole",
+        identifiers={(DOMAIN, f"{entry.entry_id}_{module}")},
+        translation_key=module,
+        manufacturer=manufacturer,
         model="data.angers.fr",
         entry_type=DeviceEntryType.SERVICE,
-        configuration_url="https://data.angers.fr",
+        configuration_url=url,
     )
 
 
-class WasteEntity[CoordinatorT: DataUpdateCoordinator](CoordinatorEntity[CoordinatorT]):
-    """An entity of the waste module."""
+class DataAngersEntity[CoordinatorT: DataUpdateCoordinator](
+    CoordinatorEntity[CoordinatorT]
+):
+    """An entity of a Data Angers module."""
 
     _attr_has_entity_name = True
+    _module: str
 
     def __init__(
         self, coordinator: CoordinatorT, entry: DataAngersConfigEntry, key: str
@@ -35,7 +45,19 @@ class WasteEntity[CoordinatorT: DataUpdateCoordinator](CoordinatorEntity[Coordin
         """Initialise the entity; key is unique within the config entry."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry.unique_id}_{key}"
-        self._attr_device_info = waste_device(entry)
+        self._attr_device_info = module_device(entry, self._module)
+
+
+class WasteEntity[CoordinatorT: DataUpdateCoordinator](DataAngersEntity[CoordinatorT]):
+    """An entity of the waste module."""
+
+    _module = MODULE_WASTE
+
+
+class AirEntity[CoordinatorT: DataUpdateCoordinator](DataAngersEntity[CoordinatorT]):
+    """An entity of the air and pollen module."""
+
+    _module = MODULE_AIR
 
 
 def category_name(category: str) -> tuple[str, dict[str, str]]:

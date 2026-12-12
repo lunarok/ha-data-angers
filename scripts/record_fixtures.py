@@ -36,6 +36,19 @@ SECTOR_FIELDS = (
     "typvoie,libvoie,cat_secteur,id_secteur,icote,num_debut,num_fin,libsecteur"
 )
 
+AIR_FIELDS = ",".join(
+    ["date", "indice", "valeur", "couleur", "date_modif"]
+    + [
+        field
+        for pollutant in ("pm25", "pm10", "o3", "no2", "so2")
+        for field in (
+            "sous_indice_03" if pollutant == "o3" else f"sous_indice_{pollutant}",
+            f"sous_indice_{pollutant}_valeur",
+            f"sous_indice_{pollutant}_couleur",
+        )
+    ]
+)
+
 # Beaucouzé sectors (OM on Thursday, TRI on odd-week Wednesday).
 BEAUCOUZE_OM = "20160303164515287294"
 BEAUCOUZE_TRI = "20160303164534287319"
@@ -100,8 +113,8 @@ def _hours(centre: str, start: date) -> dict[str, str]:
     }
 
 
-def fixtures(today: date) -> dict[str, tuple[str, dict[str, str]]]:
-    """Name -> (dataset, query parameters)."""
+def fixtures(today: date) -> dict[str, tuple[str, dict[str, str] | None]]:
+    """Name -> (dataset, query parameters, or None for the dataset metadata)."""
     return {
         # Address register ------------------------------------------------
         # Square des Camélias, Beaucouzé (a public square).
@@ -181,15 +194,38 @@ def fixtures(today: date) -> dict[str, tuple[str, dict[str, str]]]:
             "decheterie_horaires",
             _hours("Brunelleries (Bouchemaine)", today),
         ),
+        # Air quality and pollen --------------------------------------------
+        # Beaucouzé (49020): today and tomorrow (the dataset has no J+2).
+        "air_beaucouze": (
+            "dataairplqualiteairangers",
+            {
+                "where": f"code_insee_commune = 49020 and date >= date'{today}'",
+                "select": AIR_FIELDS,
+                "order_by": "date",
+                "limit": "10",
+            },
+        ),
+        "pollinarium": (
+            "pollinarium-sentinelle-angers",
+            {
+                "select": "name,latin_name,group,state,value",
+                "order_by": "name",
+                "limit": "100",
+            },
+        ),
+        # Metadata of the dataset (None: not a records query): last change.
+        "pollinarium_dataset": ("pollinarium-sentinelle-angers", None),
         # Later modules: record the formats checked in step 1 -------------
-        "pollinarium": ("pollinarium-sentinelle-angers", {"limit": "100"}),
         "works_sample": ("info-travaux", {"order_by": "startat desc", "limit": "3"}),
     }
 
 
-def fetch(dataset: str, params: dict[str, str]) -> dict:
+def fetch(dataset: str, params: dict[str, str] | None) -> dict:
     """Return the answer of the portal, retrying on network errors."""
-    url = f"{API}/{dataset}/records?{urllib.parse.urlencode(params)}"
+    if params is None:
+        url = f"{API}/{dataset}"
+    else:
+        url = f"{API}/{dataset}/records?{urllib.parse.urlencode(params)}"
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     for attempt in range(5):
         try:

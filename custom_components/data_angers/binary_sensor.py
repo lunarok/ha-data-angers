@@ -1,4 +1,4 @@
-"""Binary sensors of the Data Angers waste module."""
+"""Binary sensors of the Data Angers modules."""
 
 from __future__ import annotations
 
@@ -14,9 +14,10 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import DataAngersConfigEntry
-from .const import CATEGORY_ICONS
-from .coordinator import CollectionCoordinator, RecyclingCoordinator
-from .entity import WasteEntity, category_name
+from .api import PollenSpecies
+from .const import CATEGORY_ICONS, CONF_POLLEN_SPECIES
+from .coordinator import CollectionCoordinator, PollenCoordinator, RecyclingCoordinator
+from .entity import AirEntity, WasteEntity, category_name
 
 PARALLEL_UPDATES = 0
 
@@ -26,7 +27,7 @@ async def async_setup_entry(
     entry: DataAngersConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the binary sensors of the waste module."""
+    """Set up the binary sensors of the enabled modules."""
     data = entry.runtime_data
     entities: list[BinarySensorEntity] = []
     if data.collections:
@@ -35,6 +36,13 @@ async def async_setup_entry(
             entities.append(CollectionDaySensor(data.collections, entry, category, 1))
     if data.recycling:
         entities.append(RecyclingOpenSensor(data.recycling, entry))
+    if data.pollen:
+        chosen = set(entry.options.get(CONF_POLLEN_SPECIES, []))
+        entities.extend(
+            PollenSpeciesSensor(data.pollen, entry, species)
+            for species in data.pollen.data.species
+            if species.key in chosen
+        )
     async_add_entities(entities)
 
 
@@ -93,4 +101,48 @@ class RecyclingOpenSensor(WasteEntity[RecyclingCoordinator], BinarySensorEntity)
             "latitude": centre.latitude,
             "longitude": centre.longitude,
             "today": self.coordinator.data.hours_on(dt_util.now().date()),
+        }
+
+
+_GROUP_ICONS = {"Arbre": "mdi:tree", "Graminée": "mdi:grass"}
+
+
+class PollenSpeciesSensor(AirEntity[PollenCoordinator], BinarySensorEntity):
+    """Whether a species of the pollinarium sentinelle is emitting pollen."""
+
+    _attr_translation_key = "pollen_species"
+
+    def __init__(
+        self,
+        coordinator: PollenCoordinator,
+        entry: DataAngersConfigEntry,
+        species: PollenSpecies,
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, entry, f"pollen_{species.key}")
+        self._key = species.key
+        self._attr_translation_placeholders = {"species": species.name}
+        self._attr_icon = _GROUP_ICONS.get(species.group, "mdi:flower-pollen")
+
+    @property
+    def available(self) -> bool:
+        """Unavailable if the species left the pollinarium."""
+        return super().available and self.coordinator.data.get(self._key) is not None
+
+    @property
+    def is_on(self) -> bool | None:
+        """Whether the species is emitting pollen."""
+        species = self.coordinator.data.get(self._key)
+        return species.emitting if species else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Latin name, group and the label of the pollinarium."""
+        species = self.coordinator.data.get(self._key)
+        if species is None:
+            return {}
+        return {
+            "latin_name": species.latin_name,
+            "group": species.group,
+            "status": species.label,
         }

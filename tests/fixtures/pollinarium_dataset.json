@@ -1,0 +1,141 @@
+{
+ "visibility": "domain",
+ "fields": [
+  {
+   "name": "state",
+   "description": null,
+   "annotations": {},
+   "label": "state",
+   "type": "int"
+  },
+  {
+   "name": "value",
+   "description": null,
+   "annotations": {
+    "facet": true
+   },
+   "label": "value",
+   "type": "text"
+  },
+  {
+   "name": "group",
+   "description": null,
+   "annotations": {
+    "facet": true,
+    "disjunctive": true,
+    "facetsort": "alphanum",
+    "sortable": true
+   },
+   "label": "group",
+   "type": "text"
+  },
+  {
+   "name": "name",
+   "description": null,
+   "annotations": {},
+   "label": "name",
+   "type": "text"
+  },
+  {
+   "name": "latin_name",
+   "description": null,
+   "annotations": {},
+   "label": "latin_name",
+   "type": "text"
+  }
+ ],
+ "dataset_id": "pollinarium-sentinelle-angers",
+ "dataset_uid": "da_bmfqyf",
+ "has_records": true,
+ "features": [
+  "analyze"
+ ],
+ "attachments": [],
+ "alternative_exports": [],
+ "data_visible": true,
+ "metas": {
+  "default": {
+   "title": "Pollinarium sentinelle - Angers",
+   "description": "<p>Données du Pollinarium sentinelle au Parc Bellefontaine à Angers</p><hr><p>Le Pollinarium sentinelle est un espace, situé dans le Parc Bellefontaine, dans lequel sont réunies les principales espèces de plantes (plantain, armoise, graminées…), arbustes et arbres sauvages (bouleau, cyprès, noisetier…) de la région dont le pollen est allergisant.</p><p>Elles sont observées quotidiennement par les jardiniers de la Ville d'Angers qui détectent le début et la fin d’émission de pollens de chacune d’entre elles.</p><p>Cette information est validée par le médecin allergologue, le botaniste et Air Pays de la Loire qui la transmet par mail aux personnes inscrites. Les personnes allergiques peuvent ainsi commencer leur traitement avant l’apparition des premiers symptômes, et l’arrêter dès la fin d’émission de pollens.</p><p>Plus d'infos sur <a href=\"http://www.alertepollens.org/\">alertepollens.org</a><br></p>",
+   "theme": [
+    "Environnement"
+   ],
+   "keyword": [
+    "Pollinarium sentinelle"
+   ],
+   "license": "Open Database License (ODbL)",
+   "license_url": "http://opendatacommons.org/licenses/odbl/",
+   "language": "fr",
+   "modified": "2026-12-11T17:00:12.669000+00:00",
+   "publisher": "Air Pays de la Loire",
+   "references": null,
+   "attributions": null,
+   "update_frequency": null,
+   "bbox": null,
+   "data_processed": "2026-12-11T17:00:12.669000+00:00",
+   "federated": false,
+   "geographic_reference": [
+    "fr_70_244900015"
+   ],
+   "geographic_reference_auto": true,
+   "geometry_types": null,
+   "metadata_languages": [
+    "fr"
+   ],
+   "metadata_processed": "2026-12-11T17:00:12.686000+00:00",
+   "modified_updates_on_data_change": true,
+   "modified_updates_on_metadata_change": false,
+   "parent_domain": null,
+   "records_count": 16,
+   "shared_catalog": null,
+   "source_dataset": null,
+   "source_domain": null,
+   "source_domain_address": null,
+   "source_domain_title": null,
+   "territory": [
+    "Communauté urbaine Angers Loire Métropole"
+   ],
+   "timezone": null
+  },
+  "dcat": {
+   "created": null,
+   "issued": null,
+   "creator": null,
+   "creator_uri": null,
+   "contributor": null,
+   "contact_name": null,
+   "contact_email": null,
+   "accrualperiodicity": null,
+   "spatial": null,
+   "temporal": null,
+   "granularity": null,
+   "dataquality": null,
+   "publisher_type": null,
+   "publisher_uri": null,
+   "conforms_to": null,
+   "temporal_coverage_start": null,
+   "temporal_coverage_end": null,
+   "accessRights": null,
+   "relation": null
+  },
+  "inspire": {
+   "theme": null,
+   "type": null,
+   "file_identifier": null,
+   "contact_individual_name": null,
+   "contact_position": null,
+   "contact_address": null,
+   "contact_email": null,
+   "identification_purpose": null,
+   "extend_description": null,
+   "extend_bounding_box_westbound_longitude": null,
+   "extend_bounding_box_eastbound_longitude": null,
+   "extend_bounding_box_southbound_latitude": null,
+   "extend_bounding_box_northbound_latitude": null,
+   "hierarchy_level": null,
+   "hierarchy_level_name": null,
+   "spatial_resolution": null,
+   "topologic_consistency": null
+  }
+ }
+}

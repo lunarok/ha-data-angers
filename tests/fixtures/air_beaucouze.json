@@ -1,0 +1,49 @@
+{
+ "total_count": 2,
+ "results": [
+  {
+   "date": "2026-12-12",
+   "indice": "moyen",
+   "valeur": 2,
+   "couleur": "#50ccaa",
+   "date_modif": "2026-12-12",
+   "sous_indice_pm25": "bon",
+   "sous_indice_pm25_valeur": 1,
+   "sous_indice_pm25_couleur": "#50f0e6",
+   "sous_indice_pm10": "bon",
+   "sous_indice_pm10_valeur": 1,
+   "sous_indice_pm10_couleur": "#50f0e6",
+   "sous_indice_03": "moyen",
+   "sous_indice_o3_valeur": 2,
+   "sous_indice_o3_couleur": "#50ccaa",
+   "sous_indice_no2": "bon",
+   "sous_indice_no2_valeur": 1,
+   "sous_indice_no2_couleur": "#50f0e6",
+   "sous_indice_so2": "bon",
+   "sous_indice_so2_valeur": 1,
+   "sous_indice_so2_couleur": "#50f0e6"
+  },
+  {
+   "date": "2026-12-13",
+   "indice": "moyen",
+   "valeur": 2,
+   "couleur": "#50ccaa",
+   "date_modif": "2026-12-12",
+   "sous_indice_pm25": "bon",
+   "sous_indice_pm25_valeur": 1,
+   "sous_indice_pm25_couleur": "#50f0e6",
+   "sous_indice_pm10": "bon",
+   "sous_indice_pm10_valeur": 1,
+   "sous_indice_pm10_couleur": "#50f0e6",
+   "sous_indice_03": "moyen",
+   "sous_indice_o3_valeur": 2,
+   "sous_indice_o3_couleur": "#50ccaa",
+   "sous_indice_no2": "bon",
+   "sous_indice_no2_valeur": 1,
+   "sous_indice_no2_couleur": "#50f0e6",
+   "sous_indice_so2": "bon",
+   "sous_indice_so2_valeur": 1,
+   "sous_indice_so2_couleur": "#50f0e6"
+  }
+ ]
+}

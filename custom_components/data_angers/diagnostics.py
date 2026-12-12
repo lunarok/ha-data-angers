@@ -38,6 +38,32 @@ async def async_get_config_entry_diagnostics(
             if data.collections and data.collections.data
             else None
         ),
+        "air_quality": (
+            {
+                day.isoformat(): {
+                    "index": forecast.index.level,
+                    **{p: i.level for p, i in forecast.pollutants.items()},
+                    "updated": forecast.updated.isoformat()
+                    if forecast.updated
+                    else None,
+                }
+                for day, forecast in data.air.data.items()
+            }
+            if data.air and data.air.data is not None
+            else None
+        ),
+        "pollen": (
+            {
+                "updated": data.pollen.data.updated.isoformat()
+                if data.pollen.data.updated
+                else None,
+                "species": {
+                    s.key: [s.state, s.label] for s in data.pollen.data.species
+                },
+            }
+            if data.pollen and data.pollen.data
+            else None
+        ),
         "recycling_centre": (
             data.recycling.data.centre.name
             if data.recycling and data.recycling.data

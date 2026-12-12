@@ -87,11 +87,13 @@
         "title": "Modules",
         "data": {
           "modules": "Modules to enable",
-          "recycling_centre": "Recycling centre"
+          "recycling_centre": "Recycling centre",
+          "pollen_species": "Pollen species"
         },
         "data_description": {
           "modules": "Each module creates its own device. Disabled modules make no request.",
-          "recycling_centre": "The one closest to the address, or a given recycling centre of Angers Loire Métropole."
+          "recycling_centre": "The one closest to the address, or a given recycling centre of Angers Loire Métropole.",
+          "pollen_species": "A binary sensor \"in emission\" is created for each species ticked from the pollinarium sentinelle of Angers. The \"Pollen species in emission\" sensor covers all species."
         }
       }
     }
@@ -116,6 +118,9 @@
   "device": {
     "waste": {
       "name": "Waste"
+    },
+    "air": {
+      "name": "Air and pollen"
     }
   },
   "entity": {
@@ -152,6 +157,20 @@
           },
           "today": {
             "name": "Today's hours"
+          }
+        }
+      },
+      "pollen_species": {
+        "name": "{species} pollen",
+        "state_attributes": {
+          "latin_name": {
+            "name": "Latin name"
+          },
+          "group": {
+            "name": "Group"
+          },
+          "status": {
+            "name": "Status"
           }
         }
       }
@@ -215,6 +234,302 @@
       },
       "recycling_centre_next_change": {
         "name": "Recycling centre next change"
+      },
+      "air_quality": {
+        "name": "Air quality",
+        "state": {
+          "good": "Good",
+          "medium": "Medium",
+          "degraded": "Degraded",
+          "poor": "Poor",
+          "very_poor": "Very poor",
+          "extremely_poor": "Extremely poor",
+          "event": "Event"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "color": {
+            "name": "Colour"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "updated": {
+            "name": "Updated"
+          }
+        }
+      },
+      "air_quality_tomorrow": {
+        "name": "Air quality tomorrow",
+        "state": {
+          "good": "Good",
+          "medium": "Medium",
+          "degraded": "Degraded",
+          "poor": "Poor",
+          "very_poor": "Very poor",
+          "extremely_poor": "Extremely poor",
+          "event": "Event"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "color": {
+            "name": "Colour"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "updated": {
+            "name": "Updated"
+          }
+        }
+      },
+      "air_quality_pm25": {
+        "name": "PM2.5 index",
+        "state": {
+          "good": "Good",
+          "medium": "Medium",
+          "degraded": "Degraded",
+          "poor": "Poor",
+          "very_poor": "Very poor",
+          "extremely_poor": "Extremely poor",
+          "event": "Event"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "color": {
+            "name": "Colour"
+          },
+          "date": {
+            "name": "Day"
+          }
+        }
+      },
+      "air_quality_pm25_tomorrow": {
+        "name": "PM2.5 index tomorrow",
+        "state": {
+          "good": "Good",
+          "medium": "Medium",
+          "degraded": "Degraded",
+          "poor": "Poor",
+          "very_poor": "Very poor",
+          "extremely_poor": "Extremely poor",
+          "event": "Event"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "color": {
+            "name": "Colour"
+          },
+          "date": {
+            "name": "Day"
+          }
+        }
+      },
+      "air_quality_pm10": {
+        "name": "PM10 index",
+        "state": {
+          "good": "Good",
+          "medium": "Medium",
+          "degraded": "Degraded",
+          "poor": "Poor",
+          "very_poor": "Very poor",
+          "extremely_poor": "Extremely poor",
+          "event": "Event"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "color": {
+            "name": "Colour"
+          },
+          "date": {
+            "name": "Day"
+          }
+        }
+      },
+      "air_quality_pm10_tomorrow": {
+        "name": "PM10 index tomorrow",
+        "state": {
+          "good": "Good",
+          "medium": "Medium",
+          "degraded": "Degraded",
+          "poor": "Poor",
+          "very_poor": "Very poor",
+          "extremely_poor": "Extremely poor",
+          "event": "Event"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "color": {
+            "name": "Colour"
+          },
+          "date": {
+            "name": "Day"
+          }
+        }
+      },
+      "air_quality_o3": {
+        "name": "O₃ index",
+        "state": {
+          "good": "Good",
+          "medium": "Medium",
+          "degraded": "Degraded",
+          "poor": "Poor",
+          "very_poor": "Very poor",
+          "extremely_poor": "Extremely poor",
+          "event": "Event"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "color": {
+            "name": "Colour"
+          },
+          "date": {
+            "name": "Day"
+          }
+        }
+      },
+      "air_quality_o3_tomorrow": {
+        "name": "O₃ index tomorrow",
+        "state": {
+          "good": "Good",
+          "medium": "Medium",
+          "degraded": "Degraded",
+          "poor": "Poor",
+          "very_poor": "Very poor",
+          "extremely_poor": "Extremely poor",
+          "event": "Event"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "color": {
+            "name": "Colour"
+          },
+          "date": {
+            "name": "Day"
+          }
+        }
+      },
+      "air_quality_no2": {
+        "name": "NO₂ index",
+        "state": {
+          "good": "Good",
+          "medium": "Medium",
+          "degraded": "Degraded",
+          "poor": "Poor",
+          "very_poor": "Very poor",
+          "extremely_poor": "Extremely poor",
+          "event": "Event"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "color": {
+            "name": "Colour"
+          },
+          "date": {
+            "name": "Day"
+          }
+        }
+      },
+      "air_quality_no2_tomorrow": {
+        "name": "NO₂ index tomorrow",
+        "state": {
+          "good": "Good",
+          "medium": "Medium",
+          "degraded": "Degraded",
+          "poor": "Poor",
+          "very_poor": "Very poor",
+          "extremely_poor": "Extremely poor",
+          "event": "Event"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "color": {
+            "name": "Colour"
+          },
+          "date": {
+            "name": "Day"
+          }
+        }
+      },
+      "air_quality_so2": {
+        "name": "SO₂ index",
+        "state": {
+          "good": "Good",
+          "medium": "Medium",
+          "degraded": "Degraded",
+          "poor": "Poor",
+          "very_poor": "Very poor",
+          "extremely_poor": "Extremely poor",
+          "event": "Event"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "color": {
+            "name": "Colour"
+          },
+          "date": {
+            "name": "Day"
+          }
+        }
+      },
+      "air_quality_so2_tomorrow": {
+        "name": "SO₂ index tomorrow",
+        "state": {
+          "good": "Good",
+          "medium": "Medium",
+          "degraded": "Degraded",
+          "poor": "Poor",
+          "very_poor": "Very poor",
+          "extremely_poor": "Extremely poor",
+          "event": "Event"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "color": {
+            "name": "Colour"
+          },
+          "date": {
+            "name": "Day"
+          }
+        }
+      },
+      "pollen_emitting": {
+        "name": "Pollen species in emission",
+        "state_attributes": {
+          "species": {
+            "name": "Species"
+          },
+          "groups": {
+            "name": "Groups"
+          },
+          "updated": {
+            "name": "Updated"
+          }
+        }
       }
     }
   }

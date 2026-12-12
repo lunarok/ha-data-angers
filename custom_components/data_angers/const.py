@@ -18,6 +18,8 @@ DATASET_SECTORS: Final = "secteurs-de-collecte-tri-et-plus"
 DATASET_CALENDAR: Final = "calendrier-tri-et-plus"
 DATASET_RECYCLING_CENTRES: Final = "decheterie-angers-loire-metropole"
 DATASET_RECYCLING_HOURS: Final = "decheterie_horaires"
+DATASET_AIR_QUALITY: Final = "dataairplqualiteairangers"
+DATASET_POLLINARIUM: Final = "pollinarium-sentinelle-angers"
 
 # Distance (in metres) used to find the address closest to a point.
 NEAREST_ADDRESS_RADIUS: Final = 100
@@ -47,7 +49,7 @@ MODULE_PARKING: Final = "parking"
 MODULE_WORKS: Final = "works"
 MODULE_LEZ: Final = "lez"
 
-AVAILABLE_MODULES: Final = [MODULE_WASTE]
+AVAILABLE_MODULES: Final = [MODULE_WASTE, MODULE_AIR]
 
 # Options of the waste module
 CONF_RECYCLING_CENTRE: Final = "recycling_centre"
@@ -78,3 +80,33 @@ COLLECTION_DAYS: Final = 366
 OPENING_DAYS: Final = 14
 # Number of upcoming dates shown in attributes
 UPCOMING_DATES: Final = 3
+
+# Options of the air module: pollen species (latin names) whose binary sensor
+# is enabled.
+CONF_POLLEN_SPECIES: Final = "pollen_species"
+
+# Air quality index levels (arrêté du 10 juillet 2020), by numeric value.
+# 0 means "unavailable": no state.
+AIR_LEVELS: Final = {
+    1: "good",
+    2: "medium",
+    3: "degraded",
+    4: "poor",
+    5: "very_poor",
+    6: "extremely_poor",
+    7: "event",
+}
+# French labels of the dataset, for rows without a numeric value.
+AIR_LABELS: Final = {
+    "bon": "good",
+    "moyen": "medium",
+    "degrade": "degraded",
+    "mauvais": "poor",
+    "tres mauvais": "very_poor",
+    "extremement mauvais": "extremely_poor",
+    "evenement": "event",
+}
+# Pollutants of the index, in display order.
+POLLUTANTS: Final = ["pm25", "pm10", "o3", "no2", "so2"]
+# Number of days of forecast kept (today and tomorrow).
+AIR_DAYS: Final = 2

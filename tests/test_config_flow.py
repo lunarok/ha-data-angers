@@ -212,23 +212,34 @@ async def test_options(hass: HomeAssistant, portal: Portal) -> None:
     assert centres[0] == "nearest"
     assert "Brunelleries (Bouchemaine)" in centres
     assert len(centres) == 11
+    species = result["data_schema"].schema["pollen_species"].config["options"]
+    assert len(species) == 16
+    assert {"value": "betula_pendula", "label": "Bouleau (Betula pendula)"} in species
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        {CONF_MODULES: [], "recycling_centre": "Brunelleries (Bouchemaine)"},
+        {
+            CONF_MODULES: ["air"],
+            "recycling_centre": "Brunelleries (Bouchemaine)",
+            "pollen_species": ["betula_pendula"],
+        },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options == {
-        CONF_MODULES: [],
+        CONF_MODULES: ["air"],
         "recycling_centre": "Brunelleries (Bouchemaine)",
+        "pollen_species": ["betula_pendula"],
     }
 
 
 async def test_options_offline(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    """Without the portal, only the closest centre is offered."""
+    """Without the portal, only the closest centre and no species are offered."""
     aioclient_mock.get(
         f"{API_BASE_URL}/decheterie-angers-loire-metropole/records", status=503
+    )
+    aioclient_mock.get(
+        f"{API_BASE_URL}/pollinarium-sentinelle-angers/records", status=503
     )
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -240,3 +251,4 @@ async def test_options_offline(
     result = await hass.config_entries.options.async_init(entry.entry_id)
     selector = result["data_schema"].schema["recycling_centre"]
     assert [o["value"] for o in selector.config["options"]] == ["nearest"]
+    assert result["data_schema"].schema["pollen_species"].config["options"] == []

@@ -9,7 +9,7 @@
 
 A Home Assistant integration that brings together the everyday public data of **Angers Loire Métropole** (29 communes), from the open data portal [data.angers.fr](https://data.angers.fr).
 
-> **Status: under development.** 0.2.0 adds the waste module. Air and pollen come in 0.3.0.
+> **Status: under development.** 0.3.0 adds the air and pollen module. Irigo public transport comes in 0.4.0.
 
 ## Features
 
@@ -87,9 +87,37 @@ actions:
       message: "Put the recycling bin out tonight."
 ```
 
+## Air and pollen module
+
+The **Air and pollen** device gathers:
+
+| Entity | What it shows |
+|---|---|
+| Air quality / Air quality tomorrow | Index of your commune, from Air Pays de la Loire: good, medium, degraded, poor, very poor, extremely poor (or event). Attributes: numeric value (1 to 6), official colour, day, last update. |
+| PM2.5, PM10, O₃, NO₂, SO₂ index | Sub-index of each pollutant today; the index is the worst of them. The same for tomorrow, disabled by default. |
+| Pollen species in emission | Number of species releasing pollen now at the pollinarium sentinelle of Angers. Attributes: their names, their groups (tree, grass, herbaceous) and when the pollinarium was last updated. |
+| *Species* pollen | On when the species releases pollen. Only for the species ticked in **Configure** (16 species: alder, hazel, birch, oak, cypress, ash, willow, grasses, plantain, mugwort…). |
+
+- The index covers the commune of the address, for today and tomorrow; today's sensors switch to tomorrow's values at midnight. Data is refreshed every hour (air) and every 3 hours (pollen).
+- The **pollinarium** is a garden at Parc Bellefontaine where gardeners watch the main allergenic plants of the area and note when each starts and stops releasing pollen. It tells **which species emit now in Angers**: not a risk level, not a measured or modelled concentration, and it has no ragweed or olive tree. For pollen levels, the [Atmo France](https://github.com/sebcaps/atmofrance) integration remains useful.
+- From **5 January 2027** the national air quality index changes (lower thresholds, hourly values): expect more "degraded" days, which does not mean the air got worse.
+
+Example, a notification when birch pollen starts:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.air_and_pollen_birch_pollen
+    to: "on"
+actions:
+  - action: notify.notify
+    data:
+      message: "Birch pollen season has started in Angers."
+```
+
 ## Data and licences
 
-- Data: Angers Loire Métropole and the City of Angers, published on [data.angers.fr](https://data.angers.fr) under the [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Air quality: Air Pays de la Loire. Pollen: pollinarium sentinelle of Angers.
+- Data: Angers Loire Métropole and the City of Angers, published on [data.angers.fr](https://data.angers.fr) under the [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Air quality: Air Pays de la Loire. Pollen: pollinarium sentinelle of Angers, Air Pays de la Loire, under the [ODbL](https://opendatacommons.org/licenses/odbl/).
 - This integration is **not** an official product of Angers Loire Métropole.
 - Code: [GPL-3.0](LICENSE). Icon and logo: original artwork of this project, under the same licence (sources in [`docs/brand`](docs/brand)).
 
