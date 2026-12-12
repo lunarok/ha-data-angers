@@ -9,7 +9,7 @@
 
 A Home Assistant integration that brings together the everyday public data of **Angers Loire Métropole** (29 communes), from the open data portal [data.angers.fr](https://data.angers.fr).
 
-> **Status: under development.** 0.3.5 adds pollen concentrations and numeric indices for statistics. Irigo public transport comes in 0.4.0.
+> **Status: under development.** 0.3.5 adds an air and pollen dashboard card, pollen concentrations and numeric indices for statistics. Irigo public transport comes in 0.4.0.
 
 ## Features
 
@@ -22,7 +22,8 @@ A Home Assistant integration that brings together the everyday public data of **
 | Pollen | 0.3 | Pollen index of your commune and level of 6 pollens (free Atmo Data account), species emitting at the Angers pollinarium. |
 | Irigo public transport | 0.4 | Next departures at your stops (real time), disruptions. |
 | Car parks, roadworks, low emission zone | 0.5 | Free spaces, nearby roadworks, whether you are inside the ZFE. |
-| Dashboard cards | later | A Lovelace card shipped with the integration for each type of device (waste, air quality, pollen…). |
+| Air and pollen card | 0.3.5 | A Lovelace card shipped with the integration: air quality, pollution episodes, pollen and pollinarium of a place. |
+| Other dashboard cards | later | A card for the other types of device (waste, Irigo…). |
 
 Waste, Air quality and Pollen are devices of the same place. Irigo public transport will be another type of device, one per stop you follow.
 
@@ -147,6 +148,24 @@ actions:
     data:
       message: "Birch pollen season has started in Angers."
 ```
+
+## Air and pollen card
+
+The integration ships a dashboard card, loaded automatically (nothing to add in **Resources**). In a dashboard: **Add card → Data Angers — air & pollen**, then pick the place. The card finds the sensors of that place by itself and shows:
+
+- the air quality index today and tomorrow, in its official colour, and each pollutant on a 6-level bar;
+- a banner when a pollution episode (information or alert) is announced;
+- the pollen index today and tomorrow, each pollen on a 6-level bar with its concentration, and the pollen alert;
+- the species emitting at the Angers pollinarium.
+
+```yaml
+type: custom:data-angers-air-card
+entry: <the place, chosen in the visual editor>
+show_tomorrow: true
+show_pollinarium: true
+```
+
+Only the sensors of enabled modules are shown. After an update, reload the page (Ctrl+F5) if the card does not change.
 
 ## Data and licences
 

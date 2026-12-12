@@ -9,7 +9,7 @@
 
 Une intégration Home Assistant qui rassemble les données publiques utiles au quotidien sur **Angers Loire Métropole** (29 communes), à partir du portail [data.angers.fr](https://data.angers.fr).
 
-> **État : en développement.** La 0.3.5 ajoute les concentrations de pollen et les indices en nombre pour les statistiques. Les transports Irigo arrivent en 0.4.0.
+> **État : en développement.** La 0.3.5 ajoute une carte de tableau de bord air et pollen, les concentrations de pollen et les indices en nombre pour les statistiques. Les transports Irigo arrivent en 0.4.0.
 
 ## Fonctionnalités
 
@@ -22,7 +22,8 @@ Une intégration Home Assistant qui rassemble les données publiques utiles au q
 | Pollen | 0.3 | Indice pollen de votre commune et niveau de 6 pollens (compte Atmo Data gratuit), espèces en émission au pollinarium d'Angers. |
 | Transports Irigo | 0.4 | Prochains passages à vos arrêts (temps réel), perturbations. |
 | Parkings, travaux, ZFE | 0.5 | Places libres, chantiers à proximité, présence dans la ZFE. |
-| Cartes du tableau de bord | à venir | Une carte Lovelace fournie avec l'intégration pour chaque type d'appareil (déchets, qualité de l'air, pollens…). |
+| Carte air et pollen | 0.3.5 | Une carte Lovelace fournie avec l'intégration : qualité de l'air, épisodes de pollution, pollen et pollinarium d'un lieu. |
+| Autres cartes du tableau de bord | à venir | Une carte pour les autres types d'appareil (déchets, Irigo…). |
 
 Déchets, Qualité de l'air et Pollen sont des appareils du même lieu. Les transports Irigo seront un autre type d'appareil, un par arrêt suivi.
 
@@ -147,6 +148,24 @@ actions:
     data:
       message: "Début des pollens de bouleau à Angers."
 ```
+
+## Carte air et pollen
+
+L'intégration fournit une carte de tableau de bord, chargée automatiquement (rien à ajouter dans **Ressources**). Dans un tableau de bord : **Ajouter une carte → Data Angers — air & pollen**, puis choisissez le lieu. La carte trouve seule les capteurs de ce lieu et affiche :
+
+- l'indice de qualité de l'air aujourd'hui et demain, dans sa couleur officielle, et chaque polluant sur une barre à 6 niveaux ;
+- un bandeau quand un épisode de pollution (information ou alerte) est annoncé ;
+- l'indice pollen aujourd'hui et demain, chaque pollen sur une barre à 6 niveaux avec sa concentration, et l'alerte pollen ;
+- les espèces en émission au pollinarium d'Angers.
+
+```yaml
+type: custom:data-angers-air-card
+entry: <le lieu, choisi dans l'éditeur visuel>
+show_tomorrow: true
+show_pollinarium: true
+```
+
+Seuls les capteurs des modules activés s'affichent. Après une mise à jour, rechargez la page (Ctrl+F5) si la carte ne change pas.
 
 ## Données et licences
 
