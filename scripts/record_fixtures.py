@@ -8,8 +8,8 @@ returns them, so the tests run without network on real data. The queries are
 the ones the integration sends. Addresses are public places or streets, never
 a contributor's home: the repository is public.
 
-Dated fixtures are relative to the day they are recorded (RECORDED_ON in
-tests/fixtures/README.md): refresh them all at once, then update that date.
+Dated fixtures are relative to the day they are recorded: refresh them all at
+once, then set RECORDED_ON in tests/conftest.py to that day.
 """
 
 from __future__ import annotations
