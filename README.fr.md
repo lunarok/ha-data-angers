@@ -114,12 +114,12 @@ L'appareil **Pollen** rassemble :
 | Indice / Indice demain | Indice pollen de votre commune (Atmo France, calculé par Air Pays de la Loire) : très faible, faible, modéré, élevé, très élevé, extrêmement élevé. Attributs : valeur (1 à 6), pollens responsables, alerte, jour, mise à jour. |
 | Indice aulne, bouleau, graminées, armoise, ambroisie, olivier | Niveau de chaque pollen aujourd'hui, avec la concentration modélisée (grains/m³) en attribut. Les mêmes pour demain, désactivés par défaut. |
 | Espèces en émission | Nombre d'espèces qui émettent du pollen en ce moment au pollinarium sentinelle d'Angers (parc de Bellefontaine). Attributs : leurs noms, leurs groupes et la dernière mise à jour du pollinarium. |
-| *Espèce* en émission | Activé quand l'espèce émet du pollen. Seulement pour les espèces cochées dans **Configurer** (16 espèces : aulne, noisetier, bouleau, chêne, cyprès, frêne, saule, graminées, plantain, armoise…). |
+| *Espèce* en émission | « En émission » quand l'espèce émet du pollen, sinon « Pas d'émission ». Seulement pour les espèces cochées dans **Configurer** (16 espèces : aulne, noisetier, bouleau, chêne, cyprès, frêne, saule, graminées, plantain, armoise…). |
 
 - Les deux sources se complètent : l'**indice** est une prévision modélisée par commune (aujourd'hui, demain) ; le **pollinarium** dit quelles espèces les jardiniers voient émettre maintenant à Angers, souvent avant que l'indice ne monte.
 - Rafraîchi toutes les heures (indice) et toutes les 3 heures (pollinarium).
 
-Exemple, une notification quand le bouleau commence à émettre :
+Exemple, une notification quand le bouleau commence à émettre. Les identifiants d'entités suivent la langue de Home Assistant au moment de leur création : en anglais, c'est `binary_sensor.pollen_bouleau_emitting`. Vérifiez le vôtre dans **Paramètres → Appareils et services → Entités**.
 
 ```yaml
 triggers:

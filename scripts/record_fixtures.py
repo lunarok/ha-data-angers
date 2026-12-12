@@ -233,6 +233,7 @@ def fixtures(today: date) -> dict[str, tuple[str, dict[str, str] | None]]:
         ),
         # Metadata of the dataset (None: not a records query): last change.
         "pollinarium_dataset": ("pollinarium-sentinelle-angers", None),
+        "air_dataset": ("dataairplqualiteairangers", None),
         # Later modules: record the formats checked in step 1 -------------
         "works_sample": ("info-travaux", {"order_by": "startat desc", "limit": "3"}),
     }

@@ -29,6 +29,7 @@ from .coordinator import (
     PollenIndexCoordinator,
     RecyclingCoordinator,
 )
+from .migration import async_rename_entities
 
 MODULE_PLATFORMS: dict[str, list[Platform]] = {
     MODULE_WASTE: [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR],
@@ -108,6 +109,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) -
     if data.pollen_index:
         data.pollen_index.async_start_midnight_refresh()
     await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
+    if data.air or data.pollen:
+        await async_rename_entities(
+            hass,
+            entry,
+            {s.key: s.name for s in data.pollen.data.species} if data.pollen else {},
+        )
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
 

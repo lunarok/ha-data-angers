@@ -1,0 +1,326 @@
+{
+ "visibility": "domain",
+ "fields": [
+  {
+   "name": "id",
+   "description": null,
+   "annotations": {},
+   "label": "id",
+   "type": "int"
+  },
+  {
+   "name": "date",
+   "description": null,
+   "annotations": {
+    "facetsort": "-count",
+    "timeserie_precision": "day",
+    "facet": true
+   },
+   "label": "date",
+   "type": "date"
+  },
+  {
+   "name": "code_insee_commune",
+   "description": null,
+   "annotations": {},
+   "label": "code_insee_commune",
+   "type": "int"
+  },
+  {
+   "name": "commune_nom",
+   "description": null,
+   "annotations": {
+    "facet": true,
+    "facetsort": "alphanum"
+   },
+   "label": "commune_nom",
+   "type": "text"
+  },
+  {
+   "name": "indice",
+   "description": null,
+   "annotations": {
+    "facet": true
+   },
+   "label": "indice",
+   "type": "text"
+  },
+  {
+   "name": "valeur",
+   "description": null,
+   "annotations": {},
+   "label": "valeur",
+   "type": "int"
+  },
+  {
+   "name": "couleur",
+   "description": null,
+   "annotations": {},
+   "label": "couleur",
+   "type": "text"
+  },
+  {
+   "name": "sous_indice_so2",
+   "description": null,
+   "annotations": {},
+   "label": "sous_indice_so2",
+   "type": "text"
+  },
+  {
+   "name": "sous_indice_so2_valeur",
+   "description": null,
+   "annotations": {},
+   "label": "sous_indice_so2_valeur",
+   "type": "int"
+  },
+  {
+   "name": "sous_indice_so2_couleur",
+   "description": null,
+   "annotations": {},
+   "label": "sous_indice_so2_couleur",
+   "type": "text"
+  },
+  {
+   "name": "sous_indice_no2",
+   "description": null,
+   "annotations": {},
+   "label": "sous_indice_no2",
+   "type": "text"
+  },
+  {
+   "name": "sous_indice_no2_valeur",
+   "description": null,
+   "annotations": {},
+   "label": "sous_indice_no2_valeur",
+   "type": "int"
+  },
+  {
+   "name": "sous_indice_no2_couleur",
+   "description": null,
+   "annotations": {},
+   "label": "sous_indice_no2_couleur",
+   "type": "text"
+  },
+  {
+   "name": "sous_indice_03",
+   "description": null,
+   "annotations": {},
+   "label": "sous_indice_03",
+   "type": "text"
+  },
+  {
+   "name": "sous_indice_o3_valeur",
+   "description": null,
+   "annotations": {},
+   "label": "sous_indice_o3_valeur",
+   "type": "int"
+  },
+  {
+   "name": "sous_indice_o3_couleur",
+   "description": null,
+   "annotations": {},
+   "label": "sous_indice_o3_couleur",
+   "type": "text"
+  },
+  {
+   "name": "sous_indice_pm10",
+   "description": null,
+   "annotations": {},
+   "label": "sous_indice_pm10",
+   "type": "text"
+  },
+  {
+   "name": "sous_indice_pm10_valeur",
+   "description": null,
+   "annotations": {},
+   "label": "sous_indice_pm10_valeur",
+   "type": "int"
+  },
+  {
+   "name": "sous_indice_pm10_couleur",
+   "description": null,
+   "annotations": {},
+   "label": "sous_indice_pm10_couleur",
+   "type": "text"
+  },
+  {
+   "name": "sous_indice_pm25",
+   "description": null,
+   "annotations": {},
+   "label": "sous_indice_pm25",
+   "type": "text"
+  },
+  {
+   "name": "sous_indice_pm25_valeur",
+   "description": null,
+   "annotations": {},
+   "label": "sous_indice_pm25_valeur",
+   "type": "int"
+  },
+  {
+   "name": "sous_indice_pm25_couleur",
+   "description": null,
+   "annotations": {},
+   "label": "sous_indice_pm25_couleur",
+   "type": "text"
+  },
+  {
+   "name": "date_creation",
+   "description": null,
+   "annotations": {},
+   "label": "date_creation",
+   "type": "date"
+  },
+  {
+   "name": "date_modif",
+   "description": null,
+   "annotations": {},
+   "label": "date_modif",
+   "type": "date"
+  },
+  {
+   "name": "geo_shape",
+   "description": null,
+   "annotations": {},
+   "label": "Geo Shape",
+   "type": "geo_shape"
+  },
+  {
+   "name": "geo_point_2d",
+   "description": null,
+   "annotations": {},
+   "label": "geo_point_2d",
+   "type": "geo_point_2d"
+  }
+ ],
+ "dataset_id": "dataairplqualiteairangers",
+ "dataset_uid": "da_htthnh",
+ "has_records": true,
+ "features": [
+  "geo",
+  "analyze",
+  "timeserie",
+  "custom_view"
+ ],
+ "attachments": [],
+ "alternative_exports": [],
+ "data_visible": true,
+ "metas": {
+  "default": {
+   "title": "Indice de qualité de l'air - Angers Loire Métropole",
+   "description": "<p>Indice de qualité de l'air pour les communes de Angers Loire Métropole</p>\n<hr>\n<p>Un indice est composé de 5 sous-indices, chacun étant représentatif d'un polluant de l'air :<br>\n</p><ul><li>particules fines (PM10)</li>\n<li>particules de diamètre aérodynamique (PM25)</li>\n<li>ozone (O3)</li>\n<li>dioxyde d'azote (NO2)</li>\n<li>dioxyde de soufre (SO2)</li></ul>\n<p></p><p>Le sous-indice le plus élevé des 5 présentés est l'indice du jour</p>\n\n<p>Ce jeu de données concerne la donnée prévisionnelle (J, J+1, J+2), ainsi que les données consolidées (J-n)</p>\n\n<p>Le calcul de l’indice est défini au niveau national sur la base de seuils réglementaires. Pour en savoir plus, consultez l'<a href=\"https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000000625624/\">arrêté du 22 juillet 2004 relatif aux indices de qualité de l'air</a></p>\n\n<p>Plus d'informations le site Web du producteur du dataset : <a href=\"https://www.airpl.org/\" target=\"_blank\">Air pays de la Loire</a></p>",
+   "theme": [
+    "Environnement"
+   ],
+   "keyword": [
+    "qualité air",
+    "atmo"
+   ],
+   "license": "Open Database License (ODbL)",
+   "license_url": "http://opendatacommons.org/licenses/odbl/",
+   "language": "fr",
+   "modified": "2026-12-12T07:52:58.823000+00:00",
+   "publisher": "Air Pays de la Loire",
+   "references": "http://www.airpl.org/Air-exterieur/indice-et-previsions",
+   "attributions": null,
+   "update_frequency": null,
+   "bbox": {
+    "type": "Feature",
+    "geometry": {
+     "coordinates": [
+      [
+       [
+        -0.2687180321663618,
+        47.63797632884234
+       ],
+       [
+        -0.7870618812739849,
+        47.63797632884234
+       ],
+       [
+        -0.7870618812739849,
+        47.3343444429338
+       ],
+       [
+        -0.2687180321663618,
+        47.3343444429338
+       ],
+       [
+        -0.2687180321663618,
+        47.63797632884234
+       ]
+      ]
+     ],
+     "type": "Polygon"
+    },
+    "properties": {}
+   },
+   "data_processed": "2026-12-12T07:52:58.823000+00:00",
+   "federated": false,
+   "geographic_reference": [
+    "fr_70_244900015"
+   ],
+   "geographic_reference_auto": false,
+   "geometry_types": [
+    "Polygon"
+   ],
+   "metadata_languages": [
+    "fr"
+   ],
+   "metadata_processed": "2026-12-12T07:52:58.848000+00:00",
+   "modified_updates_on_data_change": true,
+   "modified_updates_on_metadata_change": false,
+   "parent_domain": null,
+   "records_count": 29754,
+   "shared_catalog": null,
+   "source_dataset": null,
+   "source_domain": null,
+   "source_domain_address": null,
+   "source_domain_title": null,
+   "territory": [
+    "Communauté urbaine Angers Loire Métropole"
+   ],
+   "timezone": null
+  },
+  "dcat": {
+   "created": "2021-01-04",
+   "issued": "2021-01-03",
+   "creator": null,
+   "creator_uri": null,
+   "contributor": null,
+   "contact_name": null,
+   "contact_email": null,
+   "accrualperiodicity": "daily",
+   "spatial": "CU Angers Loire Métropole",
+   "temporal": null,
+   "granularity": null,
+   "dataquality": null,
+   "publisher_type": null,
+   "publisher_uri": null,
+   "conforms_to": null,
+   "temporal_coverage_start": "2024-02-20T23:00:00+00:00",
+   "temporal_coverage_end": null,
+   "accessRights": null,
+   "relation": null
+  },
+  "inspire": {
+   "theme": null,
+   "type": null,
+   "file_identifier": null,
+   "contact_individual_name": null,
+   "contact_position": null,
+   "contact_address": null,
+   "contact_email": null,
+   "identification_purpose": null,
+   "extend_description": null,
+   "extend_bounding_box_westbound_longitude": null,
+   "extend_bounding_box_eastbound_longitude": null,
+   "extend_bounding_box_southbound_latitude": null,
+   "extend_bounding_box_northbound_latitude": null,
+   "hierarchy_level": null,
+   "hierarchy_level_name": null,
+   "spatial_resolution": null,
+   "topologic_consistency": null
+  }
+ }
+}

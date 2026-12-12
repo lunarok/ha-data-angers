@@ -16,6 +16,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 
 from custom_components.data_angers.api import (
     PollenLevel,
+    parse_bool,
     parse_pollen_index,
     pollen_level,
     slugify,
@@ -155,6 +156,27 @@ def test_parse_pollen_index() -> None:
     assert forecast.source == "AtmoSud"
 
 
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (True, True),
+        (False, False),
+        ("true", True),
+        ("false", False),
+        ("False", False),
+        ("0", False),
+        ("1", True),
+        (1, True),
+        (0, False),
+        (None, False),
+        ("", False),
+    ],
+)
+def test_parse_bool(value, expected: bool) -> None:
+    """The alert flag is read the same whatever its form."""
+    assert parse_bool(value) is expected
+
+
 def test_slugify() -> None:
     """Species keys are ASCII identifiers."""
     assert slugify("Cupressocyparis leylandii") == "cupressocyparis_leylandii"
@@ -265,6 +287,7 @@ async def test_pollen(
 
     birch = _state(hass, "binary_sensor", "pollen_betula_pendula")
     assert birch.state == "off"
+    assert birch.entity_id == "binary_sensor.pollen_bouleau_emitting"
     assert birch.attributes["latin_name"] == "Betula pendula"
     assert birch.attributes["group"] == "Arbre"
     assert birch.attributes["status"] == "pas d'émission"
