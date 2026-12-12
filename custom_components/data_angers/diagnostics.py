@@ -73,6 +73,14 @@ async def async_get_config_entry_diagnostics(
             if data.pollen_index and data.pollen_index.data is not None
             else None
         ),
+        "pollution_episodes": (
+            {
+                day.isoformat(): {e.pollutant: e.level for e in episodes.episodes}
+                for day, episodes in data.episodes.data.items()
+            }
+            if data.episodes and data.episodes.data is not None
+            else None
+        ),
         "pollen": (
             {
                 "updated": data.pollen.data.updated.isoformat()

@@ -28,6 +28,7 @@ from .api import (
     OpeningSlot,
     PollenForecast,
     PollenSpecies,
+    PollutionEpisode,
     RecyclingCentre,
     Sector,
 )
@@ -40,6 +41,7 @@ from .const import (
     DATASET_AIR_QUALITY,
     DATASET_POLLINARIUM,
     DOMAIN,
+    EPISODE_RANK,
     NEAREST_CENTRE,
     OPENING_DAYS,
 )
@@ -421,6 +423,85 @@ class PollenIndexCoordinator(DataUpdateCoordinator[dict[date, PollenForecast]]):
     @callback
     def async_start_midnight_refresh(self) -> None:
         """Switch to the next day at midnight; tomorrow's index is known."""
+        self.config_entry.async_on_unload(
+            async_track_time_change(
+                self.hass, self._async_tick, hour=0, minute=0, second=1
+            )
+        )
+
+    @callback
+    def _async_tick(self, _now: datetime) -> None:
+        self.async_update_listeners()
+
+
+@dataclass
+class EpisodeDay:
+    """Pollution episodes of one day in the department."""
+
+    day: date
+    episodes: list[PollutionEpisode]
+
+    @property
+    def level(self) -> str | None:
+        """The worst procedure of the day, None if no state is known."""
+        levels = [e.level for e in self.episodes if e.level is not None]
+        return max(levels, key=EPISODE_RANK.__getitem__) if levels else None
+
+    @property
+    def active(self) -> list[PollutionEpisode]:
+        """Episodes with a procedure (information or alert)."""
+        return [e for e in self.episodes if e.level not in (None, "none")]
+
+
+class EpisodeCoordinator(DataUpdateCoordinator[dict[date, EpisodeDay]]):
+    """Fetch the pollution episodes of the department (Atmo Data)."""
+
+    config_entry: DataAngersConfigEntry
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: DataAngersConfigEntry,
+        client: AtmoDataClient,
+        address: Address,
+    ) -> None:
+        """Initialise the coordinator."""
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=f"{DOMAIN} pollution episodes",
+            update_interval=AIR_INTERVAL,
+        )
+        self._client = client
+        self._address = address
+
+    @property
+    def department(self) -> str:
+        """Department of the address (episodes are decided by department)."""
+        return self._address.insee[:2]
+
+    async def _async_update_data(self) -> dict[date, EpisodeDay]:
+        try:
+            episodes = await self._client.async_episodes(self.department)
+        except AtmoDataAuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
+        except DataAngersError as err:
+            raise UpdateFailed(f"Error fetching the pollution episodes: {err}") from err
+        days: dict[date, EpisodeDay] = {}
+        for episode in episodes:
+            days.setdefault(episode.day, EpisodeDay(episode.day, [])).episodes.append(
+                episode
+            )
+        return days
+
+    def day(self, offset: int) -> EpisodeDay | None:
+        """Episodes of today (offset 0) or tomorrow (offset 1)."""
+        return self.data.get(dt_util.now().date() + timedelta(days=offset))
+
+    @callback
+    def async_start_midnight_refresh(self) -> None:
+        """Switch to the next day at midnight."""
         self.config_entry.async_on_unload(
             async_track_time_change(
                 self.hass, self._async_tick, hour=0, minute=0, second=1

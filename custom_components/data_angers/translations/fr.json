@@ -71,7 +71,7 @@
       },
       "atmo_data": {
         "title": "Compte Atmo Data",
-        "description": "Le module Pollens lit l'indice pollen sur Atmo Data, l'API d'Atmo France. Le compte est gratuit : [demandez-le ici]({url}). La validation par Atmo France peut prendre quelques jours.",
+        "description": "Les modules Pollen et Épisodes de pollution lisent leurs données sur Atmo Data, l'API d'Atmo France. Le compte est gratuit : [demandez-le ici]({url}). La validation par Atmo France peut prendre quelques jours.",
         "data": {
           "username": "Identifiant",
           "password": "Mot de passe"
@@ -120,12 +120,12 @@
         "data_description": {
           "modules": "Chaque module crée son propre appareil. Un module désactivé ne fait aucune requête.",
           "recycling_centre": "La plus proche de l'adresse, ou une déchèterie précise d'Angers Loire Métropole.",
-          "pollen_species": "Un capteur binaire « en émission » est créé pour chaque espèce cochée du pollinarium sentinelle d'Angers. Le capteur « Pollens en émission » couvre toutes les espèces."
+          "pollen_species": "Un capteur binaire « en émission » est créé pour chaque espèce cochée du pollinarium sentinelle d'Angers. Le capteur « Espèces en émission » couvre toutes les espèces."
         }
       },
       "atmo_data": {
         "title": "Compte Atmo Data",
-        "description": "Le module Pollens lit l'indice pollen sur Atmo Data, l'API d'Atmo France. Le compte est gratuit : [demandez-le ici]({url}). La validation par Atmo France peut prendre quelques jours.",
+        "description": "Les modules Pollen et Épisodes de pollution lisent leurs données sur Atmo Data, l'API d'Atmo France. Le compte est gratuit : [demandez-le ici]({url}). La validation par Atmo France peut prendre quelques jours.",
         "data": {
           "username": "Identifiant",
           "password": "Mot de passe"
@@ -193,6 +193,7 @@
       "options": {
         "waste": "Collecte des déchets et déchèteries",
         "air": "Qualité de l'air (Air Pays de la Loire)",
+        "episodes": "Épisodes de pollution : procédures d'information et d'alerte du préfet (compte Atmo Data gratuit)",
         "pollen": "Pollen : indice par commune et pollinarium d'Angers (compte Atmo Data gratuit)",
         "transport": "Transports Irigo",
         "parking": "Parkings",
@@ -272,6 +273,78 @@
           },
           "status": {
             "name": "État"
+          }
+        }
+      },
+      "pollution_episode": {
+        "name": "Épisode de pollution",
+        "state": {
+          "on": "Épisode",
+          "off": "Aucun épisode"
+        },
+        "state_attributes": {
+          "level": {
+            "name": "Procédure",
+            "state": {
+              "none": "Aucune",
+              "information": "Information et recommandation",
+              "alert_persistence": "Alerte sur persistance",
+              "alert": "Alerte"
+            }
+          },
+          "pollutants": {
+            "name": "Polluants"
+          },
+          "zone": {
+            "name": "Zone"
+          },
+          "date": {
+            "name": "Jour"
+          },
+          "updated": {
+            "name": "Mise à jour"
+          }
+        }
+      },
+      "pollution_episode_tomorrow": {
+        "name": "Épisode de pollution demain",
+        "state": {
+          "on": "Épisode",
+          "off": "Aucun épisode"
+        },
+        "state_attributes": {
+          "level": {
+            "name": "Procédure",
+            "state": {
+              "none": "Aucune",
+              "information": "Information et recommandation",
+              "alert_persistence": "Alerte sur persistance",
+              "alert": "Alerte"
+            }
+          },
+          "pollutants": {
+            "name": "Polluants"
+          },
+          "zone": {
+            "name": "Zone"
+          },
+          "date": {
+            "name": "Jour"
+          },
+          "updated": {
+            "name": "Mise à jour"
+          }
+        }
+      },
+      "pollen_alert": {
+        "name": "Alerte",
+        "state": {
+          "on": "Alerte",
+          "off": "Pas d'alerte"
+        },
+        "state_attributes": {
+          "date": {
+            "name": "Jour"
           }
         }
       },
@@ -668,6 +741,9 @@
           },
           "updated": {
             "name": "Mise à jour"
+          },
+          "source": {
+            "name": "Source"
           }
         }
       },
@@ -696,6 +772,9 @@
           },
           "updated": {
             "name": "Mise à jour"
+          },
+          "source": {
+            "name": "Source"
           }
         }
       },
@@ -717,7 +796,10 @@
             "name": "Jour"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Unité de concentration"
           }
         }
       },
@@ -739,7 +821,10 @@
             "name": "Jour"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Unité de concentration"
           }
         }
       },
@@ -761,7 +846,10 @@
             "name": "Jour"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Unité de concentration"
           }
         }
       },
@@ -783,7 +871,10 @@
             "name": "Jour"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Unité de concentration"
           }
         }
       },
@@ -805,7 +896,10 @@
             "name": "Jour"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Unité de concentration"
           }
         }
       },
@@ -827,7 +921,10 @@
             "name": "Jour"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Unité de concentration"
           }
         }
       },
@@ -849,7 +946,10 @@
             "name": "Jour"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Unité de concentration"
           }
         }
       },
@@ -871,7 +971,10 @@
             "name": "Jour"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Unité de concentration"
           }
         }
       },
@@ -893,7 +996,10 @@
             "name": "Jour"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Unité de concentration"
           }
         }
       },
@@ -915,7 +1021,10 @@
             "name": "Jour"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Unité de concentration"
           }
         }
       },
@@ -937,7 +1046,10 @@
             "name": "Jour"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Unité de concentration"
           }
         }
       },
@@ -959,7 +1071,10 @@
             "name": "Jour"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Unité de concentration"
           }
         }
       },

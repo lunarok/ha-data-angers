@@ -101,9 +101,20 @@ answer the exact queries recorded there.
   `data.atmo-france.org/geoserver`, without account, but it answers 403 to a
   client that identifies itself (an integration User-Agent), so the
   integration uses the account API.
-- Atmo Data also has pollution episodes (`/v2/data/episodes/3jours`, by
-  department or air basin) and the ATMO index (last 3 days): candidates for a
-  later version.
+- Atmo Data also has the ATMO index (last 3 days): a candidate for a later
+  version.
+
+## Pollution episodes (Atmo Data)
+
+- `GET /v2/data/episodes/3jours?format=geojson&code_zone=<department>`: one
+  feature per pollutant and day, for **yesterday, today and tomorrow**
+  (`echeance` -1, 0, 1; not J+2). Checked on 12/12/2026 in the open WFS layer
+  `alrt:alrt3j`, same fields: Maine-et-Loire (`code_zone` 49) has PM10, ozone
+  and NO₂.
+- `etat` is `PAS DE DEPASSEMENT`, `INFORMATION ET RECOMMANDATION`,
+  `ALERTE SUR PERSISTANCE` or `ALERTE`. `lib_pol` and `code_pol` differ between
+  AASQA (`Ozone` / `OZONE`, code 08 here and 7 elsewhere): the integration reads
+  the slugified label. `date_maj` ends with `Z`.
 
 ## For later modules
 

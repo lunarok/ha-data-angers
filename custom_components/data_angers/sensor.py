@@ -19,6 +19,7 @@ from .api import AirIndex, PollenLevel
 from .const import (
     AIR_LEVELS,
     CATEGORY_ICONS,
+    POLLEN_CONCENTRATION_UNIT,
     POLLEN_LEVELS,
     POLLEN_TAXA,
     POLLUTANTS,
@@ -415,9 +416,14 @@ class PollenIndexSensor(PollenEntity[PollenIndexCoordinator], SensorEntity):
         }
         if self._taxon is not None:
             attributes["concentration"] = level.concentration if level else None
+            attributes["concentration_unit"] = POLLEN_CONCENTRATION_UNIT
         elif forecast is not None:
-            attributes["responsible"] = forecast.responsible
+            # At "very low", Atmo France names every taxon: none stands out.
+            attributes["responsible"] = (
+                forecast.responsible if (forecast.index.value or 0) > 1 else []
+            )
             attributes["alert"] = forecast.alert
+            attributes["source"] = forecast.source
             attributes["updated"] = (
                 forecast.updated.isoformat() if forecast.updated else None
             )

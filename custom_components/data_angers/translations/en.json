@@ -71,7 +71,7 @@
       },
       "atmo_data": {
         "title": "Atmo Data account",
-        "description": "The pollen module reads the pollen index from Atmo Data, the API of Atmo France. The account is free: [request it here]({url}). Atmo France may take a few days to validate it.",
+        "description": "The Pollen and Pollution episodes modules read their data from Atmo Data, the API of Atmo France. The account is free: [request it here]({url}). Atmo France may take a few days to validate it.",
         "data": {
           "username": "Username",
           "password": "Password"
@@ -120,12 +120,12 @@
         "data_description": {
           "modules": "Each module creates its own device. Disabled modules make no request.",
           "recycling_centre": "The one closest to the address, or a given recycling centre of Angers Loire Métropole.",
-          "pollen_species": "A binary sensor \"in emission\" is created for each species ticked from the pollinarium sentinelle of Angers. The \"Pollen species in emission\" sensor covers all species."
+          "pollen_species": "A binary sensor \"emitting\" is created for each species ticked from the pollinarium sentinelle of Angers. The \"Species emitting\" sensor covers all species."
         }
       },
       "atmo_data": {
         "title": "Atmo Data account",
-        "description": "The pollen module reads the pollen index from Atmo Data, the API of Atmo France. The account is free: [request it here]({url}). Atmo France may take a few days to validate it.",
+        "description": "The Pollen and Pollution episodes modules read their data from Atmo Data, the API of Atmo France. The account is free: [request it here]({url}). Atmo France may take a few days to validate it.",
         "data": {
           "username": "Username",
           "password": "Password"
@@ -193,6 +193,7 @@
       "options": {
         "waste": "Waste collection and recycling centres",
         "air": "Air quality (Air Pays de la Loire)",
+        "episodes": "Pollution episodes: prefectoral information and alert procedures (free Atmo Data account)",
         "pollen": "Pollen: index by commune and Angers pollinarium (free Atmo Data account)",
         "transport": "Irigo public transport",
         "parking": "Car parks",
@@ -272,6 +273,78 @@
           },
           "status": {
             "name": "Status"
+          }
+        }
+      },
+      "pollution_episode": {
+        "name": "Pollution episode",
+        "state": {
+          "on": "Episode",
+          "off": "No episode"
+        },
+        "state_attributes": {
+          "level": {
+            "name": "Procedure",
+            "state": {
+              "none": "None",
+              "information": "Information and recommendation",
+              "alert_persistence": "Alert on persistence",
+              "alert": "Alert"
+            }
+          },
+          "pollutants": {
+            "name": "Pollutants"
+          },
+          "zone": {
+            "name": "Zone"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "updated": {
+            "name": "Updated"
+          }
+        }
+      },
+      "pollution_episode_tomorrow": {
+        "name": "Pollution episode tomorrow",
+        "state": {
+          "on": "Episode",
+          "off": "No episode"
+        },
+        "state_attributes": {
+          "level": {
+            "name": "Procedure",
+            "state": {
+              "none": "None",
+              "information": "Information and recommendation",
+              "alert_persistence": "Alert on persistence",
+              "alert": "Alert"
+            }
+          },
+          "pollutants": {
+            "name": "Pollutants"
+          },
+          "zone": {
+            "name": "Zone"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "updated": {
+            "name": "Updated"
+          }
+        }
+      },
+      "pollen_alert": {
+        "name": "Alert",
+        "state": {
+          "on": "Alert",
+          "off": "No alert"
+        },
+        "state_attributes": {
+          "date": {
+            "name": "Day"
           }
         }
       },
@@ -668,6 +741,9 @@
           },
           "updated": {
             "name": "Updated"
+          },
+          "source": {
+            "name": "Source"
           }
         }
       },
@@ -696,6 +772,9 @@
           },
           "updated": {
             "name": "Updated"
+          },
+          "source": {
+            "name": "Source"
           }
         }
       },
@@ -717,7 +796,10 @@
             "name": "Day"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Concentration unit"
           }
         }
       },
@@ -739,7 +821,10 @@
             "name": "Day"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Concentration unit"
           }
         }
       },
@@ -761,7 +846,10 @@
             "name": "Day"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Concentration unit"
           }
         }
       },
@@ -783,7 +871,10 @@
             "name": "Day"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Concentration unit"
           }
         }
       },
@@ -805,7 +896,10 @@
             "name": "Day"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Concentration unit"
           }
         }
       },
@@ -827,7 +921,10 @@
             "name": "Day"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Concentration unit"
           }
         }
       },
@@ -849,7 +946,10 @@
             "name": "Day"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Concentration unit"
           }
         }
       },
@@ -871,7 +971,10 @@
             "name": "Day"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Concentration unit"
           }
         }
       },
@@ -893,7 +996,10 @@
             "name": "Day"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Concentration unit"
           }
         }
       },
@@ -915,7 +1021,10 @@
             "name": "Day"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Concentration unit"
           }
         }
       },
@@ -937,7 +1046,10 @@
             "name": "Day"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Concentration unit"
           }
         }
       },
@@ -959,7 +1071,10 @@
             "name": "Day"
           },
           "concentration": {
-            "name": "Concentration (grains/m³)"
+            "name": "Concentration"
+          },
+          "concentration_unit": {
+            "name": "Concentration unit"
           }
         }
       },

@@ -16,8 +16,14 @@ from homeassistant.util import dt as dt_util
 from . import DataAngersConfigEntry
 from .api import PollenSpecies
 from .const import CATEGORY_ICONS, CONF_POLLEN_SPECIES
-from .coordinator import CollectionCoordinator, PollenCoordinator, RecyclingCoordinator
-from .entity import PollenEntity, TransportEntity, WasteEntity, category_name
+from .coordinator import (
+    CollectionCoordinator,
+    EpisodeCoordinator,
+    PollenCoordinator,
+    PollenIndexCoordinator,
+    RecyclingCoordinator,
+)
+from .entity import AirEntity, PollenEntity, TransportEntity, WasteEntity, category_name
 from .irigo import Alert, Timetable
 from .transport import TransportCoordinator
 
@@ -38,6 +44,11 @@ async def async_setup_entry(
             entities.append(CollectionDaySensor(data.collections, entry, category, 1))
     if data.recycling:
         entities.append(RecyclingOpenSensor(data.recycling, entry))
+    if data.episodes:
+        entities.append(PollutionEpisodeSensor(data.episodes, entry, 0))
+        entities.append(PollutionEpisodeSensor(data.episodes, entry, 1))
+    if data.pollen_index:
+        entities.append(PollenAlertSensor(data.pollen_index, entry))
     if data.pollen:
         chosen = set(entry.options.get(CONF_POLLEN_SPECIES, []))
         entities.extend(
@@ -215,3 +226,72 @@ class PollenSpeciesSensor(PollenEntity[PollenCoordinator], BinarySensorEntity):
             "group": species.group,
             "status": species.label,
         }
+
+
+class PollutionEpisodeSensor(AirEntity[EpisodeCoordinator], BinarySensorEntity):
+    """Whether a prefectoral pollution procedure applies today or tomorrow.
+
+    On for an information-recommendation or an alert procedure, for any
+    pollutant, in the department of the address (Atmo Data).
+    """
+
+    def __init__(
+        self,
+        coordinator: EpisodeCoordinator,
+        entry: DataAngersConfigEntry,
+        offset: int,
+    ) -> None:
+        """Initialise the sensor; offset 0 is today, 1 tomorrow."""
+        key = "pollution_episode" + ("_tomorrow" if offset else "")
+        super().__init__(coordinator, entry, key)
+        self._attr_translation_key = key
+        self._offset = offset
+        self._attr_icon = "mdi:smog"
+
+    @property
+    def is_on(self) -> bool | None:
+        """Whether a procedure applies; unknown before the forecast is out."""
+        day = self.coordinator.day(self._offset)
+        if day is None or day.level is None:
+            return None
+        return day.level != "none"
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Worst procedure, pollutants concerned, department and dates."""
+        day = self.coordinator.day(self._offset)
+        if day is None:
+            return {"date": None}
+        updated = max((e.updated for e in day.episodes if e.updated), default=None)
+        return {
+            "level": day.level,
+            "pollutants": sorted({e.pollutant for e in day.active}),
+            "zone": next((e.zone for e in day.episodes if e.zone), None),
+            "date": day.day.isoformat(),
+            "updated": updated.isoformat() if updated else None,
+        }
+
+
+class PollenAlertSensor(PollenEntity[PollenIndexCoordinator], BinarySensorEntity):
+    """Whether Atmo France raises a pollen alert today for the commune."""
+
+    _attr_translation_key = "pollen_alert"
+    _attr_icon = "mdi:flower-pollen-outline"
+
+    def __init__(
+        self, coordinator: PollenIndexCoordinator, entry: DataAngersConfigEntry
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, entry, "pollen_alert")
+
+    @property
+    def is_on(self) -> bool | None:
+        """Whether the alert is on; unknown without today's index."""
+        forecast = self.coordinator.forecast(0)
+        return forecast.alert if forecast else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Day of the index."""
+        forecast = self.coordinator.forecast(0)
+        return {"date": forecast.day.isoformat() if forecast else None}

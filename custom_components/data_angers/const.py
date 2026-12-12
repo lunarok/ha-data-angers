@@ -51,10 +51,18 @@ MODULE_WORKS: Final = "works"
 MODULE_LEZ: Final = "lez"
 
 MODULE_POLLEN: Final = "pollen"
+# Pollution episodes (Atmo Data): entities of the air quality device.
+MODULE_EPISODES: Final = "episodes"
 
-AVAILABLE_MODULES: Final = [MODULE_WASTE, MODULE_AIR, MODULE_POLLEN, MODULE_TRANSPORT]
+AVAILABLE_MODULES: Final = [
+    MODULE_WASTE,
+    MODULE_AIR,
+    MODULE_EPISODES,
+    MODULE_POLLEN,
+    MODULE_TRANSPORT,
+]
 # Modules that need an Atmo Data account.
-ATMO_DATA_MODULES: Final = [MODULE_POLLEN]
+ATMO_DATA_MODULES: Final = [MODULE_EPISODES, MODULE_POLLEN]
 
 # Options of the waste module
 CONF_RECYCLING_CENTRE: Final = "recycling_centre"
@@ -148,6 +156,30 @@ POLLUTANTS: Final = ["pm25", "pm10", "o3", "no2", "so2"]
 # Number of days of forecast kept (today and tomorrow).
 AIR_DAYS: Final = 2
 
+# Prefectoral pollution procedures (Atmo Data "etat"), from none to the worst.
+EPISODE_LEVELS: Final = {
+    "PAS DE DEPASSEMENT": "none",
+    "INFORMATION ET RECOMMANDATION": "information",
+    "ALERTE SUR PERSISTANCE": "alert_persistence",
+    "ALERTE": "alert",
+}
+EPISODE_RANK: Final = {
+    level: rank for rank, level in enumerate(EPISODE_LEVELS.values())
+}
+# Pollutant labels of the AASQA (slugified "lib_pol") -> pollutant keys.
+EPISODE_POLLUTANTS: Final = {
+    "ozone": "o3",
+    "o3": "o3",
+    "particules_pm10": "pm10",
+    "pm10": "pm10",
+    "particules_pm2_5": "pm25",
+    "pm2_5": "pm25",
+    "dioxyde_d_azote": "no2",
+    "no2": "no2",
+    "dioxyde_de_soufre": "so2",
+    "so2": "so2",
+}
+POLLEN_CONCENTRATION_UNIT: Final = "grains/m³"
 # Irigo public transport ------------------------------------------------------
 # Feeds of the Irigo network. Their addresses are read from the dataset
 # DATASET_IRIGO_FEEDS (key: words of its "description" field); these are the

@@ -9,7 +9,7 @@
 
 A Home Assistant integration that brings together the everyday public data of **Angers Loire Métropole** (29 communes), from the open data portal [data.angers.fr](https://data.angers.fr).
 
-> **Status: under development.** 0.3.2 fixes the Atmo Data login of the Pollen module (username). Irigo public transport comes in 0.4.0.
+> **Status: under development.** 0.3.4 adds pollution episodes and a pollen alert. Irigo public transport comes in 0.4.0.
 
 ## Features
 
@@ -18,6 +18,7 @@ A Home Assistant integration that brings together the everyday public data of **
 | Location | 0.1 | Your address, from a Home Assistant zone, a typed address or a point on the map. Places outside Angers Loire Métropole are refused. |
 | Waste | 0.2 | Next collection per category, "today" and "tomorrow" sensors, a collection calendar, the nearest recycling centre (open or closed). |
 | Air quality | 0.3 | Air quality index and sub-indices of your commune, today and tomorrow. |
+| Pollution episodes | 0.3.4 | Prefectoral information and alert procedures of your department, today and tomorrow (free Atmo Data account). |
 | Pollen | 0.3 | Pollen index of your commune and level of 6 pollens (free Atmo Data account), species emitting at the Angers pollinarium. |
 | Irigo public transport | 0.4 | Next departures at your stops (real time), disruptions. |
 | Car parks, roadworks, low emission zone | 0.5 | Free spaces, nearby roadworks, whether you are inside the ZFE. |
@@ -103,6 +104,16 @@ The **Air quality** device gathers:
 - The index covers the commune of the address; today's sensors switch to tomorrow's values at midnight. Refreshed every hour, no account needed.
 - From **5 January 2027** the national index changes (lower thresholds, hourly values): expect more "degraded" days, which does not mean the air got worse.
 
+## Pollution episodes module
+
+When pollution exceeds a threshold, the prefect starts an **information and recommendation** procedure, or an **alert** procedure, for the department. This module, which needs a free Atmo Data account (see the Pollen module), adds to the **Air quality** device:
+
+| Entity | What it shows |
+|---|---|
+| Pollution episode / Pollution episode tomorrow | "Episode" when a procedure applies, else "No episode". Attributes: procedure (none, information and recommendation, alert on persistence, alert), pollutants concerned (o3, pm10, no2…), department, day, update. |
+
+- Procedures are decided by department (Maine-et-Loire for Angers Loire Métropole) by Air Pays de la Loire and the prefecture. Refreshed every hour.
+
 ## Pollen module
 
 The pollen module needs a free **Atmo Data account**: [request one](https://admindata.atmo-france.org/inscription-api) (Atmo France validates it within a few days). The username (chosen when signing up, not the e-mail address) and password are asked when you enable the module; if they stop working, Home Assistant offers to type them again.
@@ -111,8 +122,9 @@ The **Pollen** device gathers:
 
 | Entity | What it shows |
 |---|---|
-| Index / Index tomorrow | Pollen index of your commune (Atmo France, computed by Air Pays de la Loire): very low, low, moderate, high, very high, extremely high. Attributes: value (1 to 6), responsible pollen, alert, day, update. |
-| Alder, birch, grass, mugwort, ragweed, olive index | Level of each pollen today, with the modelled concentration (grains/m³) as an attribute. The same for tomorrow, disabled by default. |
+| Index / Index tomorrow | Pollen index of your commune (Atmo France, computed by Air Pays de la Loire): very low, low, moderate, high, very high, extremely high. Attributes: value (1 to 6), responsible pollen (empty at "very low": Atmo France then names all six), alert, source, day, update. |
+| Alder, birch, grass, mugwort, ragweed, olive index | Level of each pollen today, with the modelled concentration and its unit (grains/m³) as attributes. The same for tomorrow, disabled by default. |
+| Alert | "Alert" when Atmo France raises a pollen alert today for your commune. |
 | Species emitting | Number of species releasing pollen now at the pollinarium sentinelle of Angers (Parc Bellefontaine). Attributes: their names, groups and when the pollinarium was last updated. |
 | *Species* emitting | "Emitting" when the species releases pollen, else "Not emitting". Only for the species ticked in **Configure** (16 species: alder, hazel, birch, oak, cypress, ash, willow, grasses, plantain, mugwort…). |
 

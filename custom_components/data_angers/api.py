@@ -26,6 +26,8 @@ from .const import (
     DATASET_RECYCLING_CENTRES,
     DATASET_RECYCLING_HOURS,
     DATASET_SECTORS,
+    EPISODE_LEVELS,
+    EPISODE_POLLUTANTS,
     FEED_GTFS,
     IRIGO_FEED_WORDS,
     IRIGO_FEEDS,
@@ -264,6 +266,54 @@ class PollenForecast:
     alert: bool
     source: str | None
     updated: datetime | None
+
+
+@dataclass(frozen=True, slots=True)
+class PollutionEpisode:
+    """The prefectoral procedure for one pollutant, one day, in a department.
+
+    level is a value of EPISODE_LEVELS ("none", "information"...), None when
+    the state is unknown; pollutant is a key of POLLUTANTS when known, else
+    the label of the AASQA.
+    """
+
+    day: date
+    pollutant: str
+    level: str | None
+    zone: str | None
+    updated: datetime | None
+
+
+def parse_episodes(payload: Any) -> list[PollutionEpisode]:
+    """Pollution episodes of a GeoJSON answer of Atmo Data."""
+    if not isinstance(payload, dict):
+        raise DataAngersError("Unexpected pollution episodes answer")
+    episodes = []
+    for feature in payload.get("features") or []:
+        props = feature.get("properties") or {}
+        try:
+            day = _parse_date(props["date_ech"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        label = str(props.get("lib_pol") or "")
+        state = str(props.get("etat") or "").strip().upper()
+        episodes.append(
+            PollutionEpisode(
+                day=day,
+                pollutant=EPISODE_POLLUTANTS.get(slugify(label), label),
+                level=EPISODE_LEVELS.get(state),
+                zone=_str_or_none(props.get("lib_zone")),
+                updated=_parse_datetime(props.get("date_maj")),
+            )
+        )
+    return sorted(episodes, key=lambda e: (e.day, e.pollutant))
+
+
+def _parse_datetime(value: Any) -> datetime | None:
+    try:
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
 
 
 def pollen_level(value: Any, concentration: Any = None) -> PollenLevel:
@@ -750,10 +800,7 @@ def parse_pollen_index(payload: Any) -> list[PollenForecast]:
             day = _parse_date(props["date_ech"])
         except (KeyError, TypeError, ValueError):
             continue
-        try:
-            updated: datetime | None = datetime.fromisoformat(str(props["date_maj"]))
-        except (KeyError, ValueError):
-            updated = None
+        updated = _parse_datetime(props["date_maj"]) if "date_maj" in props else None
         forecasts.append(
             PollenForecast(
                 day=day,
@@ -869,3 +916,11 @@ class AtmoDataClient:
             },
         )
         return parse_pollen_index(payload)
+
+    async def async_episodes(self, department: str) -> list[PollutionEpisode]:
+        """Pollution episodes of a department: yesterday, today and tomorrow."""
+        payload = await self._async_get(
+            "/v2/data/episodes/3jours",
+            {"format": "geojson", "code_zone": department},
+        )
+        return parse_episodes(payload)
