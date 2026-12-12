@@ -1,12 +1,12 @@
 /*
- * Data Angers — air quality and pollen card.
+ * Data Angers — dashboard cards, one per type of device.
  *
- * Shipped with the integration and loaded by Home Assistant. Finds the
- * entities of a Data Angers entry by itself (entity registry: platform and
- * translation key), so the only setting is the place (config entry).
+ * Shipped with the integration and loaded by Home Assistant. Each card finds
+ * the entities of its device in a Data Angers place by itself (entity
+ * registry: platform and translation key), so the only setting is the place
+ * (config entry).
  */
 
-const CARD = "data-angers-air-card";
 const DOMAIN = "data_angers";
 
 // Official colours of the ATMO index and of the pollen index (1 to 6),
@@ -26,7 +26,6 @@ const TAXA = ["alder", "birch", "grass", "mugwort", "ragweed", "olive"];
 
 const TEXT = {
   fr: {
-    title: "Qualité de l'air et pollen",
     air: "Qualité de l'air",
     pollen: "Pollen",
     today: "Aujourd'hui",
@@ -38,8 +37,7 @@ const TEXT = {
     none_emitting: "Aucune espèce en émission au pollinarium",
     updated: "Mis à jour",
     no_entry: "Choisissez un lieu Data Angers dans l'éditeur de la carte.",
-    no_entities:
-      "Aucun capteur Qualité de l'air ou Pollen pour ce lieu : activez les modules dans Configurer.",
+    no_entities: "Aucun capteur de ce type pour ce lieu : activez le module dans Configurer.",
     pm25: "PM2,5",
     pm10: "PM10",
     o3: "O₃",
@@ -56,7 +54,6 @@ const TEXT = {
     show_pollinarium: "Afficher le pollinarium",
   },
   en: {
-    title: "Air quality and pollen",
     air: "Air quality",
     pollen: "Pollen",
     today: "Today",
@@ -68,8 +65,7 @@ const TEXT = {
     none_emitting: "No species emitting at the pollinarium",
     updated: "Updated",
     no_entry: "Choose a Data Angers place in the card editor.",
-    no_entities:
-      "No Air quality or Pollen sensor for this place: enable the modules in Configure.",
+    no_entities: "No sensor of this kind for this place: enable the module in Configure.",
     pm25: "PM2.5",
     pm10: "PM10",
     o3: "O₃",
@@ -112,6 +108,16 @@ function entitiesOf(hass, entryId) {
     if (state) found[entity.translation_key] = state;
   }
   return found;
+}
+
+// Device of the first entity found: its name is the default title.
+function deviceName(hass, states) {
+  for (const state of states) {
+    const entity = state && hass.entities[state.entity_id];
+    const device = entity && hass.devices && hass.devices[entity.device_id];
+    if (device) return device.name_by_user || device.name;
+  }
+  return undefined;
 }
 
 function firstEntry(hass) {
@@ -184,9 +190,10 @@ function formatDate(hass, iso) {
   });
 }
 
-class DataAngersAirCard extends HTMLElement {
+// Base of the cards: settings, rendering, visual editor.
+class DataAngersCard extends HTMLElement {
   setConfig(config) {
-    this._config = { show_tomorrow: true, show_pollinarium: true, ...config };
+    this._config = { show_tomorrow: true, ...this.constructor.defaults, ...config };
     this._render();
   }
 
@@ -196,12 +203,17 @@ class DataAngersAirCard extends HTMLElement {
   }
 
   getCardSize() {
-    return 8;
+    return 6;
   }
 
   getGridOptions() {
     return { columns: 12, min_columns: 6 };
   }
+
+  static defaults = {};
+
+  // Extra settings of the card, after the place, the title and "tomorrow".
+  static extraSchema = [];
 
   static getStubConfig(hass) {
     return { entry: firstEntry(hass) };
@@ -213,7 +225,7 @@ class DataAngersAirCard extends HTMLElement {
         { name: "entry", required: true, selector: { config_entry: { integration: DOMAIN } } },
         { name: "title", selector: { text: {} } },
         { name: "show_tomorrow", selector: { boolean: {} } },
-        { name: "show_pollinarium", selector: { boolean: {} } },
+        ...this.extraSchema,
       ],
       computeLabel: (schema, hass) => {
         if (schema.name === "title") return hass.localize("ui.panel.lovelace.editor.card.generic.title");
@@ -228,17 +240,16 @@ class DataAngersAirCard extends HTMLElement {
     const hass = this._hass;
     const config = this._config;
     const e = entitiesOf(hass, config.entry);
-    const title = config.title ?? text(hass, "title");
-
+    const main = this._main(e);
     let body;
     if (!config.entry) {
       body = `<div class="empty">${escape(text(hass, "no_entry"))}</div>`;
-    } else if (!e.air_quality && !e.pollen_index && !e.pollen_emitting && !e.pollution_episode) {
+    } else if (!main.length) {
       body = `<div class="empty">${escape(text(hass, "no_entities"))}</div>`;
     } else {
-      body = this._air(e) + this._pollen(e);
+      body = this._body(e);
     }
-
+    const title = config.title ?? deviceName(hass, main) ?? text(hass, this.constructor.titleKey);
     this.shadowRoot.innerHTML = `
       <style>${STYLE}</style>
       <ha-card${title ? ` header="${escape(title)}"` : ""}>
@@ -262,31 +273,56 @@ class DataAngersAirCard extends HTMLElement {
       </div>`;
   }
 
-  _air(e) {
+  _badges(today, tomorrow) {
     const hass = this._hass;
-    if (!e.air_quality && !e.pollution_episode) return "";
-    const tomorrow = this._config.show_tomorrow ? badge(hass, e.air_quality_tomorrow, text(hass, "tomorrow")) : "";
-    const updated = e.air_quality && e.air_quality.attributes.updated;
-    return `
-      <section>
-        <h2>${escape(text(hass, "air"))}</h2>
-        ${this._alert(e.pollution_episode, text(hass, "episode"))}
-        ${this._config.show_tomorrow ? this._alert(e.pollution_episode_tomorrow, text(hass, "episode_tomorrow")) : ""}
-        <div class="badges">${badge(hass, e.air_quality, text(hass, "today"))}${tomorrow}</div>
-        ${POLLUTANTS.map((p) => row(hass, text(hass, p), e[`air_quality_${p}`])).join("")}
-        ${updated ? `<div class="updated">${escape(text(hass, "updated"))} ${escape(formatDate(hass, updated))}</div>` : ""}
-      </section>`;
+    const second = this._config.show_tomorrow ? badge(hass, tomorrow, text(hass, "tomorrow")) : "";
+    return `<div class="badges">${badge(hass, today, text(hass, "today"))}${second}</div>`;
   }
 
-  _pollen(e) {
+  _updated(iso) {
     const hass = this._hass;
-    if (!e.pollen_index && !e.pollen_emitting) return "";
+    return iso ? `<div class="updated">${escape(text(hass, "updated"))} ${escape(formatDate(hass, iso))}</div>` : "";
+  }
+}
+
+// Air quality device: index, pollutants, pollution episodes.
+class DataAngersAirCard extends DataAngersCard {
+  static titleKey = "air";
+
+  _main(e) {
+    return [e.air_quality, e.pollution_episode].filter(Boolean);
+  }
+
+  _body(e) {
+    const hass = this._hass;
+    return `
+      ${this._alert(e.pollution_episode, text(hass, "episode"))}
+      ${this._config.show_tomorrow ? this._alert(e.pollution_episode_tomorrow, text(hass, "episode_tomorrow")) : ""}
+      ${e.air_quality ? this._badges(e.air_quality, e.air_quality_tomorrow) : ""}
+      ${POLLUTANTS.map((p) => row(hass, text(hass, p), e[`air_quality_${p}`])).join("")}
+      ${this._updated(e.air_quality && e.air_quality.attributes.updated)}`;
+  }
+}
+
+// Pollen device: index, taxa with concentration, alert, pollinarium.
+class DataAngersPollenCard extends DataAngersCard {
+  static titleKey = "pollen";
+
+  static defaults = { show_pollinarium: true };
+
+  static extraSchema = [{ name: "show_pollinarium", selector: { boolean: {} } }];
+
+  _main(e) {
+    return [e.pollen_index, e.pollen_emitting].filter(Boolean);
+  }
+
+  _body(e) {
+    const hass = this._hass;
     let index = "";
     if (e.pollen_index) {
-      const tomorrow = this._config.show_tomorrow ? badge(hass, e.pollen_index_tomorrow, text(hass, "tomorrow")) : "";
       index = `
         ${this._alert(e.pollen_alert, text(hass, "pollen_alert"))}
-        <div class="badges">${badge(hass, e.pollen_index, text(hass, "today"))}${tomorrow}</div>
+        ${this._badges(e.pollen_index, e.pollen_index_tomorrow)}
         ${TAXA.map((t) => {
           const conc = e[`pollen_concentration_${t}`];
           const extra =
@@ -303,22 +339,13 @@ class DataAngersAirCard extends HTMLElement {
         ? `<div class="pollinarium"><ha-icon icon="mdi:flower-pollen"></ha-icon><span>${escape(text(hass, "emitting"))} : ${escape(species.join(", "))}</span></div>`
         : `<div class="pollinarium muted"><ha-icon icon="mdi:flower-pollen-outline"></ha-icon><span>${escape(text(hass, "none_emitting"))}</span></div>`;
     }
-    const updated = e.pollen_index && e.pollen_index.attributes.updated;
-    return `
-      <section>
-        <h2>${escape(text(hass, "pollen"))}</h2>
-        ${index}
-        ${pollinarium}
-        ${updated ? `<div class="updated">${escape(text(hass, "updated"))} ${escape(formatDate(hass, updated))}</div>` : ""}
-      </section>`;
+    return `${index}${pollinarium}${this._updated(e.pollen_index && e.pollen_index.attributes.updated)}`;
   }
 }
 
 const STYLE = `
   .content { padding: 0 16px 16px; }
   .content.no-header { padding-top: 16px; }
-  section + section { margin-top: 16px; border-top: 1px solid var(--divider-color); padding-top: 8px; }
-  h2 { font-size: 1.05em; font-weight: 500; margin: 8px 0; }
   .badges { display: flex; gap: 8px; margin-bottom: 8px; }
   .badge { flex: 1; border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; }
   .badge .when { font-size: 0.8em; opacity: 0.8; }
@@ -338,13 +365,29 @@ const STYLE = `
   ha-icon { --mdc-icon-size: 20px; }
 `;
 
-if (!customElements.get(CARD)) {
-  customElements.define(CARD, DataAngersAirCard);
-  window.customCards = window.customCards || [];
+const CARDS = [
+  {
+    type: "data-angers-air-card",
+    element: DataAngersAirCard,
+    name: "Data Angers — Air quality",
+    description: "Air quality index, pollutants and pollution episodes of a Data Angers place.",
+  },
+  {
+    type: "data-angers-pollen-card",
+    element: DataAngersPollenCard,
+    name: "Data Angers — Pollen",
+    description: "Pollen index, pollen levels and concentrations, pollinarium of a Data Angers place.",
+  },
+];
+
+window.customCards = window.customCards || [];
+for (const card of CARDS) {
+  if (customElements.get(card.type)) continue;
+  customElements.define(card.type, card.element);
   window.customCards.push({
-    type: CARD,
-    name: "Data Angers — air & pollen",
-    description: "Air quality, pollution episodes and pollen of a Data Angers place.",
+    type: card.type,
+    name: card.name,
+    description: card.description,
     preview: true,
     documentationURL: "https://github.com/lunarok/ha-data-angers",
   });

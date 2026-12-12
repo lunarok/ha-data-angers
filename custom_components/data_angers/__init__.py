@@ -69,7 +69,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 # Lovelace cards shipped with the integration, served from frontend/.
 CARDS_URL = f"/{DOMAIN}/frontend"
-CARDS = ["data-angers-air-card.js"]
+CARDS = ["data-angers-cards.js"]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
