@@ -1,0 +1,75 @@
+{
+ "total_count": 7,
+ "results": [
+  {
+   "typvoie": "RUE",
+   "libvoie": "MARCEL PAJOTIN",
+   "cat_secteur": "TRI",
+   "id_secteur": "20160211112546566460",
+   "icote": "I",
+   "num_debut": "0",
+   "num_fin": "9999",
+   "libsecteur": "ANGERS 4 - TRI : MERCREDI SEM IMPAIRE - APREM"
+  },
+  {
+   "typvoie": "RUE",
+   "libvoie": "MARCEL PAJOTIN",
+   "cat_secteur": "OM",
+   "id_secteur": "20160211112526566434",
+   "icote": "I",
+   "num_debut": "0",
+   "num_fin": "9999",
+   "libsecteur": "ANGERS 4 - OM : MARDI - APREM"
+  },
+  {
+   "typvoie": "RUE",
+   "libvoie": "MARCEL PAJOTIN",
+   "cat_secteur": "TRI",
+   "id_secteur": "20160211112546566460",
+   "icote": "P",
+   "num_debut": "22",
+   "num_fin": "9999",
+   "libsecteur": "ANGERS 4 - TRI : MERCREDI SEM IMPAIRE - APREM"
+  },
+  {
+   "typvoie": "RUE",
+   "libvoie": "MARCEL PAJOTIN",
+   "cat_secteur": "OM",
+   "id_secteur": "20160211112526566434",
+   "icote": "P",
+   "num_debut": "22",
+   "num_fin": "9999",
+   "libsecteur": "ANGERS 4 - OM : MARDI - APREM"
+  },
+  {
+   "typvoie": "RUE",
+   "libvoie": "MARCEL PAJOTIN",
+   "cat_secteur": "TRI",
+   "id_secteur": "20160211112546566460",
+   "icote": "P",
+   "num_debut": "0",
+   "num_fin": "14",
+   "libsecteur": "ANGERS 4 - TRI : MERCREDI SEM IMPAIRE - APREM"
+  },
+  {
+   "typvoie": "RUE",
+   "libvoie": "MARCEL PAJOTIN",
+   "cat_secteur": "OM",
+   "id_secteur": "20160211112526566434",
+   "icote": "P",
+   "num_debut": "0",
+   "num_fin": "14",
+   "libsecteur": "ANGERS 4 - OM : MARDI - APREM"
+  },
+  {
+   "typvoie": "RUE",
+   "libvoie": "MARCEL PAJOTIN",
+   "cat_secteur": "PAV",
+   "id_secteur": "20160311154730092419",
+   "icote": "P",
+   "num_debut": "16",
+   "num_fin": "20",
+   "libsecteur": "ANGERS - POINT APPORT VOLONTAIRE"
+  }
+ ]
+}

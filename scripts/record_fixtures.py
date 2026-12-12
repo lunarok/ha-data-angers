@@ -1,0 +1,198 @@
+"""Record answers of data.angers.fr as test fixtures.
+
+    python scripts/record_fixtures.py            # every fixture
+    python scripts/record_fixtures.py pollinarium  # only the ones whose name contains it
+
+The answers are saved in tests/fixtures/<name>.json, exactly as the portal
+returns them, so the tests run without network on real data. The queries are
+the ones the integration sends. Addresses are public places or streets, never
+a contributor's home: the repository is public.
+
+Dated fixtures are relative to the day they are recorded: refresh them all at
+once, then set RECORDED_ON in tests/conftest.py to that day.
+"""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+import json
+from pathlib import Path
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+API = "https://data.angers.fr/api/explore/v2.1/catalog/datasets"
+USER_AGENT = (
+    "HomeAssistant-DataAngers-fixtures (+https://github.com/lunarok/ha-data-angers)"
+)
+FIXTURES = Path(__file__).parents[1] / "tests" / "fixtures"
+
+ADDRESS_FIELDS = (
+    "numero_adresse,nom_complet_voie,nom_commune,code_insee_commune,"
+    "id_voie_sig,id_voie_fantoir,coordo_geo"
+)
+SECTOR_FIELDS = (
+    "typvoie,libvoie,cat_secteur,id_secteur,icote,num_debut,num_fin,libsecteur"
+)
+
+# Beaucouzé sectors (OM on Thursday, TRI on odd-week Wednesday).
+BEAUCOUZE_OM = "20160303164515287294"
+BEAUCOUZE_TRI = "20160303164534287319"
+
+
+def _point(lat: float, lon: float) -> str:
+    return f"geom'POINT({lon} {lat})'"
+
+
+def _nearest(lat: float, lon: float) -> dict[str, str]:
+    point = _point(lat, lon)
+    return {
+        "where": f"within_distance(coordo_geo, {point}, 100m)",
+        "select": ADDRESS_FIELDS,
+        "order_by": f"distance(coordo_geo, {point})",
+        "limit": "1",
+    }
+
+
+def _search(street: str, number: str | None, commune: str | None) -> dict[str, str]:
+    clauses = [f'search(nom_complet_voie, "{street}")']
+    if number:
+        clauses.append(f'numero_adresse = "{number}"')
+    if commune:
+        clauses.append(f'search(nom_commune, "{commune}")')
+    return {
+        "where": " and ".join(clauses),
+        "select": ADDRESS_FIELDS,
+        "order_by": "nom_commune, nom_complet_voie, numero_adresse",
+        "limit": "20",
+    }
+
+
+def _sectors(where: str) -> dict[str, str]:
+    return {"where": where, "select": SECTOR_FIELDS, "limit": "100"}
+
+
+def _calendar(sectors: list[str], start: date) -> dict[str, str]:
+    ids = ", ".join(f'"{sector}"' for sector in sectors)
+    end = start + timedelta(days=366)
+    return {
+        "where": (
+            f"id_secteur in ({ids}) and date_collecte >= date'{start}'"
+            f" and date_collecte < date'{end}'"
+        ),
+        "select": "id_secteur,date_collecte,exception",
+        "order_by": "date_collecte",
+        "limit": "100",
+    }
+
+
+def fixtures(today: date) -> dict[str, tuple[str, dict[str, str]]]:
+    """Name -> (dataset, query parameters)."""
+    return {
+        # Address register ------------------------------------------------
+        # Square des Camélias, Beaucouzé (a public square).
+        "address_nearest_beaucouze": (
+            "ref_loc_adresse",
+            _nearest(47.47413785, -0.63732946),
+        ),
+        # Place de la Tour Eiffel, Paris: outside the territory.
+        "address_nearest_outside": ("ref_loc_adresse", _nearest(48.8584, 2.2945)),
+        "address_search_single": (
+            "ref_loc_adresse",
+            _search("camélias", "2", "Beaucouzé"),
+        ),
+        "address_search_several": (
+            "ref_loc_adresse",
+            _search("rue du mail", "2", None),
+        ),
+        "address_search_none": (
+            "ref_loc_adresse",
+            _search("rue qui n'existe pas", None, None),
+        ),
+        # Collection sectors ----------------------------------------------
+        # One sector per category for the whole street.
+        "sectors_beaucouze_camelias": (
+            "secteurs-de-collecte-tri-et-plus",
+            _sectors('id_voie = "2323" and codinsee = "49020"'),
+        ),
+        # Even (P) and odd (I) sides, with a gap on the even side (16-20, PAV).
+        "sectors_angers_pajotin": (
+            "secteurs-de-collecte-tri-et-plus",
+            _sectors('id_voie = "1016" and codinsee = "49007"'),
+        ),
+        # A second OM sector for exceptional days, with an empty side (icote).
+        "sectors_angers_marechal_juin": (
+            "secteurs-de-collecte-tri-et-plus",
+            _sectors('id_voie = "747" and codinsee = "49007"'),
+        ),
+        # A street without id_voie: found by its name within the commune.
+        "sectors_angers_tournebelles_by_name": (
+            "secteurs-de-collecte-tri-et-plus",
+            _sectors(
+                'codinsee = "49007" and id_voie is null and libvoie = "DES TOURNEBELLES"'
+            ),
+        ),
+        # Collection calendar ---------------------------------------------
+        "calendar_beaucouze": (
+            "calendrier-tri-et-plus",
+            _calendar([BEAUCOUZE_OM, BEAUCOUZE_TRI], today),
+        ),
+        # Recycling centres -----------------------------------------------
+        "recycling_centres": (
+            "decheterie-angers-loire-metropole",
+            {
+                "select": "id_decheterie,nom_decheterie,adresse_decheterie,telephone_decheterie,point_geo",
+                "limit": "100",
+            },
+        ),
+        "recycling_hours_brunelleries": (
+            "decheterie_horaires",
+            {
+                "where": (
+                    'nom_equipement = "Brunelleries (Bouchemaine)"'
+                    f" and jour >= date'{today}'"
+                    f" and jour < date'{today + timedelta(days=14)}'"
+                ),
+                "select": "jour,ouvert_on,heure_debut_ouverture,heure_fin_ouverture,nom_equipement",
+                "order_by": "jour, heure_debut_ouverture",
+                "limit": "100",
+            },
+        ),
+        # Later modules: record the formats checked in step 1 -------------
+        "pollinarium": ("pollinarium-sentinelle-angers", {"limit": "100"}),
+        "works_sample": ("info-travaux", {"order_by": "startat desc", "limit": "3"}),
+    }
+
+
+def fetch(dataset: str, params: dict[str, str]) -> dict:
+    """Return the answer of the portal, retrying on network errors."""
+    url = f"{API}/{dataset}/records?{urllib.parse.urlencode(params)}"
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return json.load(response)
+        except OSError:
+            if attempt == 4:
+                raise
+            time.sleep(2 * (attempt + 1))
+    raise RuntimeError("unreachable")
+
+
+def main() -> None:
+    """Record the fixtures whose name contains the optional argument."""
+    wanted = sys.argv[1] if len(sys.argv) > 1 else ""
+    FIXTURES.mkdir(parents=True, exist_ok=True)
+    for name, (dataset, params) in fixtures(date.today()).items():
+        if wanted not in name:
+            continue
+        payload = fetch(dataset, params)
+        path = FIXTURES / f"{name}.json"
+        path.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n")
+        print(f"{name}: {payload.get('total_count')} records")
+        time.sleep(1)
+
+
+if __name__ == "__main__":
+    main()

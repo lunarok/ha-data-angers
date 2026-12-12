@@ -1,14 +1,15 @@
-"""Tests for the Data Angers config flow."""
+"""Tests for the Data Angers config flow, on answers recorded from data.angers.fr."""
 
 from __future__ import annotations
 
-from unittest.mock import AsyncMock
-
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.test_util.aiohttp import (
+    AiohttpClientMocker,
+)
 
-from custom_components.data_angers.api import DataAngersConnectionError
 from custom_components.data_angers.const import (
+    API_BASE_URL,
     CONF_ADDRESS,
     CONF_LOCATION_SOURCE,
     CONF_MODULES,
@@ -19,9 +20,16 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.setup import async_setup_component
 
-from .conftest import ADDRESS, OTHER_ADDRESS
+from .conftest import BEAUCOUZE, OUTSIDE, recorded_address
 
 pytestmark = pytest.mark.usefixtures("mock_setup_entry")
+
+CAMELIAS = recorded_address("address_nearest_beaucouze")
+MAILLE = recorded_address("address_search_several")
+
+
+def _point(latitude: float, longitude: float) -> dict:
+    return {"location": {"latitude": latitude, "longitude": longitude}}
 
 
 async def _start(hass: HomeAssistant, choice: str) -> dict:
@@ -44,133 +52,140 @@ async def _finish(hass: HomeAssistant, result: dict) -> dict:
     )
 
 
-async def test_zone(hass: HomeAssistant, mock_client: AsyncMock) -> None:
-    """A zone is turned into the closest address."""
+async def test_zone(hass: HomeAssistant, portal: AiohttpClientMocker) -> None:
+    """A zone is turned into the closest address of the register."""
+    hass.config.latitude, hass.config.longitude = BEAUCOUZE
     assert await async_setup_component(hass, "zone", {})
     result = await _start(hass, "zone")
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"zone": "zone.home"}
     )
-    assert result["description_placeholders"]["address"] == ADDRESS.label
+    assert result["description_placeholders"] == {
+        "address": "2 SQUARE DES CAMELIAS, BEAUCOUZE",
+        "commune": "BEAUCOUZE",
+    }
     result = await _finish(hass, result)
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "1 Rue de Test, Angers"
-    assert result["data"][CONF_ADDRESS] == ADDRESS.as_dict()
+    assert result["title"] == "2 SQUARE DES CAMELIAS, BEAUCOUZE"
+    assert result["data"][CONF_ADDRESS] == CAMELIAS.as_dict()
     assert result["data"][CONF_LOCATION_SOURCE] == "zone"
     assert result["options"] == {CONF_MODULES: ["waste"]}
-    assert result["result"].unique_id == ADDRESS.unique_id
-    mock_client.async_nearest_address.assert_awaited_once_with(
-        hass.config.latitude, hass.config.longitude
-    )
+    assert result["result"].unique_id == "49020_2323_2"
 
 
-async def test_map(hass: HomeAssistant, mock_client: AsyncMock) -> None:
+async def test_map(hass: HomeAssistant, portal: AiohttpClientMocker) -> None:
     """A point on the map is turned into the closest address."""
     result = await _start(hass, "map")
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"location": {"latitude": 47.47, "longitude": -0.55}}
+        result["flow_id"], _point(*BEAUCOUZE)
     )
     result = await _finish(hass, result)
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_ADDRESS] == CAMELIAS.as_dict()
     assert result["data"][CONF_LOCATION_SOURCE] == "map"
 
 
-async def test_outside_area(hass: HomeAssistant, mock_client: AsyncMock) -> None:
+async def test_outside_area(hass: HomeAssistant, portal: AiohttpClientMocker) -> None:
     """A point outside Angers Loire Métropole is refused, then corrected."""
-    mock_client.async_nearest_address.return_value = None
     result = await _start(hass, "map")
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"location": {"latitude": 48.85, "longitude": 2.35}}
+        result["flow_id"], _point(*OUTSIDE)
     )
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "map"
     assert result["errors"] == {"base": "outside_area"}
 
-    mock_client.async_nearest_address.return_value = ADDRESS
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"location": {"latitude": 47.47, "longitude": -0.55}}
+        result["flow_id"], _point(*BEAUCOUZE)
     )
     assert (await _finish(hass, result))["type"] is FlowResultType.CREATE_ENTRY
 
 
-async def test_cannot_connect(hass: HomeAssistant, mock_client: AsyncMock) -> None:
-    """A network error is shown on the form."""
-    mock_client.async_nearest_address.side_effect = DataAngersConnectionError
+async def test_cannot_connect(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A server error is shown on the form."""
+    aioclient_mock.get(f"{API_BASE_URL}/ref_loc_adresse/records", status=503)
     result = await _start(hass, "map")
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"location": {"latitude": 47.47, "longitude": -0.55}}
+        result["flow_id"], _point(*BEAUCOUZE)
     )
     assert result["errors"] == {"base": "cannot_connect"}
 
 
 async def test_address_single_match(
-    hass: HomeAssistant, mock_client: AsyncMock
+    hass: HomeAssistant, portal: AiohttpClientMocker
 ) -> None:
     """A typed address with one match goes straight to confirmation."""
     result = await _start(hass, "address")
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"number": " 1 ", "street": "rue de test"}
+        result["flow_id"],
+        {"number": " 2 ", "street": "camélias ", "commune": "Beaucouzé"},
     )
-    mock_client.async_search_addresses.assert_awaited_once_with(
-        "rue de test", "1", None
-    )
+    assert result["step_id"] == "confirm"
     result = await _finish(hass, result)
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_ADDRESS] == CAMELIAS.as_dict()
     assert result["data"][CONF_LOCATION_SOURCE] == "address"
 
 
 async def test_address_several_matches(
-    hass: HomeAssistant, mock_client: AsyncMock
+    hass: HomeAssistant, portal: AiohttpClientMocker
 ) -> None:
     """Several matches are offered in a list."""
-    mock_client.async_search_addresses.return_value = [ADDRESS, OTHER_ADDRESS]
     result = await _start(hass, "address")
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"number": "1", "street": "rue de test"}
+        result["flow_id"], {"number": "2", "street": "rue du mail"}
     )
     assert result["step_id"] == "pick"
+    labels = [
+        o["label"] for o in result["data_schema"].schema["candidate"].config["options"]
+    ]
+    assert labels == ["2 RUE DU GRAND MAILLET, ANGERS", "2 RUE MAILLE, ANGERS"]
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"candidate": "1"}
     )
     result = await _finish(hass, result)
-    assert result["title"] == "1 Rue de Test, Avrillé"
+    assert result["title"] == "2 RUE MAILLE, ANGERS"
 
 
-async def test_address_not_found(hass: HomeAssistant, mock_client: AsyncMock) -> None:
+async def test_address_not_found(
+    hass: HomeAssistant, portal: AiohttpClientMocker
+) -> None:
     """No match shows an error and keeps the form."""
-    mock_client.async_search_addresses.return_value = []
     result = await _start(hass, "address")
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"street": "rue inconnue"}
+        result["flow_id"], {"street": "rue qui n'existe pas"}
     )
     assert result["step_id"] == "address"
     assert result["errors"] == {"base": "address_not_found"}
 
 
-async def test_already_configured(hass: HomeAssistant, mock_client: AsyncMock) -> None:
+async def test_already_configured(
+    hass: HomeAssistant, portal: AiohttpClientMocker
+) -> None:
     """The same address cannot be added twice."""
-    MockConfigEntry(domain=DOMAIN, unique_id=ADDRESS.unique_id).add_to_hass(hass)
+    MockConfigEntry(domain=DOMAIN, unique_id=CAMELIAS.unique_id).add_to_hass(hass)
     result = await _start(hass, "map")
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"location": {"latitude": 47.47, "longitude": -0.55}}
+        result["flow_id"], _point(*BEAUCOUZE)
     )
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
 
 
-async def test_reconfigure(hass: HomeAssistant, mock_client: AsyncMock) -> None:
+async def test_reconfigure(hass: HomeAssistant, portal: AiohttpClientMocker) -> None:
     """Reconfiguring stores the new address."""
     entry = MockConfigEntry(
         domain=DOMAIN,
-        unique_id=ADDRESS.unique_id,
-        title=ADDRESS.label,
-        data={CONF_ADDRESS: ADDRESS.as_dict(), CONF_LOCATION_SOURCE: "map"},
+        unique_id=MAILLE.unique_id,
+        title=MAILLE.label,
+        data={CONF_ADDRESS: MAILLE.as_dict(), CONF_LOCATION_SOURCE: "address"},
         options={CONF_MODULES: ["waste"]},
     )
     entry.add_to_hass(hass)
-    mock_client.async_nearest_address.return_value = OTHER_ADDRESS
 
     result = await entry.start_reconfigure_flow(hass)
     assert result["type"] is FlowResultType.MENU
@@ -178,22 +193,23 @@ async def test_reconfigure(hass: HomeAssistant, mock_client: AsyncMock) -> None:
         result["flow_id"], {"next_step_id": "map"}
     )
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"location": {"latitude": 47.50, "longitude": -0.58}}
+        result["flow_id"], _point(*BEAUCOUZE)
     )
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
-    assert entry.unique_id == OTHER_ADDRESS.unique_id
-    assert entry.title == OTHER_ADDRESS.label
-    assert entry.data[CONF_ADDRESS] == OTHER_ADDRESS.as_dict()
+    assert entry.unique_id == CAMELIAS.unique_id
+    assert entry.title == CAMELIAS.label
+    assert entry.data[CONF_ADDRESS] == CAMELIAS.as_dict()
+    assert entry.data[CONF_LOCATION_SOURCE] == "map"
 
 
 async def test_options(hass: HomeAssistant) -> None:
     """Modules can be changed afterwards."""
     entry = MockConfigEntry(
         domain=DOMAIN,
-        unique_id=ADDRESS.unique_id,
-        data={CONF_ADDRESS: ADDRESS.as_dict(), CONF_LOCATION_SOURCE: "map"},
+        unique_id=CAMELIAS.unique_id,
+        data={CONF_ADDRESS: CAMELIAS.as_dict(), CONF_LOCATION_SOURCE: "map"},
         options={CONF_MODULES: ["waste"]},
     )
     entry.add_to_hass(hass)

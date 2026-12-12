@@ -1,0 +1,105 @@
+{
+ "total_count": 10,
+ "results": [
+  {
+   "id_decheterie": "caa442822d0bc7bbbcc682d89468ed1ebf6d0075",
+   "nom_decheterie": "Petit Guichard (Saint-Sylvain-d'Anjou)",
+   "adresse_decheterie": "Le Petit Guichard",
+   "telephone_decheterie": "02 41 05 54 00",
+   "point_geo": {
+    "lon": -0.4798489,
+    "lat": 47.524353
+   }
+  },
+  {
+   "id_decheterie": "ae1e07d8befe9328e6e3ab5ac73563dfb58b8a50",
+   "nom_decheterie": "Haut Coudray (Montreuil-Juigné)",
+   "adresse_decheterie": "Rue Paul Heroult - Z.I. du Haut Coudray",
+   "telephone_decheterie": "02 41 05 54 00",
+   "point_geo": {
+    "lon": -0.626056,
+    "lat": 47.533558
+   }
+  },
+  {
+   "id_decheterie": "1eeebc10fe9a351a453b4614bc449f4aa4e48b6d",
+   "nom_decheterie": "Ardoiserie (Saint-Barthélemy-d'Anjou)",
+   "adresse_decheterie": "Rue de la Paperie",
+   "telephone_decheterie": "02 41 05 54 00",
+   "point_geo": {
+    "lon": -0.5119526,
+    "lat": 47.461768
+   }
+  },
+  {
+   "id_decheterie": "8c227b53ef2b94451256e2bb6b94f5d79a67be50",
+   "nom_decheterie": "Villechien (Saint-Barthélemy-d'Anjou)",
+   "adresse_decheterie": "Rue de la Paperie",
+   "telephone_decheterie": "02 41 05 54 00",
+   "point_geo": {
+    "lon": -0.512659,
+    "lat": 47.463796
+   }
+  },
+  {
+   "id_decheterie": "6748b7754ae046a7203ac4dcaa8b9eb10a702e54",
+   "nom_decheterie": "Claie Brunette (Juigné-sur-Loire)",
+   "adresse_decheterie": "Route des Coteaux",
+   "telephone_decheterie": "02 41 05 54 00",
+   "point_geo": {
+    "lon": -0.5099739,
+    "lat": 47.403524
+   }
+  },
+  {
+   "id_decheterie": "cf7cff863ef491df455677a64c36a6986443464d",
+   "nom_decheterie": "Lac Bleu (Avrillé)",
+   "adresse_decheterie": "Rue de la Ternière",
+   "telephone_decheterie": "02 41 05 54 00",
+   "point_geo": {
+    "lon": -0.597444,
+    "lat": 47.501574
+   }
+  },
+  {
+   "id_decheterie": "c48eb9e080a70d59351d82accdccadbeeda143d2",
+   "nom_decheterie": "Sauloup (Saint-Jean-de-Linières)",
+   "adresse_decheterie": "Le Sauloup - Route de Saint-Léger",
+   "telephone_decheterie": "02 41 05 54 00",
+   "point_geo": {
+    "lon": -0.683897,
+    "lat": 47.465036
+   }
+  },
+  {
+   "id_decheterie": "85b513dff66d1f69f77209c9822ba934e40f6d0e",
+   "nom_decheterie": "Brunelleries (Bouchemaine)",
+   "adresse_decheterie": "Ecopole Anjou-Loire",
+   "telephone_decheterie": "02 41 05 54 00",
+   "point_geo": {
+    "lon": -0.61541,
+    "lat": 47.437577
+   }
+  },
+  {
+   "id_decheterie": "a5ab5e16749c229353119c5cbf2649d17c50bede",
+   "nom_decheterie": "Corné (Loire-Authion)",
+   "adresse_decheterie": "Le Point du Jour",
+   "telephone_decheterie": "02 41 05 54 00",
+   "point_geo": {
+    "lon": -0.3190632,
+    "lat": 47.472669
+   }
+  },
+  {
+   "id_decheterie": "0e44515d789d4995716c940dc795f4ecc5185080",
+   "nom_decheterie": "La Baumette (Angers)",
+   "adresse_decheterie": "Allée Seuil en Maine - La Baumette",
+   "telephone_decheterie": "02 41 05 54 00",
+   "point_geo": {
+    "lon": -0.574368,
+    "lat": 47.458953
+   }
+  }
+ ]
+}
