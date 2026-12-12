@@ -49,6 +49,7 @@ from .devices import (
     subentry_settings,
 )
 from .dropoff import DropoffCoordinator
+from .intents import async_setup_intents
 from .migration import async_rename_entities
 from .parking import ParkingCoordinator
 from .services import async_setup_services
@@ -112,6 +113,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             # The version makes browsers load the card again after an update.
             add_extra_js_url(hass, f"{CARDS_URL}/{card}?v={integration.version}")
     async_setup_services(hass)
+    async_setup_intents(hass)
     return True
 
 

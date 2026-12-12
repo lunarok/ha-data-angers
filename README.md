@@ -30,6 +30,7 @@ A Home Assistant integration that brings together the everyday public data of **
 | Air quality and Pollen cards | 0.3.5 | Lovelace cards shipped with the integration, one per device: air quality and pollution episodes; pollen and pollinarium. |
 | Waste card | 0.3.6 | Next collection of each bin, then the following ones, and the recycling centre (open or closed, today's hours). |
 | Irigo card | 0.5.1 | Next departures of a stop by line, in the line colours, real time and disruptions. |
+| Assist | 1.1 | Answers in Assist: where to dispose of a waste, next collections, departures, car parks, roadworks, air and pollen; tools for LLM agents, sentences for the built-in agent. |
 | Drop-off points card | 1.0 | Closest bin of each type, and the "Where to dispose of it?" search. |
 
 Waste, Drop-off points, Air quality and Pollen are devices of the same place. Irigo stops, car parks and roadworks are other types of devices, as many as you like.
@@ -48,7 +49,7 @@ Waste, Drop-off points, Air quality and Pollen are devices of the same place. Ir
 
 Copy `custom_components/data_angers` into the `custom_components` folder of your configuration, then restart Home Assistant.
 
-Requires Home Assistant **2026.3** or later.
+Requires Home Assistant **2026.10** or later.
 
 ## Configuration
 
@@ -288,6 +289,23 @@ actions:
         {{ trigger.event.data.distance }} m away, from
         {{ as_timestamp(trigger.event.data.start) | timestamp_custom('%d/%m %H:%M') }}.
 ```
+
+## Assist (voice and chat)
+
+Data Angers answers questions in Assist, in French and English. Six intents read the devices of your places:
+
+| Question (examples) | Answer |
+|---|---|
+| "Où jeter une pile ?" / "Where do I throw a pile?" | Where the waste goes (sorting guide), the closest bin, the recycling centre and a tip. |
+| "Quand passent les poubelles ?" / "When are the bins collected?" | Next collection of each bin (or of the bin named). |
+| "Prochain tram à Ralliement" / "Next tram at Ralliement" | Next 3 departures at the followed stops (or the stop named). |
+| "Combien de places au parking Mail ?" | Free spaces of the followed car parks (or the one named). |
+| "Y a-t-il des travaux près de chez moi ?" | Works in progress and within 7 days, traffic disrupted. |
+| "Quelle est la qualité de l'air ?" | Air quality today and tomorrow, pollen, alerts. |
+
+- **With an LLM agent** (OpenAI, Anthropic, Google, Ollama…) using the **Assist** API: nothing to do. Each intent is a tool (`data_angers__where_to_dispose`, `data_angers__next_collection`, `data_angers__next_departure`, `data_angers__parking`, `data_angers__works`, `data_angers__air_pollen`) that the agent calls when it needs it.
+- **With the built-in Home Assistant agent** (no LLM): an integration cannot add sentences to it. Copy [`docs/assist/custom_sentences/fr/data_angers.yaml`](docs/assist/custom_sentences/fr/data_angers.yaml) (and [`en`](docs/assist/custom_sentences/en/data_angers.yaml)) to `config/custom_sentences/fr/` (`en/`), then restart Home Assistant. Adapt the sentences as you like.
+- **Entities**: Home Assistant only exposes a few kinds of sensors to Assist by default (temperature, humidity, PM…). The intents above do not need it. To also let Assist read the entities themselves, expose them in **Settings → Voice assistants → Expose**; the most useful ones are the next collections, "Household waste tomorrow", the next departure of each stop, the free spaces of each car park and "Traffic disrupted". Their names include the device name ("Waste Next recycling collection"), which keeps them clear.
 
 ## Dashboard cards
 

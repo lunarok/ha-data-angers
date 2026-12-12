@@ -30,6 +30,7 @@ Une intégration Home Assistant qui rassemble les données publiques utiles au q
 | Cartes Qualité de l'air et Pollen | 0.3.5 | Cartes Lovelace fournies avec l'intégration, une par appareil : qualité de l'air et épisodes de pollution ; pollen et pollinarium. |
 | Carte Déchets | 0.3.6 | Prochaine collecte de chaque bac, puis les suivantes, et la déchèterie (ouverte ou fermée, horaires du jour). |
 | Carte Irigo | 0.5.1 | Prochains passages d'un arrêt par ligne, aux couleurs du réseau, temps réel et perturbations. |
+| Assist | 1.1 | Réponses dans Assist : où jeter un déchet, prochaines collectes, passages, parkings, travaux, air et pollen ; outils pour les agents LLM, phrases pour l'agent intégré. |
 | Carte Points d'apport | 1.0 | Borne la plus proche de chaque type et recherche « Où jeter ? ». |
 
 Déchets, Points d'apport, Qualité de l'air et Pollen sont des appareils du même lieu. Arrêts Irigo, parkings et travaux sont d'autres types d'appareils, autant que voulu.
@@ -48,7 +49,7 @@ Déchets, Points d'apport, Qualité de l'air et Pollen sont des appareils du mê
 
 Copiez `custom_components/data_angers` dans le dossier `custom_components` de votre configuration, puis redémarrez Home Assistant.
 
-Nécessite Home Assistant **2026.3** ou plus récent.
+Nécessite Home Assistant **2026.10** ou plus récent.
 
 ## Configuration
 
@@ -288,6 +289,23 @@ actions:
         à {{ trigger.event.data.distance }} m, à partir du
         {{ as_timestamp(trigger.event.data.start) | timestamp_custom('%d/%m %H:%M') }}.
 ```
+
+## Assist (voix et discussion)
+
+Data Angers répond aux questions dans Assist, en français et en anglais. Six intentions lisent les appareils de vos lieux :
+
+| Question (exemples) | Réponse |
+|---|---|
+| « Où jeter une pile ? » | Où va le déchet (guide du tri), la borne la plus proche, la déchèterie et un conseil. |
+| « Quand passent les poubelles ? » | Prochaine collecte de chaque bac (ou du bac nommé). |
+| « Prochain tram à Ralliement » | 3 prochains passages aux arrêts suivis (ou à l'arrêt nommé). |
+| « Combien de places au parking Mail ? » | Places libres des parkings suivis (ou du parking nommé). |
+| « Y a-t-il des travaux près de chez moi ? » | Chantiers en cours et dans les 7 jours, circulation perturbée. |
+| « Quelle est la qualité de l'air ? » | Qualité de l'air aujourd'hui et demain, pollen, alertes. |
+
+- **Avec un agent LLM** (OpenAI, Anthropic, Google, Ollama…) qui utilise l'API **Assist** : rien à faire. Chaque intention est un outil (`data_angers__where_to_dispose`, `data_angers__next_collection`, `data_angers__next_departure`, `data_angers__parking`, `data_angers__works`, `data_angers__air_pollen`) que l'agent appelle quand il en a besoin.
+- **Avec l'agent intégré de Home Assistant** (sans LLM) : une intégration ne peut pas lui ajouter de phrases. Copiez [`docs/assist/custom_sentences/fr/data_angers.yaml`](docs/assist/custom_sentences/fr/data_angers.yaml) (et [`en`](docs/assist/custom_sentences/en/data_angers.yaml)) dans `config/custom_sentences/fr/` (`en/`), puis redémarrez Home Assistant. Adaptez les phrases à votre goût.
+- **Entités** : Home Assistant n'expose par défaut à Assist que quelques types de capteurs (température, humidité, PM…). Les intentions ci-dessus n'en ont pas besoin. Pour qu'Assist lise aussi les entités elles-mêmes, exposez-les dans **Paramètres → Assistants vocaux → Exposer** ; les plus utiles sont les prochaines collectes, « Ordures ménagères demain », le prochain départ de chaque arrêt, les places libres de chaque parking et « Circulation perturbée ». Leur nom comprend celui de l'appareil (« Déchets Prochaine collecte tri »), ce qui les garde clairs.
 
 ## Cartes du tableau de bord
 
