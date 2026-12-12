@@ -231,6 +231,10 @@ def fixtures(today: date) -> dict[str, tuple[str, dict[str, str] | None]]:
                 "with_geom": "false",
             },
         ),
+        "atmo_episodes_49": (
+            "atmo:/v2/data/episodes/3jours",
+            {"format": "geojson", "code_zone": "49"},
+        ),
         # Metadata of the dataset (None: not a records query): last change.
         "pollinarium_dataset": ("pollinarium-sentinelle-angers", None),
         "air_dataset": ("dataairplqualiteairangers", None),

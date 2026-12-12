@@ -199,19 +199,18 @@ async def test_pollen_index(
     assert index.attributes["value"] == 1
     assert index.attributes["date"] == "2026-12-12"
     assert index.attributes["alert"] is False
-    assert index.attributes["responsible"] == [
-        "alder",
-        "ragweed",
-        "mugwort",
-        "birch",
-        "grass",
-        "olive",
-    ]
+    # Atmo France names all six taxa at "very low": none is responsible.
+    assert index.attributes["responsible"] == []
+    assert index.attributes["source"] == "Air Pays de la Loire"
     assert index.attributes["options"][-1] == "extremely_high"
+    alert = _state(hass, "binary_sensor", "pollen_alert")
+    assert alert.state == "off"
+    assert alert.entity_id == "binary_sensor.pollen_alert"
 
     ragweed = _state(hass, "sensor", "pollen_index_ragweed")
     assert ragweed.state == "very_low"
     assert ragweed.attributes["concentration"] == 0
+    assert ragweed.attributes["concentration_unit"] == "grains/m³"
     assert _state(hass, "sensor", "pollen_index_tomorrow").attributes["date"] == (
         "2026-12-13"
     )
@@ -303,6 +302,24 @@ async def test_pollen(
     assert count.attributes["species"] == ["Bouleau", "Chêne"]
     assert count.attributes["groups"] == ["Arbre"]
     assert _state(hass, "binary_sensor", "pollen_betula_pendula").state == "on"
+
+
+@pytest.mark.usefixtures("paris")
+async def test_pollen_season(hass: HomeAssistant, portal: Portal) -> None:
+    """Above "very low", the responsible pollen and the alert show."""
+    payload = load_fixture("atmo_pollens_beaucouze")
+    props = next(
+        f["properties"]
+        for f in payload["features"]
+        if f["properties"]["date_ech"].startswith("2026-12-12")
+    )
+    props.update(code_qual=4, code_boul=4, pollen_resp="BETULA", alerte="true")
+    portal.overrides["atmo_pollens_beaucouze"] = payload
+    await _setup(hass)
+    index = _state(hass, "sensor", "pollen_index")
+    assert index.state == "high"
+    assert index.attributes["responsible"] == ["birch"]
+    assert _state(hass, "binary_sensor", "pollen_alert").state == "on"
 
 
 @pytest.mark.usefixtures("paris")

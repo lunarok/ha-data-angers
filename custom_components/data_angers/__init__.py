@@ -13,11 +13,13 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import Address, AtmoDataClient, DataAngersClient
 from .const import (
+    ATMO_DATA_MODULES,
     CONF_ADDRESS,
     CONF_MODULES,
     CONF_POLLEN_SPECIES,
     CONF_RECYCLING_CENTRE,
     MODULE_AIR,
+    MODULE_EPISODES,
     MODULE_POLLEN,
     MODULE_WASTE,
     NEAREST_CENTRE,
@@ -25,6 +27,7 @@ from .const import (
 from .coordinator import (
     AirQualityCoordinator,
     CollectionCoordinator,
+    EpisodeCoordinator,
     PollenCoordinator,
     PollenIndexCoordinator,
     RecyclingCoordinator,
@@ -35,6 +38,7 @@ MODULE_PLATFORMS: dict[str, list[Platform]] = {
     MODULE_WASTE: [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR],
     MODULE_AIR: [Platform.SENSOR],
     MODULE_POLLEN: [Platform.BINARY_SENSOR, Platform.SENSOR],
+    MODULE_EPISODES: [Platform.BINARY_SENSOR],
 }
 
 
@@ -50,6 +54,7 @@ class DataAngersData:
     air: AirQualityCoordinator | None = None
     pollen: PollenCoordinator | None = None
     pollen_index: PollenIndexCoordinator | None = None
+    episodes: EpisodeCoordinator | None = None
 
 
 type DataAngersConfigEntry = ConfigEntry[DataAngersData]
@@ -87,14 +92,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) -
     if MODULE_AIR in data.modules:
         data.air = AirQualityCoordinator(hass, entry, client, address)
         await data.air.async_config_entry_first_refresh()
-    if MODULE_POLLEN in data.modules:
+    atmo: AtmoDataClient | None = None
+    if any(module in ATMO_DATA_MODULES for module in data.modules):
         if not entry.data.get(CONF_USERNAME) or not entry.data.get(CONF_PASSWORD):
-            raise ConfigEntryAuthFailed("An Atmo Data account is needed for pollen")
+            raise ConfigEntryAuthFailed("An Atmo Data account is needed")
         atmo = AtmoDataClient(
             async_get_clientsession(hass),
             entry.data[CONF_USERNAME],
             entry.data[CONF_PASSWORD],
         )
+    if MODULE_EPISODES in data.modules:
+        assert atmo is not None
+        data.episodes = EpisodeCoordinator(hass, entry, atmo, address)
+        await data.episodes.async_config_entry_first_refresh()
+    if MODULE_POLLEN in data.modules:
+        assert atmo is not None
         data.pollen = PollenCoordinator(hass, entry, client)
         data.pollen_index = PollenIndexCoordinator(hass, entry, atmo, address)
         await data.pollen.async_config_entry_first_refresh()
@@ -108,8 +120,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) -
         data.air.async_start_midnight_refresh()
     if data.pollen_index:
         data.pollen_index.async_start_midnight_refresh()
+    if data.episodes:
+        data.episodes.async_start_midnight_refresh()
     await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
-    if data.air or data.pollen:
+    if data.air or data.pollen or data.episodes:
         await async_rename_entities(
             hass,
             entry,

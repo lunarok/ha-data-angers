@@ -1,0 +1,141 @@
+{
+ "type": "FeatureCollection",
+ "name": "national_data.national_alrt3j",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "aasqa": "52",
+    "date_maj": "2026-12-12T13:19:05.715Z",
+    "code_pol": "24",
+    "code_zone": "49",
+    "date_dif": "2026-12-12T13:00:06Z",
+    "date_ech": "2026-12-11",
+    "etat": "PAS DE DEPASSEMENT",
+    "lib_pol": "Particules PM10",
+    "lib_zone": "Maine-et-Loire"
+   },
+   "geometry": null
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "aasqa": "52",
+    "date_maj": "2026-12-12T13:19:05.715Z",
+    "code_pol": "08",
+    "code_zone": "49",
+    "date_dif": "2026-12-12T13:00:06Z",
+    "date_ech": "2026-12-11",
+    "etat": "PAS DE DEPASSEMENT",
+    "lib_pol": "Ozone",
+    "lib_zone": "Maine-et-Loire"
+   },
+   "geometry": null
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "aasqa": "52",
+    "date_maj": "2026-12-12T13:19:05.715Z",
+    "code_pol": "03",
+    "code_zone": "49",
+    "date_dif": "2026-12-12T13:00:06Z",
+    "date_ech": "2026-12-11",
+    "etat": "PAS DE DEPASSEMENT",
+    "lib_pol": "Dioxyde d'azote",
+    "lib_zone": "Maine-et-Loire"
+   },
+   "geometry": null
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "aasqa": "52",
+    "date_maj": "2026-12-12T13:19:05.715Z",
+    "code_pol": "24",
+    "code_zone": "49",
+    "date_dif": "2026-12-12T13:00:06Z",
+    "date_ech": "2026-12-12",
+    "etat": "PAS DE DEPASSEMENT",
+    "lib_pol": "Particules PM10",
+    "lib_zone": "Maine-et-Loire"
+   },
+   "geometry": null
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "aasqa": "52",
+    "date_maj": "2026-12-12T13:19:05.715Z",
+    "code_pol": "08",
+    "code_zone": "49",
+    "date_dif": "2026-12-12T13:00:06Z",
+    "date_ech": "2026-12-12",
+    "etat": "PAS DE DEPASSEMENT",
+    "lib_pol": "Ozone",
+    "lib_zone": "Maine-et-Loire"
+   },
+   "geometry": null
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "aasqa": "52",
+    "date_maj": "2026-12-12T13:19:05.715Z",
+    "code_pol": "03",
+    "code_zone": "49",
+    "date_dif": "2026-12-12T13:00:06Z",
+    "date_ech": "2026-12-12",
+    "etat": "PAS DE DEPASSEMENT",
+    "lib_pol": "Dioxyde d'azote",
+    "lib_zone": "Maine-et-Loire"
+   },
+   "geometry": null
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "aasqa": "52",
+    "date_maj": "2026-12-12T13:19:05.715Z",
+    "code_pol": "24",
+    "code_zone": "49",
+    "date_dif": "2026-12-12T13:00:06Z",
+    "date_ech": "2026-12-13",
+    "etat": "PAS DE DEPASSEMENT",
+    "lib_pol": "Particules PM10",
+    "lib_zone": "Maine-et-Loire"
+   },
+   "geometry": null
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "aasqa": "52",
+    "date_maj": "2026-12-12T13:19:05.715Z",
+    "code_pol": "08",
+    "code_zone": "49",
+    "date_dif": "2026-12-12T13:00:06Z",
+    "date_ech": "2026-12-13",
+    "etat": "PAS DE DEPASSEMENT",
+    "lib_pol": "Ozone",
+    "lib_zone": "Maine-et-Loire"
+   },
+   "geometry": null
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "aasqa": "52",
+    "date_maj": "2026-12-12T13:19:05.715Z",
+    "code_pol": "03",
+    "code_zone": "49",
+    "date_dif": "2026-12-12T13:00:06Z",
+    "date_ech": "2026-12-13",
+    "etat": "PAS DE DEPASSEMENT",
+    "lib_pol": "Dioxyde d'azote",
+    "lib_zone": "Maine-et-Loire"
+   },
+   "geometry": null
+  }
+ ]
+}
