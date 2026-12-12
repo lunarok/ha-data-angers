@@ -9,7 +9,7 @@
 
 Une intégration Home Assistant qui rassemble les données publiques utiles au quotidien sur **Angers Loire Métropole** (29 communes), à partir du portail [data.angers.fr](https://data.angers.fr).
 
-> **État : en développement.** La 0.3.2 corrige la connexion Atmo Data du module Pollen (identifiant). Les transports Irigo arrivent en 0.4.0.
+> **État : en développement.** La 0.3.4 ajoute les épisodes de pollution et l'alerte pollen. Les transports Irigo arrivent en 0.4.0.
 
 ## Fonctionnalités
 
@@ -18,6 +18,7 @@ Une intégration Home Assistant qui rassemble les données publiques utiles au q
 | Lieu | 0.1 | Votre adresse, à partir d'une zone Home Assistant, d'une adresse saisie ou d'un point sur la carte. Un lieu hors d'Angers Loire Métropole est refusé. |
 | Déchets | 0.2 | Prochaine collecte par catégorie, capteurs « aujourd'hui » et « demain », calendrier des collectes, déchèterie la plus proche (ouverte ou fermée). |
 | Qualité de l'air | 0.3 | Indice de qualité de l'air et sous-indices de votre commune, aujourd'hui et demain. |
+| Épisodes de pollution | 0.3.4 | Procédures préfectorales d'information et d'alerte de votre département, aujourd'hui et demain (compte Atmo Data gratuit). |
 | Pollen | 0.3 | Indice pollen de votre commune et niveau de 6 pollens (compte Atmo Data gratuit), espèces en émission au pollinarium d'Angers. |
 | Transports Irigo | 0.4 | Prochains passages à vos arrêts (temps réel), perturbations. |
 | Parkings, travaux, ZFE | 0.5 | Places libres, chantiers à proximité, présence dans la ZFE. |
@@ -103,6 +104,16 @@ L'appareil **Qualité de l'air** rassemble :
 - L'indice porte sur la commune de l'adresse ; les capteurs du jour prennent les valeurs du lendemain à minuit. Rafraîchi toutes les heures, sans compte.
 - À partir du **5 janvier 2027**, l'indice national change (seuils abaissés, valeurs horaires) : attendez-vous à plus de jours « dégradé », sans que l'air soit pour autant plus pollué.
 
+## Module Épisodes de pollution
+
+Quand la pollution dépasse un seuil, le préfet déclenche une procédure d'**information et recommandation**, ou d'**alerte**, pour le département. Ce module, qui demande un compte Atmo Data gratuit (voir le module Pollen), ajoute à l'appareil **Qualité de l'air** :
+
+| Entité | Ce qu'elle indique |
+|---|---|
+| Épisode de pollution / Épisode de pollution demain | « Épisode » quand une procédure s'applique, sinon « Aucun épisode ». Attributs : procédure (aucune, information et recommandation, alerte sur persistance, alerte), polluants concernés (o3, pm10, no2…), département, jour, mise à jour. |
+
+- Les procédures sont décidées par département (Maine-et-Loire pour Angers Loire Métropole) par Air Pays de la Loire et la préfecture. Rafraîchi toutes les heures.
+
 ## Module Pollen
 
 Le module Pollen demande un **compte Atmo Data**, gratuit : [demande de compte](https://admindata.atmo-france.org/inscription-api) (Atmo France le valide sous quelques jours). L'identifiant (choisi à l'inscription, ce n'est pas l'adresse e-mail) et le mot de passe sont demandés quand vous activez le module ; s'ils ne marchent plus, Home Assistant vous propose de les saisir à nouveau.
@@ -111,8 +122,9 @@ L'appareil **Pollen** rassemble :
 
 | Entité | Ce qu'elle indique |
 |---|---|
-| Indice / Indice demain | Indice pollen de votre commune (Atmo France, calculé par Air Pays de la Loire) : très faible, faible, modéré, élevé, très élevé, extrêmement élevé. Attributs : valeur (1 à 6), pollens responsables, alerte, jour, mise à jour. |
-| Indice aulne, bouleau, graminées, armoise, ambroisie, olivier | Niveau de chaque pollen aujourd'hui, avec la concentration modélisée (grains/m³) en attribut. Les mêmes pour demain, désactivés par défaut. |
+| Indice / Indice demain | Indice pollen de votre commune (Atmo France, calculé par Air Pays de la Loire) : très faible, faible, modéré, élevé, très élevé, extrêmement élevé. Attributs : valeur (1 à 6), pollens responsables (vide à « très faible » : Atmo France cite alors les six), alerte, source, jour, mise à jour. |
+| Indice aulne, bouleau, graminées, armoise, ambroisie, olivier | Niveau de chaque pollen aujourd'hui, avec la concentration modélisée et son unité (grains/m³) en attributs. Les mêmes pour demain, désactivés par défaut. |
+| Alerte | « Alerte » quand Atmo France déclenche une alerte pollen aujourd'hui pour votre commune. |
 | Espèces en émission | Nombre d'espèces qui émettent du pollen en ce moment au pollinarium sentinelle d'Angers (parc de Bellefontaine). Attributs : leurs noms, leurs groupes et la dernière mise à jour du pollinarium. |
 | *Espèce* en émission | « En émission » quand l'espèce émet du pollen, sinon « Pas d'émission ». Seulement pour les espèces cochées dans **Configurer** (16 espèces : aulne, noisetier, bouleau, chêne, cyprès, frêne, saule, graminées, plantain, armoise…). |
 

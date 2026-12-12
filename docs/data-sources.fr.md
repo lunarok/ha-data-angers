@@ -105,9 +105,20 @@ répondent qu'aux requêtes exactes enregistrées.
   `data.atmo-france.org/geoserver`, sans compte, mais elle répond 403 à un
   client qui s'identifie (User-Agent de l'intégration) : l'intégration passe
   donc par l'API à compte.
-- Atmo Data fournit aussi les épisodes de pollution (`/v2/data/episodes/3jours`,
-  par département ou bassin d'air) et l'indice ATMO (3 derniers jours) : pistes
-  pour une prochaine version.
+- Atmo Data fournit aussi l'indice ATMO (3 derniers jours) : piste pour une
+  prochaine version.
+
+## Épisodes de pollution (Atmo Data)
+
+- `GET /v2/data/episodes/3jours?format=geojson&code_zone=<département>` : une
+  entité par polluant et par jour, pour **hier, aujourd'hui et demain**
+  (`echeance` -1, 0, 1 ; pas de J+2). Vérifié le 12/12/2026 dans la couche WFS
+  ouverte `alrt:alrt3j`, mêmes champs : le Maine-et-Loire (`code_zone` 49) a
+  PM10, ozone et NO₂.
+- `etat` vaut `PAS DE DEPASSEMENT`, `INFORMATION ET RECOMMANDATION`,
+  `ALERTE SUR PERSISTANCE` ou `ALERTE`. `lib_pol` et `code_pol` varient d'une
+  AASQA à l'autre (`Ozone` / `OZONE`, code 08 ici et 7 ailleurs) : l'intégration
+  lit le libellé normalisé. `date_maj` se termine par `Z`.
 
 ## Pour les modules suivants
 
