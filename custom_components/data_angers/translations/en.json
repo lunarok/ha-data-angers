@@ -1,0 +1,87 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Where do you live?",
+        "description": "Data Angers uses public data from Angers Loire Métropole (29 communes). Choose how to set the location used for waste collection, air quality and the other modules.",
+        "menu_options": {
+          "zone": "Use a Home Assistant zone",
+          "address": "Type an address",
+          "map": "Pick a point on the map"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the location",
+        "description": "The address is stored once and never recalculated on its own. Choose how to set the new location.",
+        "menu_options": {
+          "zone": "Use a Home Assistant zone",
+          "address": "Type an address",
+          "map": "Pick a point on the map"
+        }
+      },
+      "zone": {
+        "title": "Home Assistant zone",
+        "data": { "zone": "Zone" },
+        "data_description": { "zone": "The closest address to the centre of this zone is used. Moving the zone later does not change it: use Reconfigure." }
+      },
+      "map": {
+        "title": "Point on the map",
+        "data": { "location": "Location" },
+        "data_description": { "location": "The closest address (within 100 m) in the Angers Loire Métropole address register is used." }
+      },
+      "address": {
+        "title": "Address",
+        "data": { "number": "Number", "street": "Street", "commune": "Commune" },
+        "data_description": {
+          "number": "Street number, e.g. 12.",
+          "street": "Street name, e.g. rue du Mail. Part of the name is enough.",
+          "commune": "Optional: one of the 29 communes of Angers Loire Métropole, to narrow the search."
+        }
+      },
+      "pick": {
+        "title": "Several addresses match",
+        "data": { "candidate": "Address" }
+      },
+      "confirm": {
+        "title": "Confirm the address",
+        "description": "Address found: **{address}** ({commune}). Is this right?"
+      },
+      "modules": {
+        "title": "Modules",
+        "data": { "modules": "Modules to enable" },
+        "data_description": { "modules": "Each module creates its own device. More modules will come in future versions." }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach data.angers.fr. Try again later.",
+      "outside_area": "No address of Angers Loire Métropole within 100 m. Data Angers only covers the 29 communes of the metropolis.",
+      "address_not_found": "No matching address in Angers Loire Métropole. Check the spelling or leave the number empty.",
+      "invalid_zone": "This zone has no position."
+    },
+    "abort": {
+      "already_configured": "This address is already configured.",
+      "reconfigure_successful": "The location has been updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Modules",
+        "data": { "modules": "Modules to enable" },
+        "data_description": { "modules": "Each module creates its own device. Disabled modules make no request." }
+      }
+    }
+  },
+  "selector": {
+    "modules": {
+      "options": {
+        "waste": "Waste collection and recycling centres",
+        "transport": "Irigo public transport",
+        "air": "Air quality and pollen",
+        "parking": "Car parks",
+        "works": "Roadworks",
+        "lez": "Low emission zone (ZFE)"
+      }
+    }
+  }
+}
