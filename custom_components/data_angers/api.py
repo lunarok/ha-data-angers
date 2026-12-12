@@ -92,7 +92,7 @@ class DataAngersConnectionError(DataAngersError):
 
 
 class AtmoDataAuthError(DataAngersError):
-    """Atmo Data refused the account (wrong e-mail or password)."""
+    """Atmo Data refused the account (wrong username or password)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -715,7 +715,7 @@ def parse_pollen_index(payload: Any) -> list[PollenForecast]:
 class AtmoDataClient:
     """Client for Atmo Data, the API of Atmo France (account needed).
 
-    A token is requested with the e-mail and password of the account, and
+    A token is requested with the username and password of the account, and
     reused for a day.
     """
 

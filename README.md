@@ -9,7 +9,7 @@
 
 A Home Assistant integration that brings together the everyday public data of **Angers Loire Métropole** (29 communes), from the open data portal [data.angers.fr](https://data.angers.fr).
 
-> **Status: under development.** 0.3.1 adds pollen levels (Pollen module). Irigo public transport comes in 0.4.0.
+> **Status: under development.** 0.3.2 fixes the Atmo Data login of the Pollen module (username). Irigo public transport comes in 0.4.0.
 
 ## Features
 
@@ -105,7 +105,7 @@ The **Air quality** device gathers:
 
 ## Pollen module
 
-The pollen module needs a free **Atmo Data account**: [request one](https://admindata.atmo-france.org/inscription-api) (Atmo France validates it within a few days). The e-mail and password are asked when you enable the module; if they stop working, Home Assistant offers to type them again.
+The pollen module needs a free **Atmo Data account**: [request one](https://admindata.atmo-france.org/inscription-api) (Atmo France validates it within a few days). The username (chosen when signing up, not the e-mail address) and password are asked when you enable the module; if they stop working, Home Assistant offers to type them again.
 
 The **Pollen** device gathers:
 
