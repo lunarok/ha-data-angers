@@ -29,4 +29,10 @@ async def test_cards_served(
     client = await hass_client()
     response = await client.get(f"{CARDS_URL}/{CARDS[0]}")
     assert response.status == 200
-    assert "customElements.define" in await response.text()
+    script = await response.text()
+    for card in (
+        "data-angers-air-card",
+        "data-angers-pollen-card",
+        "data-angers-waste-card",
+    ):
+        assert f'type: "{card}"' in script
