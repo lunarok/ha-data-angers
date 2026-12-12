@@ -103,6 +103,33 @@ const TEXT = {
     tram: "Tram",
     event: "Événement",
     more: "et {n} autres",
+    dropoff: "Points d'apport",
+    dropoff_glass: "Verre",
+    dropoff_recycling: "Emballages et papiers",
+    dropoff_household: "Ordures ménagères",
+    dropoff_biowaste: "Biodéchets",
+    dropoff_textile: "Textile",
+    show_search: "Afficher la recherche « Où jeter ? »",
+    where_to_dispose: "Où jeter ?",
+    search_placeholder: "Un déchet : bouteille, pile, carton pizza…",
+    no_result: "Aucun déchet trouvé. Essayez un autre mot.",
+    search_error: "La recherche n'a pas abouti.",
+    nearest: "Au plus près : {where}",
+    dest_recycling: "Bac ou borne de tri",
+    dest_glass: "Borne à verre",
+    dest_biowaste: "Borne à biodéchets",
+    dest_compost: "Composteur",
+    dest_household: "Ordures ménagères",
+    dest_recycling_centre: "Déchèterie",
+    dest_shops: "Magasins de la grande distribution",
+    dest_associations: "Associations",
+    dest_pharmacy: "Pharmacie",
+    dest_optician: "Opticien",
+    dest_firewood: "Bois de chauffage",
+    dest_garage: "Garagiste",
+    dest_specialist: "Entreprise spécialisée (sur rendez-vous)",
+    dest_textile: "Borne textile",
+    centre_named: "Déchèterie : {name}",
   },
   en: {
     air: "Air quality",
@@ -182,6 +209,33 @@ const TEXT = {
     tram: "Tram",
     event: "Event",
     more: "and {n} more",
+    dropoff: "Drop-off points",
+    dropoff_glass: "Glass",
+    dropoff_recycling: "Packaging and paper",
+    dropoff_household: "Household waste",
+    dropoff_biowaste: "Food waste",
+    dropoff_textile: "Textile",
+    show_search: "Show the \"Where to dispose of it?\" search",
+    where_to_dispose: "Where to dispose of it?",
+    search_placeholder: "A waste, in French: bouteille, pile, carton pizza…",
+    no_result: "No waste found. Try another word.",
+    search_error: "The search failed.",
+    nearest: "Closest: {where}",
+    dest_recycling: "Recycling bin",
+    dest_glass: "Glass bin",
+    dest_biowaste: "Food waste bin",
+    dest_compost: "Compost",
+    dest_household: "Household waste",
+    dest_recycling_centre: "Recycling centre",
+    dest_shops: "Supermarkets",
+    dest_associations: "Charities",
+    dest_pharmacy: "Pharmacy",
+    dest_optician: "Optician",
+    dest_firewood: "Firewood",
+    dest_garage: "Garage",
+    dest_specialist: "Specialist company (by appointment)",
+    dest_textile: "Textile bin",
+    centre_named: "Recycling centre: {name}",
   },
 };
 
@@ -1001,6 +1055,160 @@ class DataAngersWorksCard extends DataAngersCard {
   }
 }
 
+const DROPOFF = [
+  ["glass", "mdi:bottle-wine", "#2e7d32"],
+  ["recycling", "mdi:recycle", "#f9a825"],
+  ["household", "mdi:trash-can", "#616161"],
+  ["biowaste", "mdi:food-apple", "#8d6e63"],
+  ["textile", "mdi:tshirt-crew", "#7b1fa2"],
+];
+const DROPOFF_LABELS = {
+  glass: "dropoff_glass",
+  recycling: "dropoff_recycling",
+  household: "dropoff_household",
+  biowaste: "dropoff_biowaste",
+  textile: "dropoff_textile",
+};
+
+function formatDistance(hass, metres) {
+  if (!Number.isFinite(metres)) return "";
+  if (metres < 1000) return `${Math.round(metres)} m`;
+  const language = (hass.locale && hass.locale.language) || "en";
+  return `${(metres / 1000).toLocaleString(language, { maximumFractionDigits: 1 })} km`;
+}
+
+// Drop-off points of a place, and the "Où jeter ?" search.
+class DataAngersDropoffCard extends DataAngersCard {
+  static titleKey = "dropoff";
+
+  static tomorrowOption = false;
+
+  static defaults = { show_search: true };
+
+  static extraSchema = [{ name: "show_search", selector: { boolean: {} } }];
+
+  _main(e) {
+    return DROPOFF.map(([kind]) => e[`dropoff_${kind}`]).filter(Boolean);
+  }
+
+  _render() {
+    if (!this._config || !this._hass) return;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    const hass = this._hass;
+    const config = this._config;
+    const main = this._main(entitiesOf(hass, config.entry));
+    const title = config.title ?? deviceName(hass, main) ?? text(hass, "dropoff");
+    const key = `${title}|${config.show_search}|${hass.locale && hass.locale.language}`;
+    if (this._shell !== key) {
+      // Built once: typing in the search box must survive state updates.
+      this._shell = key;
+      this.shadowRoot.innerHTML = `
+        <style>${STYLE}</style>
+        <ha-card${title ? ` header="${escape(title)}"` : ""}>
+          <div class="content${title ? "" : " no-header"}">
+            <div class="points"></div>
+            ${config.show_search ? `
+              <div class="section">${escape(text(hass, "where_to_dispose"))}</div>
+              <input class="search" type="search" placeholder="${escape(text(hass, "search_placeholder"))}">
+              <div class="results"></div>` : ""}
+          </div>
+        </ha-card>`;
+      const input = this.shadowRoot.querySelector(".search");
+      if (input) {
+        input.value = this._query || "";
+        input.addEventListener("input", () => {
+          clearTimeout(this._debounce);
+          this._debounce = setTimeout(() => this._search(input.value), 400);
+        });
+      }
+      this._showResults();
+    }
+    let body;
+    if (!config.entry) body = `<div class="empty">${escape(text(hass, "no_entry"))}</div>`;
+    else if (!main.length) body = `<div class="empty">${escape(text(hass, "no_entities"))}</div>`;
+    else body = main.map((state) => this._point(state)).join("");
+    this.shadowRoot.querySelector(".points").innerHTML = body;
+  }
+
+  _point(state) {
+    const hass = this._hass;
+    const kind = state.attributes.type;
+    const [, icon, color] = DROPOFF.find(([k]) => k === kind) || [kind, "mdi:map-marker", "var(--primary-color)"];
+    const unavailable = ["unavailable", "unknown"].includes(state.state);
+    const where = [state.attributes.address, state.attributes.commune].filter(Boolean).join(", ");
+    return `
+      <div class="park">
+        <div class="bin-icon" style="--bin:${color}"><ha-icon icon="${icon}"></ha-icon></div>
+        <div class="park-text">
+          <div class="bin-name">${escape(text(hass, DROPOFF_LABELS[kind] || "dropoff"))}</div>
+          <div class="muted small">${escape(where)}</div>
+        </div>
+        <div class="distance">${unavailable ? "—" : escape(formatDistance(hass, Number(state.state)))}</div>
+      </div>`;
+  }
+
+  async _search(query) {
+    this._query = query;
+    const words = query.trim();
+    if (words.length < 2) {
+      this._results = undefined;
+      this._showResults();
+      return;
+    }
+    try {
+      const answer = await this._hass.callWS({
+        type: "call_service",
+        domain: DOMAIN,
+        service: "where_to_dispose",
+        service_data: { query: words, config_entry_id: this._config.entry, limit: 5 },
+        return_response: true,
+      });
+      if (this._query !== query) return; // A newer search is running.
+      this._results = (answer.response && answer.response.items) || [];
+    } catch (err) {
+      this._results = null;
+    }
+    this._showResults();
+  }
+
+  _showResults() {
+    const box = this.shadowRoot && this.shadowRoot.querySelector(".results");
+    if (!box) return;
+    const hass = this._hass;
+    if (this._results === undefined) {
+      box.innerHTML = "";
+    } else if (this._results === null) {
+      box.innerHTML = `<div class="empty">${escape(text(hass, "search_error"))}</div>`;
+    } else if (!this._results.length) {
+      box.innerHTML = `<div class="empty">${escape(text(hass, "no_result"))}</div>`;
+    } else {
+      box.innerHTML = this._results.map((item) => this._item(item)).join("");
+    }
+  }
+
+  _item(item) {
+    const hass = this._hass;
+    const tags = (item.destinations || [])
+      .map((key) => `<span class="tag">${escape(text(hass, `dest_${key}`))}</span>`)
+      .join("");
+    const extra = [];
+    if (item.nearest) {
+      const where = `${text(hass, DROPOFF_LABELS[item.nearest.type])}, ${item.nearest.address} (${formatDistance(hass, item.nearest.distance)})`;
+      extra.push(text(hass, "nearest").replace("{where}", where));
+    }
+    if (item.recycling_centre) extra.push(text(hass, "centre_named").replace("{name}", item.recycling_centre));
+    return `
+      <div class="work">
+        <div class="park-text">
+          <div class="bin-name">${escape(item.product)}</div>
+          <div class="tags">${tags || escape(item.destination || "")}</div>
+          ${extra.length ? `<div class="muted small">${extra.map(escape).join(" · ")}</div>` : ""}
+          ${item.tip ? `<div class="muted small">💡 ${escape(item.tip)}</div>` : ""}
+        </div>
+      </div>`;
+  }
+}
+
 const STYLE = `
   .content { padding: 0 16px 16px; }
   .content.no-header { padding-top: 16px; }
@@ -1061,6 +1269,11 @@ const STYLE = `
   .section { margin-top: 12px; padding-bottom: 2px; font-weight: 500; color: var(--secondary-text-color);
     border-bottom: 1px solid var(--divider-color); }
   .more { padding-top: 4px; }
+  .distance { font-weight: 500; white-space: nowrap; }
+  .search { width: 100%; box-sizing: border-box; margin: 8px 0; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--divider-color); background: var(--card-background-color, #fff);
+    color: var(--primary-text-color); font: inherit; }
+  .tags .tag { margin-left: 0; margin-right: 4px; display: inline-block; margin-top: 2px; }
 `;
 
 const CARDS = [
@@ -1093,6 +1306,12 @@ const CARDS = [
     element: DataAngersParkingCard,
     name: "Data Angers — Car parks",
     description: "Free spaces and occupancy of Angers car parks, in real time.",
+  },
+  {
+    type: "data-angers-dropoff-card",
+    element: DataAngersDropoffCard,
+    name: "Data Angers — Drop-off points",
+    description: "Closest glass, recycling, food waste and textile bins of a place, and where to dispose of a waste.",
   },
   {
     type: "data-angers-works-card",

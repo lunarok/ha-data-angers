@@ -1,0 +1,50 @@
+{
+ "total_count": 458,
+ "results": [
+  {
+   "adresse": "73 RUE RENE DUMONT",
+   "nom_commune": "BEAUCOUZE",
+   "ordures_menageres": "3115",
+   "point_geo_pav": {
+    "lon": -0.639267,
+    "lat": 47.47837
+   }
+  },
+  {
+   "adresse": "RUE BERTA CACERES",
+   "nom_commune": "BEAUCOUZE",
+   "ordures_menageres": "3118",
+   "point_geo_pav": {
+    "lon": -0.637578,
+    "lat": 47.480532
+   }
+  },
+  {
+   "adresse": "AVENUE DE LA GRANGE AUX BELLES",
+   "nom_commune": "BEAUCOUZE",
+   "ordures_menageres": "3116",
+   "point_geo_pav": {
+    "lon": -0.624764,
+    "lat": 47.474521
+   }
+  },
+  {
+   "adresse": "3 ESPLANADE AUGUSTE CHUPIN",
+   "nom_commune": "ANGERS",
+   "ordures_menageres": "181328",
+   "point_geo_pav": {
+    "lon": -0.61508,
+    "lat": 47.459588
+   }
+  },
+  {
+   "adresse": "RUE DES POTIERS",
+   "nom_commune": "SAINT LAMBERT LA POTHERIE",
+   "ordures_menageres": "13123 | 13134",
+   "point_geo_pav": {
+    "lon": -0.67249,
+    "lat": 47.48457
+   }
+  }
+ ]
+}

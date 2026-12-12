@@ -1,0 +1,18 @@
+where_to_dispose:
+  fields:
+    query:
+      required: true
+      example: "bouteille"
+      selector:
+        text:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: data_angers
+    limit:
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 20
+          mode: box

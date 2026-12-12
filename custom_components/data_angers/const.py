@@ -50,6 +50,7 @@ MODULE_TRANSPORT: Final = "transport"
 MODULE_AIR: Final = "air"
 MODULE_PARKING: Final = "parking"
 MODULE_WORKS: Final = "works"
+MODULE_DROPOFF: Final = "dropoff"
 MODULE_LEZ: Final = "lez"
 
 MODULE_POLLEN: Final = "pollen"
@@ -58,6 +59,7 @@ MODULE_EPISODES: Final = "episodes"
 
 AVAILABLE_MODULES: Final = [
     MODULE_WASTE,
+    MODULE_DROPOFF,
     MODULE_AIR,
     MODULE_EPISODES,
     MODULE_POLLEN,
@@ -228,7 +230,8 @@ KIND_WASTE: Final = "waste"
 KIND_AIR: Final = "air"
 KIND_POLLEN: Final = "pollen"
 KIND_STOP: Final = "stop"
-SINGLE_KINDS: Final = [KIND_WASTE, KIND_AIR, KIND_POLLEN]
+KIND_DROPOFF: Final = "dropoff"
+SINGLE_KINDS: Final = [KIND_WASTE, KIND_DROPOFF, KIND_AIR, KIND_POLLEN]
 # Options of the air quality device: the index, the pollution episodes.
 CONF_AIR_INDEX: Final = "air_index"
 CONF_EPISODES: Final = "episodes"
@@ -240,12 +243,14 @@ KIND_TITLES: Final = {
         KIND_WASTE: "Déchets",
         KIND_AIR: "Qualité de l'air",
         KIND_POLLEN: "Pollen",
+        "dropoff": "Points d'apport",
         "works": "Travaux",
     },
     "en": {
         KIND_WASTE: "Waste",
         KIND_AIR: "Air quality",
         KIND_POLLEN: "Pollen",
+        "dropoff": "Drop-off points",
         "works": "Roadworks",
     },
 }
@@ -270,3 +275,17 @@ CONF_CENTRE: Final = "centre"
 DEFAULT_WORKS_RADIUS: Final = 1000
 UPCOMING_WORKS_DAYS: Final = 7
 EVENT_NEW_WORKS: Final = "data_angers_new_works"
+
+# Drop-off points (1.0) and the sorting guide ("Où jeter ?").
+DATASET_DROPOFF: Final = "point-apport-volontaire-dechets"
+DATASET_TEXTILE: Final = "points-dapport-volontaire-textile"
+DATASET_SORTING_GUIDE: Final = "nomenclature-des-dechets"
+# Type of drop-off point -> column of DATASET_DROPOFF (textile: own dataset).
+DROPOFF_FIELDS: Final = {
+    "glass": "verre",
+    "recycling": "tri",
+    "household": "ordures_menageres",
+    "biowaste": "bio_dechets",
+}
+DROPOFF_TYPES: Final = [*DROPOFF_FIELDS, "textile"]
+SERVICE_WHERE_TO_DISPOSE: Final = "where_to_dispose"

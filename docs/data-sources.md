@@ -178,3 +178,27 @@ reduced to lines 8 and C.
   Ralliement, none within 2 km of the square des Camélias in Beaucouzé
   (hence the option to follow a Home Assistant zone).
 - The dataset changes during the day: the integration refreshes every hour.
+
+## Drop-off points and sorting guide (1.0)
+
+- `point-apport-volontaire-dechets` (Angers Loire Métropole, ODbL, updated
+  daily): 1,025 sites in 29 communes (614 in Angers). One row per site with
+  `adresse`, `nom_commune`, `point_geo_pav` and one code column per stream:
+  `verre` (683 sites), `tri` (493), `ordures_menageres` (458) and
+  `bio_dechets` (313). A missing stream is the **string** `"<null>"`, not a
+  null: the integration filters on `<column> is not null and <column> !=
+  "<null>"`. Addresses are in capitals without accents. `order_by=distance(
+  point_geo_pav, geom'POINT(lon lat)')` returns the closest first.
+- `points-dapport-volontaire-textile` (ODbL): 122 textile bins, `adresse`,
+  `nom_com`, `collecteur`, `geo_point_2d`; `date_maj` of the rows is 2023,
+  the dataset itself was modified on 9/12/2026.
+- `nomenclature-des-dechets` (ODbL): 199 rows, 173 once the repeated ones are
+  removed. `produits`, `typologie_des_dechets` (13 categories),
+  `qu_est_ce_que_j_en_fais` (free text listing the destinations, separated by
+  commas, e.g. `composteur , tri (sac , bac , point d'apport volontaire)`),
+  `qu_est_ce_que_j_en_fais_tri_a_proximite` (codes `TAP01` recycling, `TAP02`
+  household waste, `TAP03` glass, `TAP04` recycling centre, `TAP07` pharmacy,
+  `TAP08` supermarkets, `TAP09` compost, `TAP10` charities, `TAP11` firewood,
+  `TAP12` garage, `TAP14` specialist; food waste bins have no code, only the
+  text), `que_va_t_il_devenir`, `comment_eviter_de_le_produire`. The
+  integration reads the destinations from the text, which is complete.

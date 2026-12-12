@@ -1,0 +1,50 @@
+{
+ "total_count": 493,
+ "results": [
+  {
+   "adresse": "RUE ROBERT DOISNEAU",
+   "nom_commune": "BEAUCOUZE",
+   "tri": "3221",
+   "point_geo_pav": {
+    "lon": -0.636862,
+    "lat": 47.470627
+   }
+  },
+  {
+   "adresse": "73 RUE RENE DUMONT",
+   "nom_commune": "BEAUCOUZE",
+   "tri": "3215",
+   "point_geo_pav": {
+    "lon": -0.639267,
+    "lat": 47.47837
+   }
+  },
+  {
+   "adresse": "RUE BERTA CACERES",
+   "nom_commune": "BEAUCOUZE",
+   "tri": "3218",
+   "point_geo_pav": {
+    "lon": -0.637578,
+    "lat": 47.480532
+   }
+  },
+  {
+   "adresse": "AVENUE DE LA GRANGE AUX BELLES",
+   "nom_commune": "BEAUCOUZE",
+   "tri": "3216",
+   "point_geo_pav": {
+    "lon": -0.624764,
+    "lat": 47.474521
+   }
+  },
+  {
+   "adresse": "12 RUE DE RENNES",
+   "nom_commune": "SAINT LEGER DE LINIERES",
+   "tri": "9210",
+   "point_geo_pav": {
+    "lon": -0.658935,
+    "lat": 47.461331
+   }
+  }
+ ]
+}

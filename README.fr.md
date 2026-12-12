@@ -9,7 +9,7 @@
 
 Une intégration Home Assistant qui rassemble les données publiques utiles au quotidien sur **Angers Loire Métropole** (29 communes), à partir du portail [data.angers.fr](https://data.angers.fr).
 
-**État : en développement.** La 0.7.0 ajoute les travaux de la Ville d'Angers près d'un lieu ou d'une zone, et leur carte. La 0.6.0 a ajouté les parkings (places libres en temps réel) et leur carte. La 0.5.1 a ajouté la carte des arrêts Irigo. La 0.5.0 a remplacé les cases à cocher des modules par un seul bouton **Ajouter un équipement** : déchets, qualité de l'air, pollen ou arrêt Irigo. Les lieux existants sont convertis tout seuls, les entités gardent leurs identifiants.
+**État : stable (1.0).** Déchets, points d'apport et « Où jeter ? », qualité de l'air, épisodes de pollution, pollen, arrêts Irigo, parkings et travaux, chacun avec sa carte, en français et en anglais. Les [notes de version](https://github.com/lunarok/ha-data-angers/releases) détaillent les changements depuis la 0.1.
 
 
 ## Fonctionnalités
@@ -18,6 +18,8 @@ Une intégration Home Assistant qui rassemble les données publiques utiles au q
 |---|---|---|
 | Lieu | 0.1 | Votre adresse, à partir d'une zone Home Assistant, d'une adresse saisie ou d'un point sur la carte. Un lieu hors d'Angers Loire Métropole est refusé. |
 | Déchets | 0.2 | Prochaine collecte par catégorie, capteurs « aujourd'hui » et « demain », calendrier des collectes, déchèterie la plus proche (ouverte ou fermée). |
+| Points d'apport | 1.0 | Bornes à verre, de tri, à ordures ménagères, à biodéchets et textile les plus proches, avec leur distance. |
+| Où jeter ? | 1.0 | Une action qui cherche dans le guide du tri de la métropole (où va un déchet, ce qu'il devient), avec la borne la plus proche ; une recherche dans la carte Points d'apport. |
 | Qualité de l'air | 0.3 | Indice de qualité de l'air et sous-indices de votre commune, aujourd'hui et demain. |
 | Épisodes de pollution | 0.3.4 | Procédures préfectorales d'information et d'alerte de votre département, aujourd'hui et demain (compte Atmo Data gratuit). |
 | Pollen | 0.3 | Indice pollen de votre commune et niveau de 6 pollens (compte Atmo Data gratuit), espèces en émission au pollinarium d'Angers. |
@@ -28,9 +30,9 @@ Une intégration Home Assistant qui rassemble les données publiques utiles au q
 | Cartes Qualité de l'air et Pollen | 0.3.5 | Cartes Lovelace fournies avec l'intégration, une par appareil : qualité de l'air et épisodes de pollution ; pollen et pollinarium. |
 | Carte Déchets | 0.3.6 | Prochaine collecte de chaque bac, puis les suivantes, et la déchèterie (ouverte ou fermée, horaires du jour). |
 | Carte Irigo | 0.5.1 | Prochains passages d'un arrêt par ligne, aux couleurs du réseau, temps réel et perturbations. |
-| Autres cartes du tableau de bord | à venir | Chaque nouveau type d'appareil arrive avec sa carte. |
+| Carte Points d'apport | 1.0 | Borne la plus proche de chaque type et recherche « Où jeter ? ». |
 
-Déchets, Qualité de l'air et Pollen sont des appareils du même lieu. Arrêts Irigo, parkings et travaux sont d'autres types d'appareils, autant que voulu.
+Déchets, Points d'apport, Qualité de l'air et Pollen sont des appareils du même lieu. Arrêts Irigo, parkings et travaux sont d'autres types d'appareils, autant que voulu.
 
 ## Installation
 
@@ -61,13 +63,13 @@ Nécessite Home Assistant **2026.3** ou plus récent.
 
    Pour une zone ou un point, l'adresse la plus proche (à moins de 100 m) du référentiel des adresses de la métropole est retenue.
 2. **Confirmez** l'adresse trouvée.
-3. **Choisissez les premiers équipements** du lieu (déchets, qualité de l'air, épisodes de pollution, pollen). Un équipement absent ne fait aucune requête.
+3. **Choisissez les premiers équipements** du lieu (déchets, points d'apport, qualité de l'air, épisodes de pollution, pollen). Un équipement absent ne fait aucune requête.
 
 L'adresse est enregistrée une fois pour toutes et n'est jamais recalculée d'elle-même : déplacer la zone ensuite ne change rien. Pour la changer, utilisez **Reconfigurer** sur l'intégration.
 
 ### Équipements d'un lieu
 
-Sur la page de l'intégration, le bouton **Ajouter un équipement** du lieu ouvre un menu : **Déchets**, **Qualité de l'air**, **Pollen** (une fois par lieu), **Arrêt Irigo**, **Parking** et **Travaux** (autant que voulu). Les réglages d'un équipement (déchèterie, épisodes de pollution, espèces de pollen, lignes d'un arrêt, zone et rayon des travaux) se changent avec son bouton ⋮, puis **Reconfigurer**. Supprimer un équipement retire ses entités.
+Sur la page de l'intégration, le bouton **Ajouter un équipement** du lieu ouvre un menu : **Déchets**, **Points d'apport**, **Qualité de l'air**, **Pollen** (une fois par lieu), **Arrêt Irigo**, **Parking** et **Travaux** (autant que voulu). Les réglages d'un équipement (déchèterie, épisodes de pollution, espèces de pollen, lignes d'un arrêt, zone et rayon des travaux) se changent avec son bouton ⋮, puis **Reconfigurer**. Supprimer un équipement retire ses entités.
 
 Les lieux créés avant la 0.5.0 sont convertis au démarrage de Home Assistant : chaque module coché devient un équipement avec les mêmes réglages, et les entités gardent leurs identifiants et leur historique.
 
@@ -103,6 +105,29 @@ actions:
     data:
       message: "Sortir la poubelle de tri ce soir."
 ```
+
+## Points d'apport et « Où jeter ? »
+
+L'appareil **Points d'apport** (une fois par lieu, rien à régler) donne les bornes les plus proches, d'après les données d'Angers Loire Métropole :
+
+| Entité | Ce qu'elle indique |
+|---|---|
+| Borne à verre la plus proche, Borne de tri la plus proche, Borne à ordures ménagères la plus proche, Borne à biodéchets la plus proche, Borne textile la plus proche | Distance jusqu'à la borne la plus proche de ce type, en mètres, à vol d'oiseau. Attributs : adresse, commune, position, et les 5 bornes les plus proches (adresse, commune, distance, position), pour les afficher sur une carte. |
+
+- 1 025 sites pour le verre, le tri, les ordures ménagères et les biodéchets (mis à jour chaque jour par la métropole), et 122 bornes textile. Rafraîchissement une fois par jour.
+- Les adresses sont publiées en majuscules sans accents (« RUE DU PRIEURE ») : elles s'affichent « Rue du Prieure ».
+
+**Action `data_angers.where_to_dispose`** (« Où jeter un déchet ? ») : elle cherche dans le guide du tri de la métropole (173 types de déchets) et renvoie, pour chaque déchet trouvé, où il va, ce qu'il devient et comment l'éviter. Ni les accents ni les pluriels ne comptent (« bouteilles », « oeuf », « carton pizza »). Avec un lieu (`config_entry_id`), chaque réponse ajoute la borne la plus proche où le déposer et, s'il va en déchèterie, celle de l'appareil Déchets.
+
+```yaml
+action: data_angers.where_to_dispose
+data:
+  query: bouteille en verre
+  config_entry_id: <le lieu>
+response_variable: reponse
+```
+
+Réponse : `items`, chacun avec `product`, `category`, `destination` (texte du guide), `destinations` (clés : `recycling`, `glass`, `biowaste`, `compost`, `household`, `recycling_centre`, `shops`, `associations`, `pharmacy`, `optician`, `firewood`, `garage`, `specialist`, `textile`), `future`, `tip`, `nearest` (type, adresse, commune, distance, position) et `recycling_centre`. Le guide est relu une fois par jour.
 
 ## Module Qualité de l'air
 
@@ -272,6 +297,7 @@ L'intégration fournit une carte par type d'appareil, chargée automatiquement (
 - **Data Angers — Air quality** : indice aujourd'hui et demain dans sa couleur officielle, chaque polluant sur une barre à 6 niveaux, et un bandeau quand un épisode de pollution (information ou alerte) est annoncé.
 - **Data Angers — Pollen** : indice aujourd'hui et demain, chaque pollen sur une barre à 6 niveaux avec sa concentration, l'alerte pollen et les espèces en émission au pollinarium d'Angers.
 - **Data Angers — Car parks** (on choisit un ou plusieurs parkings) : places libres en grand, colorées selon l'occupation (vert, orange dès 70 %, rouge dès 90 % ou si complet), avec une barre du taux d'occupation et la capacité.
+- **Data Angers — Drop-off points** : la borne la plus proche de chaque type avec son adresse et sa distance, et une recherche **Où jeter ?** qui appelle l'action ci-dessus et affiche où va chaque déchet et la borne la plus proche.
 - **Data Angers — Roadworks** (on choisit l'appareil Travaux) : les chantiers en cours, du plus proche au plus loin, avec une icône et une couleur selon la gêne pour la circulation (gris normale, orange ralentie, rouge interdite ou déviée), leur adresse, leur date de fin et leur distance, une étiquette pour le tramway et les événements ; puis les chantiers des 7 prochains jours.
 - **Data Angers — Irigo stop** (on choisit l'arrêt plutôt que le lieu) : une ligne par ligne et direction aux couleurs du réseau, avec ses 3 prochains passages (« 3 min » dans l'heure, sinon l'heure), le retard ou l'avance et un repère temps réel ; ou, en décochant **Regrouper par ligne et direction**, les prochains passages de toutes les lignes dans l'ordre. Un bandeau affiche chaque perturbation en cours (lignes, fin, lien vers le plan de déviation).
 
@@ -299,6 +325,12 @@ show_capacity: true    # barre d'occupation et capacité
 ```
 
 ```yaml
+type: custom:data-angers-dropoff-card
+entry: <le lieu, choisi dans l'éditeur visuel>
+show_search: true      # la recherche « Où jeter ? »
+```
+
+```yaml
 type: custom:data-angers-works-card
 device: <l'appareil Travaux, choisi dans l'éditeur visuel>
 show_upcoming: true    # chantiers des 7 prochains jours
@@ -309,7 +341,7 @@ Après une mise à jour, rechargez la page (Ctrl+F5) si une carte ne change pas.
 
 ## Données et licences
 
-- Données : Angers Loire Métropole et Ville d'Angers, publiées sur [data.angers.fr](https://data.angers.fr) sous [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Qualité de l'air : Air Pays de la Loire. Indice pollen : « Source : Atmo France / AASQA » (Air Pays de la Loire), via Atmo Data, sous [ODbL](https://opendatacommons.org/licenses/odbl/). Pollinarium sentinelle d'Angers : Air Pays de la Loire, sous ODbL. Horaires et temps réel Irigo : Angers Loire Métropole / Irigo (RATP Dev), via le jeu `angers-loire-metropole-horaires-reseau-irigo-gtfs-rt`. Parkings : places libres par ALTER (`parking-angers`, sous ODbL), descriptions par la Ville d'Angers (`angers_stationnement`). Travaux : Ville d'Angers, Info Travaux (`info-travaux`, sous ODbL).
+- Données : Angers Loire Métropole et Ville d'Angers, publiées sur [data.angers.fr](https://data.angers.fr) sous [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Qualité de l'air : Air Pays de la Loire. Indice pollen : « Source : Atmo France / AASQA » (Air Pays de la Loire), via Atmo Data, sous [ODbL](https://opendatacommons.org/licenses/odbl/). Pollinarium sentinelle d'Angers : Air Pays de la Loire, sous ODbL. Horaires et temps réel Irigo : Angers Loire Métropole / Irigo (RATP Dev), via le jeu `angers-loire-metropole-horaires-reseau-irigo-gtfs-rt`. Parkings : places libres par ALTER (`parking-angers`, sous ODbL), descriptions par la Ville d'Angers (`angers_stationnement`). Travaux : Ville d'Angers, Info Travaux (`info-travaux`, sous ODbL). Points d'apport et guide du tri : Angers Loire Métropole (`point-apport-volontaire-dechets`, `points-dapport-volontaire-textile`, `nomenclature-des-dechets`, sous ODbL).
 - Cette intégration n'est **pas** un produit officiel d'Angers Loire Métropole.
 - Code : [GPL-3.0](LICENSE). Icône et logo : création originale du projet, sous la même licence (sources dans [`docs/brand`](docs/brand)).
 

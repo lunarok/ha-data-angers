@@ -118,9 +118,10 @@
       "step": {
         "user": {
           "title": "Add device",
-          "description": "What do you want to follow at {address}? Waste, air quality and pollen exist once per place; you can follow as many Irigo stops and car parks as you want.",
+          "description": "What do you want to follow at {address}? Waste, drop-off points, air quality and pollen exist once per place; you can follow as many Irigo stops, car parks and roadworks areas as you want.",
           "menu_options": {
             "waste": "Waste: collections and recycling centre",
+            "dropoff": "Drop-off points: glass, recycling, textile… and where to dispose of a waste",
             "air": "Air quality and pollution episodes",
             "pollen": "Pollen: index and pollinarium of Angers",
             "stop": "Irigo stop (bus, tram)",
@@ -136,6 +137,10 @@
           "data_description": {
             "recycling_centre": "The one closest to the address, or a given recycling centre of Angers Loire Métropole."
           }
+        },
+        "dropoff": {
+          "title": "Drop-off points",
+          "description": "Closest bins in the street to {address}: glass, recycling, household waste, food waste and textile (Angers Loire Métropole). Distances are as the crow flies. The device also gives the nearest bin in the answers of the \"Where to dispose of a waste\" action."
         },
         "air": {
           "title": "Air quality",
@@ -243,6 +248,7 @@
     "modules": {
       "options": {
         "waste": "Waste collection and recycling centres",
+        "dropoff": "Drop-off points (glass, recycling, textile…)",
         "air": "Air quality (Air Pays de la Loire)",
         "episodes": "Pollution episodes: prefectoral information and alert procedures (free Atmo Data account)",
         "pollen": "Pollen: index by commune and Angers pollinarium (free Atmo Data account)",
@@ -261,6 +267,9 @@
   "device": {
     "waste": {
       "name": "Waste"
+    },
+    "dropoff": {
+      "name": "Drop-off points"
     },
     "air": {
       "name": "Air quality"
@@ -1271,6 +1280,21 @@
       },
       "works_upcoming": {
         "name": "Upcoming works (7 days)"
+      },
+      "dropoff_glass": {
+        "name": "Nearest glass bin"
+      },
+      "dropoff_recycling": {
+        "name": "Nearest recycling bin"
+      },
+      "dropoff_household": {
+        "name": "Nearest household waste bin"
+      },
+      "dropoff_biowaste": {
+        "name": "Nearest food waste bin"
+      },
+      "dropoff_textile": {
+        "name": "Nearest textile bin"
       }
     }
   },
@@ -1278,6 +1302,34 @@
     "stop_not_found": {
       "title": "Irigo stop \"{stop}\" not found",
       "description": "The stop \"{stop}\" no longer exists in the timetable published by Irigo (network or timetable change). Delete it in Data Angers, then add the stop that replaces it."
+    }
+  },
+  "services": {
+    "where_to_dispose": {
+      "name": "Where to dispose of a waste",
+      "description": "Searches the sorting guide of Angers Loire Métropole: where a waste goes, what it becomes and how to avoid it. With a place, the answer adds the nearest drop-off point and the recycling centre.",
+      "fields": {
+        "query": {
+          "name": "Waste",
+          "description": "Word(s) of the waste, in French (\"bouteille\", \"pile\", \"carton pizza\")."
+        },
+        "config_entry_id": {
+          "name": "Place",
+          "description": "Data Angers place whose drop-off points and recycling centre are added."
+        },
+        "limit": {
+          "name": "Results",
+          "description": "Maximum number of waste kinds returned."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_place": {
+      "message": "The place {entry} is not a Data Angers place."
+    },
+    "sorting_guide_error": {
+      "message": "The sorting guide of data.angers.fr could not be read. Try again later."
     }
   }
 }

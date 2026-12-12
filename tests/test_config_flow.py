@@ -325,7 +325,14 @@ async def test_device_menu(hass: HomeAssistant, portal: Portal) -> None:
         (entry.entry_id, "device"), context={"source": "user"}
     )
     assert result["type"] is FlowResultType.MENU
-    assert result["menu_options"] == ["air", "pollen", "stop", "parking", "works"]
+    assert result["menu_options"] == [
+        "dropoff",
+        "air",
+        "pollen",
+        "stop",
+        "parking",
+        "works",
+    ]
     assert result["description_placeholders"] == {"address": CAMELIAS.label}
 
 

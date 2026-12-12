@@ -1,0 +1,50 @@
+{
+ "total_count": 122,
+ "results": [
+  {
+   "adresse": "8 Rue de la Renaissance",
+   "nom_com": "BEAUCOUZE",
+   "collecteur": "APIVET",
+   "geo_point_2d": {
+    "lon": -0.6307019995,
+    "lat": 47.4739390006
+   }
+  },
+  {
+   "adresse": "Avenue des Echats",
+   "nom_com": "BEAUCOUZE",
+   "collecteur": "APIVET",
+   "geo_point_2d": {
+    "lon": -0.6337971768,
+    "lat": 47.4794182107
+   }
+  },
+  {
+   "adresse": "7 Rue de la Chanterie",
+   "nom_com": "BEAUCOUZE",
+   "collecteur": "APIVET",
+   "geo_point_2d": {
+    "lon": -0.6275571997,
+    "lat": 47.4713594012
+   }
+  },
+  {
+   "adresse": "Avenue Paul Prosper Guilhem",
+   "nom_com": "BEAUCOUZE",
+   "collecteur": "APIVET",
+   "geo_point_2d": {
+    "lon": -0.6183901311,
+    "lat": 47.4673540817
+   }
+  },
+  {
+   "adresse": "20 Rue Michel Seurat",
+   "nom_com": "ANGERS",
+   "collecteur": "APIVET",
+   "geo_point_2d": {
+    "lon": -0.6150573994,
+    "lat": 47.459600501
+   }
+  }
+ ]
+}

@@ -30,6 +30,7 @@ from .const import (
     CONF_UID,
     DOMAIN,
     KIND_AIR,
+    KIND_DROPOFF,
     KIND_PARKING,
     KIND_POLLEN,
     KIND_STOP,
@@ -37,6 +38,7 @@ from .const import (
     KIND_WASTE,
     KIND_WORKS,
     MODULE_AIR,
+    MODULE_DROPOFF,
     MODULE_EPISODES,
     MODULE_PARKING,
     MODULE_POLLEN,
@@ -125,6 +127,8 @@ def subentries_from_modules(
                 },
             )
         )
+    if MODULE_DROPOFF in modules:
+        subentries.append(device_subentry(hass, KIND_DROPOFF))
     if MODULE_AIR in modules or MODULE_EPISODES in modules:
         subentries.append(
             device_subentry(
@@ -169,6 +173,8 @@ def entry_modules(entry: ConfigEntry) -> tuple[list[str], dict[str, str]]:
             found = [MODULE_PARKING]
         elif kind == KIND_WORKS:
             found = [MODULE_WORKS]
+        elif kind == KIND_DROPOFF:
+            found = [MODULE_DROPOFF]
         else:
             continue
         for module in found:
