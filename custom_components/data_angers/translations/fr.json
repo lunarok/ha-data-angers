@@ -124,7 +124,8 @@
             "air": "Qualité de l'air et épisodes de pollution",
             "pollen": "Pollen : indice et pollinarium d'Angers",
             "stop": "Arrêt Irigo (bus, tram)",
-            "parking": "Parking (places libres en temps réel)"
+            "parking": "Parking (places libres en temps réel)",
+            "works": "Travaux à proximité (Ville d'Angers)"
           }
         },
         "waste": {
@@ -204,6 +205,18 @@
           "data_description": {
             "parking": "Les places libres sont mises à jour toutes les 5 minutes. Un parking sans distance n'a pas de description sur data.angers.fr (adresse, capacité)."
           }
+        },
+        "works": {
+          "title": "Travaux",
+          "description": "Chantiers et événements annoncés par la Ville d'Angers (Info Travaux) dans un rayon autour de {address}, ou d'une zone de Home Assistant. Les autres communes de la métropole ne publient pas leurs travaux.",
+          "data": {
+            "centre": "Zone",
+            "radius": "Rayon"
+          },
+          "data_description": {
+            "centre": "Laissez vide pour suivre les travaux autour du lieu, ou choisissez une zone (travail, école…). Un même lieu peut suivre plusieurs zones.",
+            "radius": "Distance maximale entre la zone ou le lieu et le chantier."
+          }
         }
       },
       "error": {
@@ -211,7 +224,9 @@
         "no_line": "Cochez au moins une ligne.",
         "nothing_selected": "Cochez l'indice ou les épisodes de pollution.",
         "invalid_auth": "Atmo Data refuse cet identifiant ou ce mot de passe. Vérifiez-les (l'identifiant n'est pas l'adresse e-mail), ou attendez la validation du compte.",
-        "atmo_cannot_connect": "Impossible de joindre Atmo Data. Réessayez plus tard."
+        "atmo_cannot_connect": "Impossible de joindre Atmo Data. Réessayez plus tard.",
+        "invalid_zone": "Cette zone n'a pas de position.",
+        "works_already_followed": "Les travaux de cette zone sont déjà suivis pour ce lieu."
       },
       "abort": {
         "cannot_connect": "Impossible de télécharger les horaires Irigo. Réessayez plus tard.",
@@ -401,11 +416,21 @@
           "on": "Complet",
           "off": "Places disponibles"
         }
+      },
+      "works_traffic": {
+        "name": "Circulation perturbée",
+        "state": {
+          "on": "Perturbée",
+          "off": "Normale"
+        }
       }
     },
     "calendar": {
       "collections": {
         "name": "Collectes"
+      },
+      "works": {
+        "name": "Calendrier"
       }
     },
     "sensor": {
@@ -1240,6 +1265,12 @@
       },
       "parking_occupancy": {
         "name": "Taux d'occupation"
+      },
+      "works_in_progress": {
+        "name": "Chantiers en cours"
+      },
+      "works_upcoming": {
+        "name": "Chantiers à venir (7 jours)"
       }
     }
   },

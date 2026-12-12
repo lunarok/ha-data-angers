@@ -1,0 +1,350 @@
+{
+ "total_count": 23,
+ "results": [
+  {
+   "id": 105027,
+   "title": "Réaménagement intérieur, rue Saint-Jean",
+   "description": "Interdiction de stationnement, Neutralisation de voie, Circulation alternée",
+   "address": "Rue Saint-Jean",
+   "startat": "2026-04-01T06:00:00+00:00",
+   "endat": "2027-02-28T17:00:00+00:00",
+   "traffic": "slow",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.558395695,
+    "lat": 47.476863627
+   }
+  },
+  {
+   "id": 105813,
+   "title": "Travaux de façade sur immeuble, rue Delaage",
+   "description": "Interdiction de stationnement, Neutralisation de voie piétonne",
+   "address": "Du 33 au 43 rue Delaage",
+   "startat": "2026-08-01T06:00:00+00:00",
+   "endat": "2026-12-18T17:00:00+00:00",
+   "traffic": "normal",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.556488081,
+    "lat": 47.467003829
+   }
+  },
+  {
+   "id": 108475,
+   "title": "Évacuation de gravats et livraison de matériaux, rue de la Parcheminerie",
+   "description": "Interdiction de stationnement, mesure libre de circulation",
+   "address": "Rue de la Parcheminerie, de la rue Plantagenêt jusqu'à la rue de la Croix",
+   "startat": "2026-08-07T06:00:00+00:00",
+   "endat": "2026-12-18T17:00:00+00:00",
+   "traffic": "normal",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.555087984,
+    "lat": 47.473217649
+   }
+  },
+  {
+   "id": 109612,
+   "title": "Changer les sens de circulation, quartier Saint-Jean",
+   "description": "Sens interdit (ou sens unique)",
+   "address": "Quartier Saint-Jean",
+   "startat": "2026-10-19T06:00:00+00:00",
+   "endat": "2027-03-31T16:00:00+00:00",
+   "traffic": "slow",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.558287825,
+    "lat": 47.477097755
+   }
+  },
+  {
+   "id": 109595,
+   "title": "Construction d'un immeuble, rue Kellermann",
+   "description": "Interdiction de stationnement, Circulation interdite, Déviation, Double sens de circulation",
+   "address": "Rue Kellermann (8)",
+   "startat": "2026-10-26T07:00:00+00:00",
+   "endat": "2027-12-31T17:00:00+00:00",
+   "traffic": "deviated",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.56163311,
+    "lat": 47.468543531
+   }
+  },
+  {
+   "id": 109816,
+   "title": "Pose et dépose de raccordements électriques des chalets de Soleil d'Hiver, centre-ville",
+   "description": "Chaussée rétrécie",
+   "address": "Rue Lenepveu, place du Ralliement, place du Pilori et place Sainte-Croix",
+   "startat": "2026-11-12T07:00:00+00:00",
+   "endat": "2027-01-15T17:00:00+00:00",
+   "traffic": "slow",
+   "istramway": 0,
+   "type": "event",
+   "geo_point_2d": {
+    "lon": -0.551605576,
+    "lat": 47.471820468
+   }
+  },
+  {
+   "id": 1841543285,
+   "title": "Dévoiement d'un réseau basse tension Enedis, rue Marceau, avenue de la Blancheraie, place de l'Académie, rue de Quatrebarbes",
+   "description": "Circulation interdite, Interdiction de stationnement, Circulation alternée",
+   "address": "Avenue de la Blancheraie (entre l'accès caserne des pompiers et la rue Kellermann)",
+   "startat": "2026-11-20T07:00:00+00:00",
+   "endat": "2026-12-18T17:00:00+00:00",
+   "traffic": "deviated",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.559444427,
+    "lat": 47.467832768
+   }
+  },
+  {
+   "id": 110692,
+   "title": "Dévoiement d'un réseau basse tension Enedis, secteur Académie",
+   "description": "Circulation interdite, Interdiction de stationnement et Circulation alternée par phases sur la période",
+   "address": "Rue Marceau (du 3 à la place de l'Académie), avenue de la Blancheraie (de l'accès à la caserne des pompiers à la rue Kellermann) et rue de Quatrebarbes",
+   "startat": "2026-11-20T07:00:00+00:00",
+   "endat": "2026-12-18T17:00:00+00:00",
+   "traffic": "deviated",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.559229851,
+    "lat": 47.467564416
+   }
+  },
+  {
+   "id": 109888,
+   "title": "Sécurisation de circulation du réseau Irigo, avenue du 11-Novembre-1918",
+   "description": "Circulation interdite, Déviation",
+   "address": "Avenue du 11-Novembre-1918",
+   "startat": "2026-11-28T14:00:00+00:00",
+   "endat": "2026-12-26T18:30:00+00:00",
+   "traffic": "deviated",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.545883179,
+    "lat": 47.47099124
+   }
+  },
+  {
+   "id": 110581,
+   "title": "Travaux, rue Bodinier",
+   "description": "Circulation interdite, Déviation",
+   "address": "Rue Bodinier",
+   "startat": "2026-11-30T07:00:00+00:00",
+   "endat": "2026-12-18T17:00:00+00:00",
+   "traffic": "deviated",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.552840829,
+    "lat": 47.472811536
+   }
+  },
+  {
+   "id": 110696,
+   "title": "Branchement électrique, rue d'Anjou",
+   "description": "Chaussée rétrécie, Interdiction de stationnement, Neutralisation de voie piétonne",
+   "address": "Du 7 au 23 rue d'Anjou",
+   "startat": "2026-12-07T07:00:00+00:00",
+   "endat": "2026-12-21T17:00:00+00:00",
+   "traffic": "slow",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.556280394,
+    "lat": 47.465881636
+   }
+  },
+  {
+   "id": 110945,
+   "title": "Renouvellement du réseau de gaz, rue Rangeard, rue Saint-Évroult",
+   "description": "Circulation interdite, Interdiction de stationnement, Mise en impasse, Double sens de circulation",
+   "address": "Rue Rangeard, rue Saint-Évroult (de la rue Rangeard à la place Freppel)",
+   "startat": "2026-12-07T07:00:00+00:00",
+   "endat": "2026-12-18T17:00:00+00:00",
+   "traffic": "deviated",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.556107759,
+    "lat": 47.470062937
+   }
+  },
+  {
+   "id": 110569,
+   "title": "Branchement gaz, boulevard Ayrault",
+   "description": "Interdiction de stationnement, Neutralisation de voie, Chaussée rétrécie",
+   "address": "Boulevard Ayrault (du 10 au 14)",
+   "startat": "2026-12-07T07:00:00+00:00",
+   "endat": "2026-12-17T17:00:00+00:00",
+   "traffic": "slow",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.552606177,
+    "lat": 47.476933118
+   }
+  },
+  {
+   "id": 110244,
+   "title": "Fête de Noël de la Doutre, rue Grille",
+   "description": "Circulation interdite, Interdiction de stationnement",
+   "address": "Rue Grille et place de la Laiterie",
+   "startat": "2026-12-11T13:00:00+00:00",
+   "endat": "2026-12-13T13:00:00+00:00",
+   "traffic": "deviated",
+   "istramway": 0,
+   "type": "event",
+   "geo_point_2d": {
+    "lon": -0.562105179,
+    "lat": 47.475288052
+   }
+  },
+  {
+   "id": 110472,
+   "title": "Révision de couverture, rue Lebon",
+   "description": "Interdiction de stationnement, Neutralisation de voie, Chaussée rétrécie",
+   "address": "Rue Lebon",
+   "startat": "2026-12-12T07:00:00+00:00",
+   "endat": "2026-12-18T16:00:00+00:00",
+   "traffic": "slow",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.545182113,
+    "lat": 47.477575549
+   }
+  },
+  {
+   "id": 110592,
+   "title": "Coulage de chape, quai Robert-Fèvre",
+   "description": "Circulation interdite, Déviation, Interdiction de stationnement",
+   "address": "Quai Robert-Fèvre (de la rue Beaurepaire à l'avenue des Arts-et-Métiers)",
+   "startat": "2026-12-14T06:00:00+00:00",
+   "endat": "2026-12-14T11:00:00+00:00",
+   "traffic": "deviated",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.558859706,
+    "lat": 47.473754294
+   }
+  },
+  {
+   "id": 110936,
+   "title": "Installation d'une pompe à béton, rue Hanneloup",
+   "description": "Circulation interdite, Interdiction de stationnement, Déviation",
+   "address": "Rue Hanneloup (de la rue Desjardins au boulevard Foch)",
+   "startat": "2026-12-14T08:00:00+00:00",
+   "endat": "2026-12-17T11:00:00+00:00",
+   "traffic": "deviated",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.548012853,
+    "lat": 47.468500016
+   }
+  },
+  {
+   "id": 110425,
+   "title": "Mise en sécurité cheminée, rue Parcheminerie",
+   "description": "Circulation interdite (sauf riverains), Déviation, Interdiction de stationnement",
+   "address": "Rue Parcheminerie (de la rue Plantagenêt à la rue Valdemaine)",
+   "startat": "2026-12-14T09:00:00+00:00",
+   "endat": "2026-12-14T13:00:00+00:00",
+   "traffic": "deviated",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.553479195,
+    "lat": 47.473562118
+   }
+  },
+  {
+   "id": 110857,
+   "title": "Branchement électrique, avenue de la Blancheraie",
+   "description": "Circulation alternée, Interdiction de stationnement, Chaussée rétrécie",
+   "address": "Avenue de la Blancheraie (du 11 au 15)",
+   "startat": "2026-12-15T07:00:00+00:00",
+   "endat": "2026-12-18T17:00:00+00:00",
+   "traffic": "slow",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.561533983,
+    "lat": 47.46682541
+   }
+  },
+  {
+   "id": 110968,
+   "title": "Chargement Festival d'Anjou, boulevard du Roi-René",
+   "description": "Circulation interdite",
+   "address": "Boulevard du Roi-René (n°58, face au jardin de la préfecture)",
+   "startat": "2026-12-15T11:00:00+00:00",
+   "endat": "2026-12-15T12:30:00+00:00",
+   "traffic": "deviated",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.554755926,
+    "lat": 47.467296063
+   }
+  },
+  {
+   "id": 110774,
+   "title": "Pose de vitrage, rue du Mail",
+   "description": "Neutralisation de voie, Circulation interdite, Déviation",
+   "address": "Rue du Mail (du quai Gambetta à la rue Thiers)",
+   "startat": "2026-12-21T07:00:00+00:00",
+   "endat": "2026-12-21T11:00:00+00:00",
+   "traffic": "deviated",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.554198027,
+    "lat": 47.475396828
+   }
+  },
+  {
+   "id": 110891,
+   "title": "Remplacement d'une chambre de tirage, esplanade de la Gare",
+   "description": "Interdiction de stationnement, Chaussée rétrécie",
+   "address": "Esplanade de la Gare (du 5 au 3)",
+   "startat": "2026-12-21T07:00:00+00:00",
+   "endat": "2027-01-22T17:00:00+00:00",
+   "traffic": "slow",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.557069523,
+    "lat": 47.464809313
+   }
+  },
+  {
+   "id": 110749,
+   "title": "Déménagement, rue Beaurepaire",
+   "description": "Circulation alternée, Neutralisation de voie, Chaussée rétrécie",
+   "address": "5 Rue Beaurepaire",
+   "startat": "2026-12-22T07:00:00+00:00",
+   "endat": "2026-12-22T17:00:00+00:00",
+   "traffic": "slow",
+   "istramway": 0,
+   "type": "other",
+   "geo_point_2d": {
+    "lon": -0.559137695,
+    "lat": 47.473718701
+   }
+  }
+ ]
+}

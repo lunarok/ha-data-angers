@@ -163,8 +163,18 @@ reduced to lines 8 and C.
 - Not matched for sure: Berges De Maine, Chateau, Mitterrand Rennes (no
   description, or two candidates).
 
-## For later modules
+## Works (0.7)
 
-- **Works** (`info-travaux`): `location` is a GeoJSON Feature (a Point so far)
-  and `geo_point_2d` a point; `startat`/`endat` are UTC; `traffic` is a code
-  (`slow`, `deviated`…). Past works are kept (5,419 rows): filter on `endat`.
+- **Dataset** `info-travaux` (City of Angers, ODbL): works and events of the
+  Info Travaux service, for the City of Angers only (the other communes do not
+  publish theirs). Past works are kept (5,419 rows): the integration asks for
+  `endat >= now()` within the radius, with
+  `within_distance(geo_point_2d, geom'POINT(lon lat)', <radius>m)`.
+- `geo_point_2d` is a point (no row without one on 12/12/2026);
+  `startat`/`endat` are UTC times; `traffic` is `normal`, `slow` or
+  `deviated` (about 40 rows each for the last two, 3 `normal`); `type` is
+  `other` or `event`; `istramway` is 0 or 1 (rarely 1).
+- On 12/12/2026: 80 works not over yet, 23 within 1 km of place du
+  Ralliement, none within 2 km of the square des Camélias in Beaucouzé
+  (hence the option to follow a Home Assistant zone).
+- The dataset changes during the day: the integration refreshes every hour.

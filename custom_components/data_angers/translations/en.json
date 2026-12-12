@@ -124,7 +124,8 @@
             "air": "Air quality and pollution episodes",
             "pollen": "Pollen: index and pollinarium of Angers",
             "stop": "Irigo stop (bus, tram)",
-            "parking": "Car park (free spaces in real time)"
+            "parking": "Car park (free spaces in real time)",
+            "works": "Roadworks nearby (City of Angers)"
           }
         },
         "waste": {
@@ -204,6 +205,18 @@
           "data_description": {
             "parking": "Free spaces are updated every 5 minutes. A car park with no distance has no description on data.angers.fr (address, capacity)."
           }
+        },
+        "works": {
+          "title": "Roadworks",
+          "description": "Works and events announced by the City of Angers (Info Travaux) within a radius of {address}, or of a Home Assistant zone. The other communes of the metropolis do not publish their works.",
+          "data": {
+            "centre": "Zone",
+            "radius": "Radius"
+          },
+          "data_description": {
+            "centre": "Leave empty to follow the works around the place, or choose a zone (work, school…). A place can follow several zones.",
+            "radius": "Maximum distance between the zone or the place and the works."
+          }
         }
       },
       "error": {
@@ -211,7 +224,9 @@
         "no_line": "Tick at least one line.",
         "nothing_selected": "Tick the index or the pollution episodes.",
         "invalid_auth": "Atmo Data refuses this username or password. Check them (the username is not the e-mail address), or wait for the account to be validated.",
-        "atmo_cannot_connect": "Cannot reach Atmo Data. Try again later."
+        "atmo_cannot_connect": "Cannot reach Atmo Data. Try again later.",
+        "invalid_zone": "This zone has no position.",
+        "works_already_followed": "The works of this zone are already followed for this place."
       },
       "abort": {
         "cannot_connect": "Could not download the Irigo timetable. Try again later.",
@@ -401,11 +416,21 @@
           "on": "Full",
           "off": "Spaces available"
         }
+      },
+      "works_traffic": {
+        "name": "Traffic disrupted",
+        "state": {
+          "on": "Disrupted",
+          "off": "Normal"
+        }
       }
     },
     "calendar": {
       "collections": {
         "name": "Collections"
+      },
+      "works": {
+        "name": "Calendar"
       }
     },
     "sensor": {
@@ -1240,6 +1265,12 @@
       },
       "parking_occupancy": {
         "name": "Occupancy"
+      },
+      "works_in_progress": {
+        "name": "Works in progress"
+      },
+      "works_upcoming": {
+        "name": "Upcoming works (7 days)"
       }
     }
   },

@@ -117,6 +117,21 @@ def _hours(centre: str, start: date) -> dict[str, str]:
     }
 
 
+def _works(latitude: float, longitude: float, radius: int) -> dict[str, str]:
+    return {
+        "limit": "100",
+        "where": (
+            f"endat >= now() and within_distance(geo_point_2d, "
+            f"geom'POINT({longitude} {latitude})', {radius}m)"
+        ),
+        "select": (
+            "id,title,description,address,startat,endat,traffic,istramway,"
+            "type,geo_point_2d"
+        ),
+        "order_by": "startat",
+    }
+
+
 def fixtures(today: date) -> dict[str, tuple[str, dict[str, str] | None]]:
     """Name -> (dataset, query parameters, or None for the dataset metadata)."""
     return {
@@ -261,8 +276,10 @@ def fixtures(today: date) -> dict[str, tuple[str, dict[str, str] | None]]:
             },
         ),
         "parking_dataset": ("parking-angers", None),
-        # Later modules: record the formats checked in step 1 -------------
-        "works_sample": ("info-travaux", {"order_by": "startat desc", "limit": "3"}),
+        # Works not over yet: around the place (none in Beaucouzé, outside
+        # the City of Angers) and around a zone at place du Ralliement.
+        "works_place": ("info-travaux", _works(47.47413785, -0.63732946, 1000)),
+        "works_ralliement": ("info-travaux", _works(47.4712, -0.5518, 1000)),
     }
 
 

@@ -236,8 +236,18 @@ CONF_EPISODES: Final = "episodes"
 CONF_UID: Final = "uid"
 # Subentry titles, by language (a subentry title has no translation key).
 KIND_TITLES: Final = {
-    "fr": {KIND_WASTE: "Déchets", KIND_AIR: "Qualité de l'air", KIND_POLLEN: "Pollen"},
-    "en": {KIND_WASTE: "Waste", KIND_AIR: "Air quality", KIND_POLLEN: "Pollen"},
+    "fr": {
+        KIND_WASTE: "Déchets",
+        KIND_AIR: "Qualité de l'air",
+        KIND_POLLEN: "Pollen",
+        "works": "Travaux",
+    },
+    "en": {
+        KIND_WASTE: "Waste",
+        KIND_AIR: "Air quality",
+        KIND_POLLEN: "Pollen",
+        "works": "Roadworks",
+    },
 }
 
 # Car parks (0.6): live free spaces (ALTER, every minute) and the description
@@ -251,3 +261,12 @@ PARKING_ALIASES: Final = {
     # Place de la République: the car park of the Halles.
     "republique": "49007-P-003",
 }
+
+# Roadworks (0.7): works and events of the City of Angers (Info Travaux).
+DATASET_WORKS: Final = "info-travaux"
+KIND_WORKS: Final = "works"
+CONF_RADIUS: Final = "radius"
+CONF_CENTRE: Final = "centre"
+DEFAULT_WORKS_RADIUS: Final = 1000
+UPCOMING_WORKS_DAYS: Final = 7
+EVENT_NEW_WORKS: Final = "data_angers_new_works"

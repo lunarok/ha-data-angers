@@ -30,12 +30,14 @@ from .entity import (
     PollenEntity,
     TransportEntity,
     WasteEntity,
+    WorksEntity,
     add_module_entities,
     category_name,
 )
 from .irigo import Alert, Timetable
 from .parking import ParkingCoordinator
 from .transport import TransportCoordinator
+from .works import TRAFFIC_RANK, WorksCoordinator
 
 PARALLEL_UPDATES = 0
 
@@ -71,6 +73,12 @@ async def async_setup_entry(
         for subentry_id in data.transport.stops:
             async_add_entities(
                 [DisruptionSensor(data.transport, entry, subentry_id)],
+                config_subentry_id=subentry_id,
+            )
+    if data.works:
+        for subentry_id in data.works.devices:
+            async_add_entities(
+                [WorksTrafficSensor(data.works, entry, subentry_id)],
                 config_subentry_id=subentry_id,
             )
     if data.parking:
@@ -332,3 +340,40 @@ class ParkingFullSensor(ParkingEntity, BinarySensorEntity):
         """Full when no space is free."""
         park = self.park
         return park.free <= 0 if park and park.free is not None else None
+
+
+class WorksTrafficSensor(WorksEntity, BinarySensorEntity):
+    """Whether works in progress slow down or divert the traffic."""
+
+    _attr_translation_key = "works_traffic"
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    def __init__(
+        self,
+        coordinator: WorksCoordinator,
+        entry: DataAngersConfigEntry,
+        subentry_id: str,
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, entry, subentry_id, "traffic")
+
+    def _worst(self) -> str | None:
+        now = dt_util.utcnow()
+        found = [
+            w.traffic
+            for w in self.works or []
+            if w.in_progress(now) and w.traffic in TRAFFIC_RANK
+        ]
+        return max(found, key=TRAFFIC_RANK.__getitem__, default=None)
+
+    @property
+    def is_on(self) -> bool | None:
+        """On when a work in progress slows down or diverts the traffic."""
+        if self.works is None:
+            return None
+        return TRAFFIC_RANK.get(self._worst() or "normal", 0) > 0
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """The worst impact: normal, slow or deviated."""
+        return {"traffic": self._worst()}

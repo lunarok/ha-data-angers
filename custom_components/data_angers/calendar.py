@@ -12,7 +12,8 @@ from homeassistant.util import dt as dt_util
 from . import DataAngersConfigEntry
 from .const import CATEGORY_TITLES
 from .coordinator import CollectionCoordinator
-from .entity import WasteEntity, add_module_entities
+from .entity import WasteEntity, WorksEntity, add_module_entities
+from .works import WorksCoordinator
 
 PARALLEL_UPDATES = 0
 
@@ -22,13 +23,19 @@ async def async_setup_entry(
     entry: DataAngersConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the collection calendar."""
+    """Set up the collection calendar and the works calendars."""
     if entry.runtime_data.collections:
         add_module_entities(
             entry,
             async_add_entities,
             [CollectionCalendar(entry.runtime_data.collections, entry)],
         )
+    if works := entry.runtime_data.works:
+        for subentry_id in works.devices:
+            async_add_entities(
+                [WorksCalendar(works, entry, subentry_id)],
+                config_subentry_id=subentry_id,
+            )
 
 
 class CollectionCalendar(WasteEntity[CollectionCoordinator], CalendarEntity):
@@ -82,3 +89,46 @@ class CollectionCalendar(WasteEntity[CollectionCoordinator], CalendarEntity):
         if dt_util.as_local(end_date).time() != datetime.min.time():
             end += timedelta(days=1)
         return self._events(start, end)
+
+
+class WorksCalendar(WorksEntity, CalendarEntity):
+    """The works within the radius, from their start to their end."""
+
+    _attr_translation_key = "works"
+
+    def __init__(
+        self,
+        coordinator: WorksCoordinator,
+        entry: DataAngersConfigEntry,
+        subentry_id: str,
+    ) -> None:
+        """Initialise the calendar."""
+        super().__init__(coordinator, entry, subentry_id, "calendar")
+
+    def _events(self) -> list[CalendarEvent]:
+        events = [
+            CalendarEvent(
+                start=dt_util.as_local(w.start),
+                end=dt_util.as_local(w.end),
+                summary=w.title,
+                description=w.description,
+                location=w.address,
+                uid=w.works_id,
+            )
+            for w in self.works or []
+            if w.start and w.end and w.start < w.end
+        ]
+        return sorted(events, key=lambda e: (e.start, e.summary))
+
+    @property
+    def event(self) -> CalendarEvent | None:
+        """The work in progress or the next one."""
+        now = dt_util.now()
+        current = [e for e in self._events() if e.end > now]
+        return current[0] if current else None
+
+    async def async_get_events(
+        self, hass: HomeAssistant, start_date: datetime, end_date: datetime
+    ) -> list[CalendarEvent]:
+        """Works between two times."""
+        return [e for e in self._events() if e.start < end_date and e.end > start_date]
