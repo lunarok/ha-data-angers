@@ -75,6 +75,11 @@ class GtfsStore:
         self._parsed_version: str | None = None
 
     @property
+    def followed(self) -> frozenset[str]:
+        """Stop points whose departures are loaded."""
+        return self._followed
+
+    @property
     def meta(self) -> dict[str, Any]:
         """ETag, Last-Modified and dates of the cached file."""
         return dict(self._meta or {})
@@ -262,6 +267,16 @@ class TransportCoordinator(DataUpdateCoordinator[TransportData]):
             for stop_id in subentry.data.get(CONF_STOP_IDS, [])
         }
         timetable = await self._store.async_timetable(followed)
+        # Stops are found by name: their stop points may change with a new
+        # timetable, then their departures are read again.
+        current = {
+            stop_id
+            for subentry in self._stops.values()
+            if (area := timetable.stop_area(subentry.data[CONF_STOP_NAME]))
+            for stop_id in area.stop_ids
+        }
+        if not current <= self._store.followed:
+            timetable = await self._store.async_timetable(followed | current)
         trip_updates, alerts = await self._async_realtime()
         now = dt_util.utcnow()
         stops = {

@@ -120,6 +120,34 @@ répondent qu'aux requêtes exactes enregistrées.
   AASQA à l'autre (`Ozone` / `OZONE`, code 08 ici et 7 ailleurs) : l'intégration
   lit le libellé normalisé. `date_maj` se termine par `Z`.
 
+## Transports Irigo (GTFS et GTFS-RT)
+
+Vérifié le 12/12/2026 sur les flux listés par le jeu
+`angers-loire-metropole-horaires-reseau-irigo-gtfs-rt` (5 adresses, lues au
+démarrage avec repli sur les valeurs connues ; SIRI n'est pas utilisé).
+Enregistrés par [`scripts/record_irigo_fixtures.py`](../scripts/record_irigo_fixtures.py),
+réduits aux lignes 8 et C.
+
+- **GTFS** (`chouette.enroute.mobi`, 4,7 Mo) : répond avec `ETag` et
+  `Last-Modified`, et `304` à une requête conditionnelle. Valable trois mois
+  (`feed_end_date`). 1 771 points d'arrêt sans arrêt parent
+  (`location_type` 0) : un `stop_id` par sens (`1RALL`, `2RALL`), d'où le
+  regroupement par `stop_name` (875 noms). 104 lignes dont 3 de tram
+  (`route_type` 0 : A, B, C), couleurs officielles dans `route_color`.
+  `calendar.txt` + `calendar_dates.txt` (vacances, fériés). Les heures peuvent
+  dépasser 24:00.
+- **Mises à jour de trajets** (`ara-api.enroute.mobi`) : heures **absolues**
+  (`time`), sans `delay` ni `start_date`, jusqu'à 5 jours à l'avance pour
+  certains trajets. Le retard est calculé par rapport à l'heure théorique du
+  même trajet le même jour. Seuls les trajets avec un `vehicle` sont vraiment
+  suivis ; les autres reprennent l'horaire. Les arrêts non desservis sont en
+  `SKIPPED` (vu pendant l'incident tram du 12/12 : Ralliement sauté).
+- **Alertes** (`notify.ratpdev.com`) : protobuf, bien que l'en-tête dise
+  `application/json`. Ciblées par `route_id` (pas par arrêt), texte en
+  français sans code de langue, lien vers le PDF de déviation. Certaines
+  durent des mois (« Ligne réservée », déviations de chantier).
+- Les trois serveurs acceptent l'en-tête `User-Agent` de l'intégration.
+
 ## Pour les modules suivants
 
 - **Travaux** (`info-travaux`) : `location` est une Feature GeoJSON (un Point

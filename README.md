@@ -9,7 +9,7 @@
 
 A Home Assistant integration that brings together the everyday public data of **Angers Loire Métropole** (29 communes), from the open data portal [data.angers.fr](https://data.angers.fr).
 
-> **Status: under development.** 0.3.4 adds pollution episodes and a pollen alert. Irigo public transport comes in 0.4.0.
+> **Status: under development.** 0.4.0 adds Irigo public transport: real-time next departures at your stops and disruptions.
 
 ## Features
 
@@ -20,11 +20,11 @@ A Home Assistant integration that brings together the everyday public data of **
 | Air quality | 0.3 | Air quality index and sub-indices of your commune, today and tomorrow. |
 | Pollution episodes | 0.3.4 | Prefectoral information and alert procedures of your department, today and tomorrow (free Atmo Data account). |
 | Pollen | 0.3 | Pollen index of your commune and level of 6 pollens (free Atmo Data account), species emitting at the Angers pollinarium. |
-| Irigo public transport | 0.4 | Next departures at your stops (real time), disruptions. |
+| Irigo public transport | 0.4 | Next departures at your stops (real time), disruptions on your lines. |
 | Car parks, roadworks, low emission zone | 0.5 | Free spaces, nearby roadworks, whether you are inside the ZFE. |
 | Dashboard cards | later | A Lovelace card shipped with the integration for each type of device (waste, air quality, pollen…). |
 
-Waste, Air quality and Pollen are devices of the same place. Irigo public transport will be another type of device, one per stop you follow.
+Waste, Air quality and Pollen are devices of the same place. Irigo public transport is another type of device, one per stop you follow.
 
 ## Installation
 
@@ -144,9 +144,49 @@ actions:
       message: "Birch pollen season has started in Angers."
 ```
 
+## Irigo public transport module
+
+The Irigo public transport module follows the stops you choose. Each stop is a **separate device** ("Irigo Ralliement"), independent from the location: it is not tied to the address and you can follow as many as you like.
+
+1. Tick **Irigo public transport** in the modules (when adding the integration, or in **Configure**).
+2. On the integration page, click **Add Irigo stop**.
+3. Type part of the stop name, or leave it empty to see the 15 stops closest to the address, with their lines and distance.
+4. Tick the lines and directions to follow. If all are ticked, new lines serving the stop will be followed too.
+
+Change the followed lines with the ⋮ button of the stop, then **Reconfigure**.
+
+Each stop device gathers:
+
+| Entity | What it shows |
+|---|---|
+| Next departure | Time of the next departure, all followed lines together. Attributes: line, destination, scheduled time, delay (min), real time, and the next 10 departures. |
+| Line *8 → Beaucouzé Haute Roche* | One per line and direction: time of the next departure. Attributes: delay, real time, the next 3 departures, official name and colours of the line. |
+| Disruption | "Problem" when Irigo announces a disruption in force on a followed line (detour, modified service…). Attributes: title, text, link to the detour map, lines, start and end of each current disruption, then those of the next 7 days. |
+
+- **Timetable**: the theoretical timetable (GTFS) is downloaded once (about 5 MB), kept in `.storage/data_angers/` and checked once a day: it is only downloaded again when it changed. Only the times of the followed stops are kept in memory.
+- **Real time**: every 60 seconds, and only when at least one stop is followed. A departure is marked "real time" when the bus or tram is on the road or its time changed; otherwise it is the scheduled time. Stops that are not served (detour, incident) disappear from the next departures.
+- If the real-time feed fails, the sensors go on with the timetable (attribute `realtime_feed` false).
+- If a stop disappears from the timetable (new network), Home Assistant reports it in **Repairs**: delete it and add the one that replaces it.
+
+Example, a notification at 7:30 when the bus is more than 5 minutes late:
+
+```yaml
+triggers:
+  - trigger: time
+    at: "07:30:00"
+conditions:
+  - condition: template
+    value_template: "{{ state_attr('sensor.irigo_rouairie_line_8_les_ponts_de_ce_moulin_marcille', 'delay') | int(0) > 5 }}"
+actions:
+  - action: notify.notify
+    data:
+      message: >
+        Line 8: {{ state_attr('sensor.irigo_rouairie_line_8_les_ponts_de_ce_moulin_marcille', 'delay') }} min late.
+```
+
 ## Data and licences
 
-- Data: Angers Loire Métropole and the City of Angers, published on [data.angers.fr](https://data.angers.fr) under the [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Air quality: Air Pays de la Loire. Pollen index: "Source : Atmo France / AASQA" (Air Pays de la Loire), via Atmo Data, under the [ODbL](https://opendatacommons.org/licenses/odbl/). Pollinarium sentinelle of Angers: Air Pays de la Loire, under the ODbL.
+- Data: Angers Loire Métropole and the City of Angers, published on [data.angers.fr](https://data.angers.fr) under the [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Air quality: Air Pays de la Loire. Pollen index: "Source : Atmo France / AASQA" (Air Pays de la Loire), via Atmo Data, under the [ODbL](https://opendatacommons.org/licenses/odbl/). Pollinarium sentinelle of Angers: Air Pays de la Loire, under the ODbL. Irigo timetable and real time: Angers Loire Métropole / Irigo (RATP Dev), through the dataset `angers-loire-metropole-horaires-reseau-irigo-gtfs-rt`.
 - This integration is **not** an official product of Angers Loire Métropole.
 - Code: [GPL-3.0](LICENSE). Icon and logo: original artwork of this project, under the same licence (sources in [`docs/brand`](docs/brand)).
 

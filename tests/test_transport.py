@@ -349,3 +349,15 @@ async def test_diagnostics(
     assert len(transport["departures"]["Rouairie"]) == 5
     disruption = _state(hass, entry, "binary_sensor", "Rouairie", "disruption")
     assert disruption.state in (STATE_ON, STATE_OFF)
+
+
+@pytest.mark.usefixtures("recorded_time")
+async def test_stop_points_changed(
+    hass: HomeAssistant, portal: Portal, irigo: IrigoFeeds
+) -> None:
+    """Stops are found by name when their stop points change."""
+    moved = {**ROUAIRIE, CONF_STOP_IDS: ["OLD-ID"]}
+    entry = await _setup(hass, moved)
+    stop = _state(hass, entry, "sensor", "Rouairie", "next_departure")
+    assert stop.state not in ("unknown", STATE_UNAVAILABLE)
+    assert stop.attributes["stop_ids"] == ["ROUAIR-E", "ROUAIRIE"]
