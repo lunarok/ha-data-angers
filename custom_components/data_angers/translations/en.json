@@ -702,6 +702,9 @@
           }
         }
       },
+      "air_quality_value": {
+        "name": "Index value"
+      },
       "pollen_emitting": {
         "name": "Species emitting",
         "state_attributes": {
@@ -777,6 +780,58 @@
             "name": "Source"
           }
         }
+      },
+      "pollen_index_day_after": {
+        "name": "Index day after tomorrow",
+        "state": {
+          "very_low": "Very low",
+          "low": "Low",
+          "moderate": "Moderate",
+          "high": "High",
+          "very_high": "Very high",
+          "extremely_high": "Extremely high"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "responsible": {
+            "name": "Responsible pollen"
+          },
+          "alert": {
+            "name": "Alert"
+          },
+          "updated": {
+            "name": "Updated"
+          },
+          "source": {
+            "name": "Source"
+          }
+        }
+      },
+      "pollen_index_value": {
+        "name": "Index value"
+      },
+      "pollen_concentration_alder": {
+        "name": "Alder concentration"
+      },
+      "pollen_concentration_birch": {
+        "name": "Birch concentration"
+      },
+      "pollen_concentration_grass": {
+        "name": "Grass concentration"
+      },
+      "pollen_concentration_mugwort": {
+        "name": "Mugwort concentration"
+      },
+      "pollen_concentration_ragweed": {
+        "name": "Ragweed concentration"
+      },
+      "pollen_concentration_olive": {
+        "name": "Olive concentration"
       },
       "pollen_index_alder": {
         "name": "Alder index",

@@ -61,6 +61,7 @@ async def async_setup_entry(
                 AirQualitySensor(data.air, entry, offset, pollutant)
                 for pollutant in POLLUTANTS
             )
+        entities.append(AirQualityValueSensor(data.air, entry))
     if data.pollen:
         entities.append(PollenEmittingSensor(data.pollen, entry))
     if data.pollen_index:
@@ -70,6 +71,12 @@ async def async_setup_entry(
                 PollenIndexSensor(data.pollen_index, entry, offset, taxon)
                 for taxon in POLLEN_TAXA
             )
+        entities.append(PollenIndexSensor(data.pollen_index, entry, 2, None))
+        entities.append(PollenIndexValueSensor(data.pollen_index, entry))
+        entities.extend(
+            PollenConcentrationSensor(data.pollen_index, entry, taxon)
+            for taxon in POLLEN_TAXA
+        )
     async_add_entities(entities)
     if data.transport:
         _add_transport_sensors(data.transport, entry, async_add_entities)
@@ -363,6 +370,8 @@ class PollenEmittingSensor(PollenEntity[PollenCoordinator], SensorEntity):
         }
 
 
+_DAY_SUFFIXES = {0: "", 1: "_tomorrow", 2: "_day_after"}
+
 _TAXON_ICONS = {"alder": "mdi:tree", "birch": "mdi:tree", "olive": "mdi:tree"}
 
 
@@ -380,16 +389,17 @@ class PollenIndexSensor(PollenEntity[PollenIndexCoordinator], SensorEntity):
     ) -> None:
         """Initialise the sensor; taxon None is the overall index."""
         key = "pollen_index" + (f"_{taxon}" if taxon else "")
-        if offset:
-            key += "_tomorrow"
+        key += _DAY_SUFFIXES[offset]
         super().__init__(coordinator, entry, key)
         self._attr_translation_key = key
         self._attr_options = list(POLLEN_LEVELS.values())
         self._offset = offset
         self._taxon = taxon
         self._attr_icon = _TAXON_ICONS.get(taxon or "", "mdi:flower-pollen")
-        # Tomorrow's taxa are there for those who want them.
-        self._attr_entity_registry_enabled_default = not (taxon and offset)
+        # Tomorrow's taxa and the day after are there for those who want them.
+        self._attr_entity_registry_enabled_default = not (taxon and offset) and (
+            offset < 2
+        )
 
     def _level(self) -> PollenLevel | None:
         forecast = self.coordinator.forecast(self._offset)
@@ -428,3 +438,84 @@ class PollenIndexSensor(PollenEntity[PollenIndexCoordinator], SensorEntity):
                 forecast.updated.isoformat() if forecast.updated else None
             )
         return attributes
+
+
+class AirQualityValueSensor(AirEntity[AirQualityCoordinator], SensorEntity):
+    """Today's air quality index as a number (1 to 6, 7 for an event).
+
+    For long-term statistics: an enum sensor has none. Disabled by default.
+    """
+
+    _attr_translation_key = "air_quality_value"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_icon = "mdi:leaf"
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(
+        self, coordinator: AirQualityCoordinator, entry: DataAngersConfigEntry
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, entry, "air_quality_value")
+
+    @property
+    def native_value(self) -> int | None:
+        """The index of today."""
+        forecast = self.coordinator.forecast(0)
+        return forecast.index.value if forecast else None
+
+
+class PollenIndexValueSensor(PollenEntity[PollenIndexCoordinator], SensorEntity):
+    """Today's pollen index as a number (1 to 6), for statistics.
+
+    Disabled by default.
+    """
+
+    _attr_translation_key = "pollen_index_value"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_icon = "mdi:flower-pollen"
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(
+        self, coordinator: PollenIndexCoordinator, entry: DataAngersConfigEntry
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, entry, "pollen_index_value")
+
+    @property
+    def native_value(self) -> int | None:
+        """The index of today."""
+        forecast = self.coordinator.forecast(0)
+        return forecast.index.value if forecast else None
+
+
+class PollenConcentrationSensor(PollenEntity[PollenIndexCoordinator], SensorEntity):
+    """Today's modelled concentration of a pollen, in grains/m³.
+
+    No device class: pollen grains are neither a gas nor particulate matter.
+    """
+
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = POLLEN_CONCENTRATION_UNIT
+    _attr_suggested_display_precision = 1
+
+    def __init__(
+        self,
+        coordinator: PollenIndexCoordinator,
+        entry: DataAngersConfigEntry,
+        taxon: str,
+    ) -> None:
+        """Initialise the sensor."""
+        key = f"pollen_concentration_{taxon}"
+        super().__init__(coordinator, entry, key)
+        self._attr_translation_key = key
+        self._taxon = taxon
+        self._attr_icon = _TAXON_ICONS.get(taxon, "mdi:flower-pollen")
+
+    @property
+    def native_value(self) -> float | None:
+        """Concentration of today."""
+        forecast = self.coordinator.forecast(0)
+        if forecast is None:
+            return None
+        level = forecast.taxa.get(self._taxon)
+        return level.concentration if level else None

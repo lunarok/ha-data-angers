@@ -702,6 +702,9 @@
           }
         }
       },
+      "air_quality_value": {
+        "name": "Valeur de l'indice"
+      },
       "pollen_emitting": {
         "name": "Espèces en émission",
         "state_attributes": {
@@ -777,6 +780,58 @@
             "name": "Source"
           }
         }
+      },
+      "pollen_index_day_after": {
+        "name": "Indice après-demain",
+        "state": {
+          "very_low": "Très faible",
+          "low": "Faible",
+          "moderate": "Modéré",
+          "high": "Élevé",
+          "very_high": "Très élevé",
+          "extremely_high": "Extrêmement élevé"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Valeur"
+          },
+          "date": {
+            "name": "Jour"
+          },
+          "responsible": {
+            "name": "Pollens responsables"
+          },
+          "alert": {
+            "name": "Alerte"
+          },
+          "updated": {
+            "name": "Mise à jour"
+          },
+          "source": {
+            "name": "Source"
+          }
+        }
+      },
+      "pollen_index_value": {
+        "name": "Valeur de l'indice"
+      },
+      "pollen_concentration_alder": {
+        "name": "Concentration aulne"
+      },
+      "pollen_concentration_birch": {
+        "name": "Concentration bouleau"
+      },
+      "pollen_concentration_grass": {
+        "name": "Concentration graminées"
+      },
+      "pollen_concentration_mugwort": {
+        "name": "Concentration armoise"
+      },
+      "pollen_concentration_ragweed": {
+        "name": "Concentration ambroisie"
+      },
+      "pollen_concentration_olive": {
+        "name": "Concentration olivier"
       },
       "pollen_index_alder": {
         "name": "Indice aulne",

@@ -1,11 +1,15 @@
 {
   "domain": "data_angers",
   "name": "Data Angers",
+  "after_dependencies": [
+    "frontend"
+  ],
   "codeowners": [
     "@lunarok"
   ],
   "config_flow": true,
   "dependencies": [
+    "http",
     "zone"
   ],
   "documentation": "https://github.com/lunarok/ha-data-angers",
