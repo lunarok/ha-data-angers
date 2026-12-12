@@ -1,0 +1,87 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Où habitez-vous ?",
+        "description": "Data Angers utilise les données publiques d'Angers Loire Métropole (29 communes). Choisissez comment définir le lieu utilisé pour la collecte des déchets, la qualité de l'air et les autres modules.",
+        "menu_options": {
+          "zone": "Utiliser une zone Home Assistant",
+          "address": "Saisir une adresse",
+          "map": "Choisir un point sur la carte"
+        }
+      },
+      "reconfigure": {
+        "title": "Changer de lieu",
+        "description": "L'adresse est enregistrée une fois pour toutes et n'est jamais recalculée d'elle-même. Choisissez comment définir le nouveau lieu.",
+        "menu_options": {
+          "zone": "Utiliser une zone Home Assistant",
+          "address": "Saisir une adresse",
+          "map": "Choisir un point sur la carte"
+        }
+      },
+      "zone": {
+        "title": "Zone Home Assistant",
+        "data": { "zone": "Zone" },
+        "data_description": { "zone": "L'adresse la plus proche du centre de la zone est retenue. Déplacer la zone ensuite ne la change pas : utilisez Reconfigurer." }
+      },
+      "map": {
+        "title": "Point sur la carte",
+        "data": { "location": "Position" },
+        "data_description": { "location": "L'adresse la plus proche (à moins de 100 m) du référentiel d'Angers Loire Métropole est retenue." }
+      },
+      "address": {
+        "title": "Adresse",
+        "data": { "number": "Numéro", "street": "Rue", "commune": "Commune" },
+        "data_description": {
+          "number": "Numéro dans la rue, par exemple 12.",
+          "street": "Nom de la voie, par exemple rue du Mail. Une partie du nom suffit.",
+          "commune": "Facultatif : l'une des 29 communes d'Angers Loire Métropole, pour affiner la recherche."
+        }
+      },
+      "pick": {
+        "title": "Plusieurs adresses correspondent",
+        "data": { "candidate": "Adresse" }
+      },
+      "confirm": {
+        "title": "Confirmer l'adresse",
+        "description": "Adresse trouvée : **{address}** ({commune}). Est-ce la bonne ?"
+      },
+      "modules": {
+        "title": "Modules",
+        "data": { "modules": "Modules à activer" },
+        "data_description": { "modules": "Chaque module crée son propre appareil. D'autres modules arriveront dans les prochaines versions." }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de joindre data.angers.fr. Réessayez plus tard.",
+      "outside_area": "Aucune adresse d'Angers Loire Métropole à moins de 100 m. Data Angers ne couvre que les 29 communes de la métropole.",
+      "address_not_found": "Aucune adresse correspondante dans Angers Loire Métropole. Vérifiez l'orthographe ou laissez le numéro vide.",
+      "invalid_zone": "Cette zone n'a pas de position."
+    },
+    "abort": {
+      "already_configured": "Cette adresse est déjà configurée.",
+      "reconfigure_successful": "Le lieu a été mis à jour."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Modules",
+        "data": { "modules": "Modules à activer" },
+        "data_description": { "modules": "Chaque module crée son propre appareil. Un module désactivé ne fait aucune requête." }
+      }
+    }
+  },
+  "selector": {
+    "modules": {
+      "options": {
+        "waste": "Collecte des déchets et déchèteries",
+        "transport": "Transports Irigo",
+        "air": "Qualité de l'air et pollens",
+        "parking": "Parkings",
+        "works": "Travaux",
+        "lez": "Zone à faibles émissions (ZFE)"
+      }
+    }
+  }
+}

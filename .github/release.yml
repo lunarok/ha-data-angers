@@ -1,0 +1,9 @@
+# Categories for automatically generated release notes.
+changelog:
+  categories:
+    - title: New features / Nouveautés
+      labels: [enhancement, feature]
+    - title: Fixes / Corrections
+      labels: [bug, fix]
+    - title: Other changes / Autres changements
+      labels: ["*"]

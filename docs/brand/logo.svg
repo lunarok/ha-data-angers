@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 256" width="760" height="256">
+  <defs><clipPath id="tower"><path d="M92 70 h14 v12 h12 v-12 h20 v12 h12 v-12 h14 v26 l-6 8 v66 h-60 v-66 l-6 -8 z"/></clipPath></defs>
+  <path d="M128 8 C74 8 34 48 34 100 C34 166 128 248 128 248 C128 248 222 166 222 100 C222 48 182 8 128 8 Z" fill="#1F6FB2"/>
+  <circle cx="128" cy="102" r="72" fill="#FFFFFF"/>
+  <g transform="translate(128 102) scale(0.88) translate(-128 -120)">
+    <g clip-path="url(#tower)">
+      <rect x="80" y="60" width="96" height="130" fill="#E9DCC0"/>
+      <rect x="80" y="96" width="96" height="12" fill="#34404C"/>
+      <rect x="80" y="120" width="96" height="12" fill="#34404C"/>
+      <rect x="80" y="144" width="96" height="12" fill="#34404C"/>
+    </g>
+    <path d="M92 70 h14 v12 h12 v-12 h20 v12 h12 v-12 h14 v26 l-6 8 v66 h-60 v-66 l-6 -8 z" fill="none" stroke="#34404C" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+
+  <text x="250" y="122" font-family="DejaVu Sans, Arial, sans-serif" font-size="96" font-weight="700" fill="#34404C">Data</text>
+  <text x="250" y="216" font-family="DejaVu Sans, Arial, sans-serif" font-size="96" fill="#34404C">Angers</text></svg>
