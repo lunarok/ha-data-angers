@@ -61,17 +61,17 @@
         "description": "Adresse trouvée : **{address}** ({commune}). Est-ce la bonne ?"
       },
       "modules": {
-        "title": "Modules",
+        "title": "Premiers équipements",
         "data": {
-          "modules": "Modules à activer"
+          "modules": "Équipements à créer"
         },
         "data_description": {
-          "modules": "Chaque module crée son propre appareil. Les arrêts Irigo s'ajoutent à part, avec « Ajouter un arrêt Irigo » dans le menu ⋮ du lieu."
+          "modules": "Vous pourrez en ajouter d'autres plus tard, dont les arrêts Irigo, avec le bouton « Ajouter un équipement » du lieu."
         }
       },
       "atmo_data": {
         "title": "Compte Atmo Data",
-        "description": "Les modules Pollen et Épisodes de pollution lisent leurs données sur Atmo Data, l'API d'Atmo France. Le compte est gratuit : [demandez-le ici]({url}). La validation par Atmo France peut prendre quelques jours.",
+        "description": "L'équipement Pollen et les épisodes de pollution lisent leurs données sur Atmo Data, l'API d'Atmo France. Le compte est gratuit : [demandez-le ici]({url}). La validation par Atmo France peut prendre quelques jours.",
         "data": {
           "username": "Identifiant",
           "password": "Mot de passe"
@@ -108,48 +108,65 @@
       "reauth_successful": "Le compte Atmo Data a été mis à jour."
     }
   },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Modules",
-        "data": {
-          "modules": "Modules à activer",
-          "recycling_centre": "Déchèterie",
-          "pollen_species": "Pollens suivis"
-        },
-        "data_description": {
-          "modules": "Chaque module crée son propre appareil. Un module désactivé ne fait aucune requête.",
-          "recycling_centre": "La plus proche de l'adresse, ou une déchèterie précise d'Angers Loire Métropole.",
-          "pollen_species": "Un capteur binaire « en émission » est créé pour chaque espèce cochée du pollinarium sentinelle d'Angers. Le capteur « Espèces en émission » couvre toutes les espèces."
-        }
-      },
-      "atmo_data": {
-        "title": "Compte Atmo Data",
-        "description": "Les modules Pollen et Épisodes de pollution lisent leurs données sur Atmo Data, l'API d'Atmo France. Le compte est gratuit : [demandez-le ici]({url}). La validation par Atmo France peut prendre quelques jours.",
-        "data": {
-          "username": "Identifiant",
-          "password": "Mot de passe"
-        },
-        "data_description": {
-          "username": "L'identifiant choisi à l'inscription sur Atmo Data, et non l'adresse e-mail.",
-          "password": "Le mot de passe du compte Atmo Data."
-        }
-      }
-    },
-    "error": {
-      "invalid_auth": "Atmo Data refuse cet identifiant ou ce mot de passe. Vérifiez-les (l'identifiant n'est pas l'adresse e-mail), ou attendez la validation du compte.",
-      "atmo_cannot_connect": "Impossible de joindre Atmo Data. Réessayez plus tard."
-    }
-  },
   "config_subentries": {
-    "stop": {
+    "device": {
       "initiate_flow": {
-        "user": "Ajouter un arrêt Irigo",
-        "reconfigure": "Changer les lignes suivies"
+        "user": "Ajouter un équipement",
+        "reconfigure": "Modifier les réglages"
       },
-      "entry_type": "Arrêt Irigo",
+      "entry_type": "Équipement",
       "step": {
         "user": {
+          "title": "Ajouter un équipement",
+          "description": "Que voulez-vous suivre à {address} ? Déchets, qualité de l'air et pollen n'existent qu'une fois par lieu ; on peut suivre autant d'arrêts Irigo que voulu.",
+          "menu_options": {
+            "waste": "Déchets : collectes et déchèterie",
+            "air": "Qualité de l'air et épisodes de pollution",
+            "pollen": "Pollen : indice et pollinarium d'Angers",
+            "stop": "Arrêt Irigo (bus, tram)"
+          }
+        },
+        "waste": {
+          "title": "Déchets",
+          "data": {
+            "recycling_centre": "Déchèterie"
+          },
+          "data_description": {
+            "recycling_centre": "La plus proche de l'adresse, ou une déchèterie précise d'Angers Loire Métropole."
+          }
+        },
+        "air": {
+          "title": "Qualité de l'air",
+          "data": {
+            "air_index": "Indice de la commune (Air Pays de la Loire)",
+            "episodes": "Épisodes de pollution"
+          },
+          "data_description": {
+            "episodes": "Procédures d'information et d'alerte du préfet. Demande un compte Atmo Data gratuit."
+          }
+        },
+        "pollen": {
+          "title": "Pollen",
+          "data": {
+            "pollen_species": "Pollens suivis un par un"
+          },
+          "data_description": {
+            "pollen_species": "Un capteur binaire « en émission » est créé pour chaque espèce cochée du pollinarium sentinelle d'Angers. Le capteur « Espèces en émission » couvre toutes les espèces. Demande un compte Atmo Data gratuit pour l'indice."
+          }
+        },
+        "atmo_data": {
+          "title": "Compte Atmo Data",
+          "description": "L'équipement Pollen et les épisodes de pollution lisent leurs données sur Atmo Data, l'API d'Atmo France. Le compte est gratuit : [demandez-le ici]({url}). La validation par Atmo France peut prendre quelques jours.",
+          "data": {
+            "username": "Identifiant",
+            "password": "Mot de passe"
+          },
+          "data_description": {
+            "username": "L'identifiant choisi à l'inscription sur Atmo Data, et non l'adresse e-mail.",
+            "password": "Le mot de passe du compte Atmo Data."
+          }
+        },
+        "stop": {
           "title": "Arrêt Irigo",
           "description": "Tapez une partie du nom de l'arrêt, ou laissez vide pour voir les arrêts les plus proches de {address}.",
           "data": {
@@ -159,7 +176,7 @@
             "search": "Par exemple « Ralliement ». Les accents et majuscules sont ignorés."
           }
         },
-        "stop": {
+        "stop_pick": {
           "title": "Choisir l'arrêt",
           "data": {
             "stop": "Arrêt"
@@ -168,7 +185,7 @@
             "stop": "Chaque arrêt regroupe ses deux sens. Les lignes qui le desservent et la distance sont indiquées."
           }
         },
-        "lines": {
+        "stop_lines": {
           "title": "Lignes suivies à {stop}",
           "data": {
             "lines": "Lignes et directions"
@@ -180,11 +197,16 @@
       },
       "error": {
         "stop_not_found": "Aucun arrêt trouvé (ou il est déjà suivi).",
-        "no_line": "Cochez au moins une ligne."
+        "no_line": "Cochez au moins une ligne.",
+        "nothing_selected": "Cochez l'indice ou les épisodes de pollution.",
+        "invalid_auth": "Atmo Data refuse cet identifiant ou ce mot de passe. Vérifiez-les (l'identifiant n'est pas l'adresse e-mail), ou attendez la validation du compte.",
+        "atmo_cannot_connect": "Impossible de joindre Atmo Data. Réessayez plus tard."
       },
       "abort": {
         "cannot_connect": "Impossible de télécharger les horaires Irigo. Réessayez plus tard.",
-        "stop_gone": "Cet arrêt n'existe plus dans les horaires Irigo. Supprimez-le puis ajoutez le nouvel arrêt."
+        "stop_gone": "Cet arrêt n'existe plus dans les horaires Irigo. Supprimez-le puis ajoutez le nouvel arrêt.",
+        "already_configured": "Cet équipement existe déjà pour ce lieu.",
+        "reconfigure_successful": "Réglages enregistrés."
       }
     }
   },

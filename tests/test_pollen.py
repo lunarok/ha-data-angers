@@ -354,16 +354,23 @@ async def test_pollen_season(hass: HomeAssistant, portal: Portal) -> None:
 
 @pytest.mark.usefixtures("paris")
 async def test_pollen_options(hass: HomeAssistant, portal: Portal) -> None:
-    """Unticking a species removes its binary sensor."""
+    """Unticking a species in the Pollen device removes its binary sensor."""
     entry = await _setup(
         hass, **{CONF_POLLEN_SPECIES: ["betula_pendula", "quercus_robur"]}
     )
     assert _entity_id(hass, "binary_sensor", "pollen_quercus_robur")
-
-    hass.config_entries.async_update_entry(
-        entry,
-        options={CONF_MODULES: ["pollen"], CONF_POLLEN_SPECIES: ["betula_pendula"]},
+    # Migrated from the options of 0.4.x to a Pollen device.
+    pollen = next(iter(entry.subentries.values()))
+    assert dict(pollen.data) == {
+        "kind": "pollen",
+        CONF_POLLEN_SPECIES: ["betula_pendula", "quercus_robur"],
+    }
+    result = await entry.start_subentry_reconfigure_flow(hass, pollen.subentry_id)
+    assert result["step_id"] == "pollen"
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {CONF_POLLEN_SPECIES: ["betula_pendula"]}
     )
+    assert result["reason"] == "reconfigure_successful"
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
     assert _entity_id(hass, "binary_sensor", "pollen_quercus_robur") is None

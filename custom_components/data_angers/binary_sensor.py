@@ -15,7 +15,7 @@ from homeassistant.util import dt as dt_util
 
 from . import DataAngersConfigEntry
 from .api import PollenSpecies
-from .const import CATEGORY_ICONS, CONF_POLLEN_SPECIES
+from .const import CATEGORY_ICONS, CONF_POLLEN_SPECIES, KIND_POLLEN
 from .coordinator import (
     CollectionCoordinator,
     EpisodeCoordinator,
@@ -23,7 +23,15 @@ from .coordinator import (
     PollenIndexCoordinator,
     RecyclingCoordinator,
 )
-from .entity import AirEntity, PollenEntity, TransportEntity, WasteEntity, category_name
+from .devices import subentry_settings
+from .entity import (
+    AirEntity,
+    PollenEntity,
+    TransportEntity,
+    WasteEntity,
+    add_module_entities,
+    category_name,
+)
 from .irigo import Alert, Timetable
 from .transport import TransportCoordinator
 
@@ -50,13 +58,13 @@ async def async_setup_entry(
     if data.pollen_index:
         entities.append(PollenAlertSensor(data.pollen_index, entry))
     if data.pollen:
-        chosen = set(entry.options.get(CONF_POLLEN_SPECIES, []))
+        chosen = set(subentry_settings(entry, KIND_POLLEN).get(CONF_POLLEN_SPECIES, []))
         entities.extend(
             PollenSpeciesSensor(data.pollen, entry, species)
             for species in data.pollen.data.species
             if species.key in chosen
         )
-    async_add_entities(entities)
+    add_module_entities(entry, async_add_entities, entities)
     if data.transport:
         for subentry_id in data.transport.stops:
             async_add_entities(

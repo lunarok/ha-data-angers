@@ -9,7 +9,7 @@
 
 A Home Assistant integration that brings together the everyday public data of **Angers Loire Métropole** (29 communes), from the open data portal [data.angers.fr](https://data.angers.fr).
 
-**Status: under development.** 0.4.1 fixes the Add Irigo stop button, which only appeared after a restart.
+**Status: under development.** 0.5.0 replaces the module checkboxes with a single **Add device** button: waste, air quality, pollen or Irigo stop. Existing places are converted automatically, entities keep their IDs.
 
 
 ## Features
@@ -22,7 +22,8 @@ A Home Assistant integration that brings together the everyday public data of **
 | Pollution episodes | 0.3.4 | Prefectoral information and alert procedures of your department, today and tomorrow (free Atmo Data account). |
 | Pollen | 0.3 | Pollen index of your commune and level of 6 pollens (free Atmo Data account), species emitting at the Angers pollinarium. |
 | Irigo public transport | 0.4 | Next departures at your stops (real time), disruptions on your lines. |
-| Car parks, roadworks, low emission zone | 0.5 | Free spaces, nearby roadworks, whether you are inside the ZFE. |
+| Add device button | 0.5 | One button per place to add waste, air quality, pollen or as many Irigo stops as you like; each device has its own settings. |
+| Car parks, roadworks, low emission zone | 0.6 | Free spaces, nearby roadworks, whether you are inside the ZFE. |
 | Air quality and Pollen cards | 0.3.5 | Lovelace cards shipped with the integration, one per device: air quality and pollution episodes; pollen and pollinarium. |
 | Waste card | 0.3.6 | Next collection of each bin, then the following ones, and the recycling centre (open or closed, today's hours). |
 | Other dashboard cards | later | A card for the other types of device (Irigo…). |
@@ -58,9 +59,15 @@ Requires Home Assistant **2026.3** or later.
 
    For a zone or a point, the closest address (within 100 m) of the metropolitan address register is used.
 2. **Confirm** the address found.
-3. **Choose the modules** to enable. Each module creates its own device and makes no request when disabled.
+3. **Choose the first devices** of the place (waste, air quality, pollution episodes, pollen). Each one makes no request when it is not there.
 
-The address is stored once and is never recalculated on its own: moving the zone later changes nothing. To change it, use **Reconfigure** on the integration. Modules can be changed at any time with **Configure**.
+The address is stored once and is never recalculated on its own: moving the zone later changes nothing. To change it, use **Reconfigure** on the integration.
+
+### Devices of a place
+
+On the integration page, the **Add device** button of the place opens a menu: **Waste**, **Air quality**, **Pollen** (once per place) and **Irigo stop** (as many as you like). The settings of a device (recycling centre, pollution episodes, pollen species, lines of a stop) are changed with its ⋮ button, then **Reconfigure**. Deleting a device removes its entities.
+
+Places created before 0.5.0 are converted when Home Assistant starts: each ticked module becomes a device with the same settings, and entities keep their IDs and history.
 
 ## Waste module
 
@@ -76,7 +83,7 @@ The **Waste** device gathers:
 
 - The collection sectors come from the street and the house number: even and odd sides, number ranges, and the holiday weeks are all taken into account. A street served only by a voluntary drop-off point (PAV) gets no collection entity.
 - Public holiday shifts are already in the calendar published by the metropolis: the sensors follow them with nothing to configure.
-- The recycling centre is the closest one by default. Choose another in **Configure**.
+- The recycling centre is the closest one by default. Choose another with **Reconfigure** on the Waste device.
 - Data is refreshed every 6 hours (calendar) and every 24 hours (recycling centre hours).
 
 Example, a reminder the evening before:
@@ -120,7 +127,7 @@ When pollution exceeds a threshold, the prefect starts an **information and reco
 
 ## Pollen module
 
-The pollen module needs a free **Atmo Data account**: [request one](https://admindata.atmo-france.org/inscription-api) (Atmo France validates it within a few days). The username (chosen when signing up, not the e-mail address) and password are asked when you enable the module; if they stop working, Home Assistant offers to type them again.
+The pollen module needs a free **Atmo Data account**: [request one](https://admindata.atmo-france.org/inscription-api) (Atmo France validates it within a few days). The username (chosen when signing up, not the e-mail address) and password are asked when you add the Pollen device, or tick pollution episodes; if they stop working, Home Assistant offers to type them again.
 
 The **Pollen** device gathers:
 
@@ -133,7 +140,7 @@ The **Pollen** device gathers:
 | Alder, birch, grass, mugwort, ragweed, olive concentration | Today's modelled concentration in grains/m³, with long-term statistics to follow a pollen season. |
 | Alert | "Alert" when Atmo France raises a pollen alert today for your commune. |
 | Species emitting | Number of species releasing pollen now at the pollinarium sentinelle of Angers (Parc Bellefontaine). Attributes: their names, groups and when the pollinarium was last updated. |
-| *Species* emitting | "Emitting" when the species releases pollen, else "Not emitting". Only for the species ticked in **Configure** (16 species: alder, hazel, birch, oak, cypress, ash, willow, grasses, plantain, mugwort…). |
+| *Species* emitting | "Emitting" when the species releases pollen, else "Not emitting". Only for the species ticked with **Reconfigure** on the Pollen device (16 species: alder, hazel, birch, oak, cypress, ash, willow, grasses, plantain, mugwort…). |
 
 - The two sources complement each other: the **index** is a modelled forecast by commune (today, tomorrow); the **pollinarium** tells which species gardeners see releasing pollen now in Angers, often before the index rises.
 - Refreshed every hour (index) and every 3 hours (pollinarium).
@@ -153,9 +160,9 @@ actions:
 
 ## Irigo public transport module
 
-The Irigo public transport module follows the stops you choose. Each stop is a **separate device** ("Irigo Ralliement"), independent from the location: it is not tied to the address and you can follow as many as you like.
+The Irigo public transport module follows the stops you choose. Each stop is a **separate device** ("Irigo Ralliement") of the place: you can follow as many as you like, close to the address or not.
 
-1. On the integration page, open the ⋮ menu of the place and click **Add Irigo stop** (no module to tick).
+1. On the integration page, click **Add device** on the place, then **Irigo stop**.
 2. Type part of the stop name, or leave it empty to see the 15 stops closest to the address, with their lines and distance.
 3. Tick the lines and directions to follow. If all are ticked, new lines serving the stop will be followed too.
 

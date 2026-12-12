@@ -16,7 +16,7 @@ from custom_components.data_angers.const import (
     CONF_MODULES,
     DOMAIN,
 )
-from homeassistant.config_entries import SOURCE_USER
+from homeassistant.config_entries import SOURCE_USER, ConfigSubentryData
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -72,8 +72,13 @@ async def test_zone(hass: HomeAssistant, portal: Portal) -> None:
     assert result["title"] == "2 SQUARE DES CAMELIAS, BEAUCOUZE"
     assert result["data"][CONF_ADDRESS] == CAMELIAS.as_dict()
     assert result["data"][CONF_LOCATION_SOURCE] == "zone"
-    assert result["options"] == {CONF_MODULES: ["waste"]}
-    assert result["result"].unique_id == "49020_2323_2"
+    assert result["options"] == {}
+    entry = result["result"]
+    assert entry.unique_id == "49020_2323_2"
+    assert entry.version == 2
+    assert [dict(s.data) for s in entry.subentries.values()] == [
+        {"kind": "waste", "recycling_centre": "nearest"}
+    ]
 
 
 async def test_map(hass: HomeAssistant, portal: Portal) -> None:
@@ -198,64 +203,6 @@ async def test_reconfigure(hass: HomeAssistant, portal: Portal) -> None:
     assert entry.data[CONF_LOCATION_SOURCE] == "map"
 
 
-async def test_options(hass: HomeAssistant, portal: Portal) -> None:
-    """Modules and the recycling centre can be changed afterwards."""
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        unique_id=CAMELIAS.unique_id,
-        data={CONF_ADDRESS: CAMELIAS.as_dict(), CONF_LOCATION_SOURCE: "map"},
-        options={CONF_MODULES: ["waste"]},
-    )
-    entry.add_to_hass(hass)
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert result["step_id"] == "init"
-    selector = result["data_schema"].schema["recycling_centre"]
-    centres = [option["value"] for option in selector.config["options"]]
-    assert centres[0] == "nearest"
-    assert "Brunelleries (Bouchemaine)" in centres
-    assert len(centres) == 11
-    species = result["data_schema"].schema["pollen_species"].config["options"]
-    assert len(species) == 16
-    assert {"value": "betula_pendula", "label": "Bouleau (Betula pendula)"} in species
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {
-            CONF_MODULES: ["air"],
-            "recycling_centre": "Brunelleries (Bouchemaine)",
-            "pollen_species": ["betula_pendula"],
-        },
-    )
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {
-        CONF_MODULES: ["air"],
-        "recycling_centre": "Brunelleries (Bouchemaine)",
-        "pollen_species": ["betula_pendula"],
-    }
-
-
-async def test_options_offline(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    """Without the portal, only the closest centre and no species are offered."""
-    aioclient_mock.get(
-        f"{API_BASE_URL}/decheterie-angers-loire-metropole/records", status=503
-    )
-    aioclient_mock.get(
-        f"{API_BASE_URL}/pollinarium-sentinelle-angers/records", status=503
-    )
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        unique_id=CAMELIAS.unique_id,
-        data={CONF_ADDRESS: CAMELIAS.as_dict(), CONF_LOCATION_SOURCE: "map"},
-        options={CONF_MODULES: ["waste"]},
-    )
-    entry.add_to_hass(hass)
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    selector = result["data_schema"].schema["recycling_centre"]
-    assert [o["value"] for o in selector.config["options"]] == ["nearest"]
-    assert result["data_schema"].schema["pollen_species"].config["options"] == []
-
-
 ACCOUNT = {CONF_USERNAME: "test@example.com", CONF_PASSWORD: "test-password"}
 
 
@@ -282,7 +229,10 @@ async def test_pollen_asks_account(
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"][CONF_USERNAME] == "test@example.com"
     assert result["data"][CONF_PASSWORD] == "test-password"
-    assert result["options"] == {CONF_MODULES: ["air", "pollen"]}
+    assert [dict(s.data) for s in result["result"].subentries.values()] == [
+        {"kind": "air", "air_index": True, "episodes": False},
+        {"kind": "pollen", "pollen_species": []},
+    ]
 
 
 async def test_pollen_refused_account(
@@ -306,37 +256,6 @@ async def test_pollen_refused_account(
     assert result["errors"] == {"base": "invalid_auth"}
 
 
-async def test_options_pollen_asks_account(hass: HomeAssistant, portal: Portal) -> None:
-    """Enabling pollen in the options asks for the account once."""
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        unique_id=CAMELIAS.unique_id,
-        data={CONF_ADDRESS: CAMELIAS.as_dict(), CONF_LOCATION_SOURCE: "map"},
-        options={CONF_MODULES: ["waste"]},
-    )
-    entry.add_to_hass(hass)
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {CONF_MODULES: ["waste", "pollen"], "recycling_centre": "nearest"},
-    )
-    assert result["step_id"] == "atmo_data"
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], ACCOUNT
-    )
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.data[CONF_USERNAME] == "test@example.com"
-    assert entry.options[CONF_MODULES] == ["waste", "pollen"]
-
-    # The account is known: no second question.
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {CONF_MODULES: ["pollen"], "recycling_centre": "nearest"},
-    )
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-
-
 async def test_reauth(hass: HomeAssistant, portal: Portal) -> None:
     """The Atmo Data account can be typed again."""
     entry = MockConfigEntry(
@@ -358,3 +277,156 @@ async def test_reauth(hass: HomeAssistant, portal: Portal) -> None:
     assert result["reason"] == "reauth_successful"
     assert entry.data[CONF_USERNAME] == "test@example.com"
     assert entry.data[CONF_PASSWORD] == "test-password"
+
+
+# "Add device" button ---------------------------------------------------------
+
+
+def _place(*kinds: str, account: bool = False) -> MockConfigEntry:
+    return MockConfigEntry(
+        domain=DOMAIN,
+        version=2,
+        unique_id=CAMELIAS.unique_id,
+        title=CAMELIAS.label,
+        data={
+            CONF_ADDRESS: CAMELIAS.as_dict(),
+            CONF_LOCATION_SOURCE: "map",
+            **(ACCOUNT if account else {}),
+        },
+        subentries_data=[
+            ConfigSubentryData(
+                data={"kind": kind},
+                subentry_type="device",
+                title=kind,
+                unique_id=kind,
+            )
+            for kind in kinds
+        ],
+    )
+
+
+async def _add(hass: HomeAssistant, entry: MockConfigEntry, kind: str) -> dict:
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "device"), context={"source": "user"}
+    )
+    assert result["type"] is FlowResultType.MENU
+    return await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"next_step_id": kind}
+    )
+
+
+async def test_device_menu(hass: HomeAssistant, portal: Portal) -> None:
+    """One button; waste, air and pollen once per place, stops always."""
+    entry = _place("waste")
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "device"), context={"source": "user"}
+    )
+    assert result["type"] is FlowResultType.MENU
+    assert result["menu_options"] == ["air", "pollen", "stop"]
+    assert result["description_placeholders"] == {"address": CAMELIAS.label}
+
+
+async def test_add_waste(hass: HomeAssistant, portal: Portal) -> None:
+    """The Waste device asks for the recycling centre."""
+    entry = _place()
+    entry.add_to_hass(hass)
+    result = await _add(hass, entry, "waste")
+    assert result["step_id"] == "waste"
+    centres = [
+        o["value"]
+        for o in result["data_schema"].schema["recycling_centre"].config["options"]
+    ]
+    assert centres[0] == "nearest"
+    assert "Brunelleries (Bouchemaine)" in centres
+    assert len(centres) == 11
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"recycling_centre": "Brunelleries (Bouchemaine)"}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    subentry = next(iter(entry.subentries.values()))
+    assert subentry.unique_id == "waste"
+    assert dict(subentry.data) == {
+        "kind": "waste",
+        "recycling_centre": "Brunelleries (Bouchemaine)",
+    }
+
+
+async def test_add_device_offline(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Without the portal, only the closest centre and no species are offered."""
+    aioclient_mock.get(
+        f"{API_BASE_URL}/decheterie-angers-loire-metropole/records", status=503
+    )
+    aioclient_mock.get(
+        f"{API_BASE_URL}/pollinarium-sentinelle-angers/records", status=503
+    )
+    entry = _place(account=True)
+    entry.add_to_hass(hass)
+    result = await _add(hass, entry, "waste")
+    selector = result["data_schema"].schema["recycling_centre"]
+    assert [o["value"] for o in selector.config["options"]] == ["nearest"]
+    result = await _add(hass, entry, "pollen")
+    assert result["data_schema"].schema["pollen_species"].config["options"] == []
+
+
+async def test_add_pollen_asks_account(hass: HomeAssistant, portal: Portal) -> None:
+    """Pollen asks for the Atmo Data account once; episodes then reuse it."""
+    entry = _place()
+    entry.add_to_hass(hass)
+    result = await _add(hass, entry, "pollen")
+    species = result["data_schema"].schema["pollen_species"].config["options"]
+    assert len(species) == 16
+    assert {"value": "betula_pendula", "label": "Bouleau (Betula pendula)"} in species
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"pollen_species": ["betula_pendula"]}
+    )
+    assert result["step_id"] == "atmo_data"
+    assert "inscription-api" in result["description_placeholders"]["url"]
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], ACCOUNT
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.data[CONF_USERNAME] == "test@example.com"
+
+    result = await _add(hass, entry, "air")
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"air_index": True, "episodes": True}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    kinds = {s.data["kind"]: dict(s.data) for s in entry.subentries.values()}
+    assert kinds["pollen"]["pollen_species"] == ["betula_pendula"]
+    assert kinds["air"] == {"kind": "air", "air_index": True, "episodes": True}
+
+
+async def test_add_air_nothing(hass: HomeAssistant, portal: Portal) -> None:
+    """Air quality without the index nor the episodes is refused."""
+    entry = _place()
+    entry.add_to_hass(hass)
+    result = await _add(hass, entry, "air")
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"air_index": False, "episodes": False}
+    )
+    assert result["errors"] == {"base": "nothing_selected"}
+    # The index alone needs no account.
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"air_index": True, "episodes": False}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_reconfigure_device(hass: HomeAssistant, portal: Portal) -> None:
+    """The settings of a device are changed with its Reconfigure button."""
+    entry = _place("waste")
+    entry.add_to_hass(hass)
+    subentry_id = next(iter(entry.subentries))
+    result = await entry.start_subentry_reconfigure_flow(hass, subentry_id)
+    assert result["step_id"] == "waste"
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"recycling_centre": "Brunelleries (Bouchemaine)"}
+    )
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.subentries[subentry_id].data["recycling_centre"] == (
+        "Brunelleries (Bouchemaine)"
+    )

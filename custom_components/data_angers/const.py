@@ -217,3 +217,25 @@ LINE_DEPARTURES: Final = 3
 STOP_DEPARTURES: Final = 10
 # Alerts starting within this many days are listed as upcoming.
 UPCOMING_ALERT_DAYS: Final = 7
+
+# Devices of a place -------------------------------------------------------
+# Since 0.5.0 each device of a place is a subentry of type "device", added
+# with one button; its kind is chosen in a menu. Waste, air quality and pollen
+# exist once per place, Irigo stops as many times as wanted.
+SUBENTRY_DEVICE: Final = "device"
+CONF_KIND: Final = "kind"
+KIND_WASTE: Final = "waste"
+KIND_AIR: Final = "air"
+KIND_POLLEN: Final = "pollen"
+KIND_STOP: Final = "stop"
+SINGLE_KINDS: Final = [KIND_WASTE, KIND_AIR, KIND_POLLEN]
+# Options of the air quality device: the index, the pollution episodes.
+CONF_AIR_INDEX: Final = "air_index"
+CONF_EPISODES: Final = "episodes"
+# Stable key of an Irigo stop in its unique ids (the subentry id of 0.4.x).
+CONF_UID: Final = "uid"
+# Subentry titles, by language (a subentry title has no translation key).
+KIND_TITLES: Final = {
+    "fr": {KIND_WASTE: "Déchets", KIND_AIR: "Qualité de l'air", KIND_POLLEN: "Pollen"},
+    "en": {KIND_WASTE: "Waste", KIND_AIR: "Air quality", KIND_POLLEN: "Pollen"},
+}

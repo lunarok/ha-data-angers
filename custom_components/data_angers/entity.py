@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
     DataUpdateCoordinator,
@@ -17,7 +20,7 @@ from .const import (
     MODULE_POLLEN,
     MODULE_WASTE,
 )
-from .transport import StopData, TransportCoordinator
+from .transport import StopData, TransportCoordinator, stop_uid
 
 # Publisher of each module's data, shown as the device manufacturer.
 _PUBLISHERS = {
@@ -40,6 +43,21 @@ def module_device(entry: DataAngersConfigEntry, module: str) -> DeviceInfo:
     )
 
 
+def add_module_entities(
+    entry: DataAngersConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+    entities: Iterable[DataAngersEntity],
+) -> None:
+    """Add the entities of the place, each with the subentry of its device."""
+    by_module: dict[str, list[DataAngersEntity]] = {}
+    for entity in entities:
+        by_module.setdefault(entity.module, []).append(entity)
+    for module, found in by_module.items():
+        async_add_entities(
+            found, config_subentry_id=entry.runtime_data.subentry_of.get(module)
+        )
+
+
 class DataAngersEntity[CoordinatorT: DataUpdateCoordinator](
     CoordinatorEntity[CoordinatorT]
 ):
@@ -47,6 +65,11 @@ class DataAngersEntity[CoordinatorT: DataUpdateCoordinator](
 
     _attr_has_entity_name = True
     _module: str
+
+    @property
+    def module(self) -> str:
+        """Module whose device holds the entity."""
+        return self._module
 
     def __init__(
         self, coordinator: CoordinatorT, entry: DataAngersConfigEntry, key: str
@@ -90,10 +113,12 @@ class TransportEntity(CoordinatorEntity[TransportCoordinator]):
         """Initialise the entity; key is unique within the stop."""
         super().__init__(coordinator)
         self._subentry_id = subentry_id
-        name = coordinator.stops[subentry_id].data[CONF_STOP_NAME]
-        self._attr_unique_id = f"{entry.unique_id}_irigo_{subentry_id}_{key}"
+        subentry = coordinator.stops[subentry_id]
+        name = subentry.data[CONF_STOP_NAME]
+        uid = stop_uid(subentry)
+        self._attr_unique_id = f"{entry.unique_id}_irigo_{uid}_{key}"
         self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{entry.entry_id}_irigo_{subentry_id}")},
+            identifiers={(DOMAIN, f"{entry.entry_id}_irigo_{uid}")},
             translation_key="irigo_stop",
             translation_placeholders={"stop": name},
             manufacturer="Irigo",

@@ -12,7 +12,7 @@ from homeassistant.util import dt as dt_util
 from . import DataAngersConfigEntry
 from .const import CATEGORY_TITLES
 from .coordinator import CollectionCoordinator
-from .entity import WasteEntity
+from .entity import WasteEntity, add_module_entities
 
 PARALLEL_UPDATES = 0
 
@@ -24,7 +24,11 @@ async def async_setup_entry(
 ) -> None:
     """Set up the collection calendar."""
     if entry.runtime_data.collections:
-        async_add_entities([CollectionCalendar(entry.runtime_data.collections, entry)])
+        add_module_entities(
+            entry,
+            async_add_entities,
+            [CollectionCalendar(entry.runtime_data.collections, entry)],
+        )
 
 
 class CollectionCalendar(WasteEntity[CollectionCoordinator], CalendarEntity):

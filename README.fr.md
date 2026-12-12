@@ -9,7 +9,7 @@
 
 Une intégration Home Assistant qui rassemble les données publiques utiles au quotidien sur **Angers Loire Métropole** (29 communes), à partir du portail [data.angers.fr](https://data.angers.fr).
 
-**État : en développement.** La 0.4.1 corrige le bouton Ajouter un arrêt Irigo, qui n'apparaissait qu'après un redémarrage.
+**État : en développement.** La 0.5.0 remplace les cases à cocher des modules par un seul bouton **Ajouter un équipement** : déchets, qualité de l'air, pollen ou arrêt Irigo. Les lieux existants sont convertis tout seuls, les entités gardent leurs identifiants.
 
 
 ## Fonctionnalités
@@ -22,7 +22,8 @@ Une intégration Home Assistant qui rassemble les données publiques utiles au q
 | Épisodes de pollution | 0.3.4 | Procédures préfectorales d'information et d'alerte de votre département, aujourd'hui et demain (compte Atmo Data gratuit). |
 | Pollen | 0.3 | Indice pollen de votre commune et niveau de 6 pollens (compte Atmo Data gratuit), espèces en émission au pollinarium d'Angers. |
 | Transports Irigo | 0.4 | Prochains passages à vos arrêts (temps réel), perturbations sur vos lignes. |
-| Parkings, travaux, ZFE | 0.5 | Places libres, chantiers à proximité, présence dans la ZFE. |
+| Bouton Ajouter un équipement | 0.5 | Un bouton par lieu pour ajouter déchets, qualité de l'air, pollen ou autant d'arrêts Irigo que voulu ; chaque équipement a ses propres réglages. |
+| Parkings, travaux, ZFE | 0.6 | Places libres, chantiers à proximité, présence dans la ZFE. |
 | Cartes Qualité de l'air et Pollen | 0.3.5 | Cartes Lovelace fournies avec l'intégration, une par appareil : qualité de l'air et épisodes de pollution ; pollen et pollinarium. |
 | Carte Déchets | 0.3.6 | Prochaine collecte de chaque bac, puis les suivantes, et la déchèterie (ouverte ou fermée, horaires du jour). |
 | Autres cartes du tableau de bord | à venir | Une carte pour les autres types d'appareil (Irigo…). |
@@ -58,9 +59,15 @@ Nécessite Home Assistant **2026.3** ou plus récent.
 
    Pour une zone ou un point, l'adresse la plus proche (à moins de 100 m) du référentiel des adresses de la métropole est retenue.
 2. **Confirmez** l'adresse trouvée.
-3. **Choisissez les modules** à activer. Chaque module crée son propre appareil et ne fait aucune requête s'il est désactivé.
+3. **Choisissez les premiers équipements** du lieu (déchets, qualité de l'air, épisodes de pollution, pollen). Un équipement absent ne fait aucune requête.
 
-L'adresse est enregistrée une fois pour toutes et n'est jamais recalculée d'elle-même : déplacer la zone ensuite ne change rien. Pour la changer, utilisez **Reconfigurer** sur l'intégration. Les modules se modifient à tout moment avec **Configurer**.
+L'adresse est enregistrée une fois pour toutes et n'est jamais recalculée d'elle-même : déplacer la zone ensuite ne change rien. Pour la changer, utilisez **Reconfigurer** sur l'intégration.
+
+### Équipements d'un lieu
+
+Sur la page de l'intégration, le bouton **Ajouter un équipement** du lieu ouvre un menu : **Déchets**, **Qualité de l'air**, **Pollen** (une fois par lieu) et **Arrêt Irigo** (autant que voulu). Les réglages d'un équipement (déchèterie, épisodes de pollution, espèces de pollen, lignes d'un arrêt) se changent avec son bouton ⋮, puis **Reconfigurer**. Supprimer un équipement retire ses entités.
+
+Les lieux créés avant la 0.5.0 sont convertis au démarrage de Home Assistant : chaque module coché devient un équipement avec les mêmes réglages, et les entités gardent leurs identifiants et leur historique.
 
 ## Module Déchets
 
@@ -76,7 +83,7 @@ L'appareil **Déchets** rassemble :
 
 - Les secteurs de collecte sont déduits de la rue et du numéro : côtés pair et impair, plages de numéros et semaines de jours fériés sont pris en compte. Une rue desservie seulement par un point d'apport volontaire (PAV) n'a pas d'entité de collecte.
 - Les décalages des jours fériés sont déjà dans le calendrier publié par la métropole : les capteurs les suivent sans rien régler.
-- La déchèterie est la plus proche par défaut. Choisissez-en une autre dans **Configurer**.
+- La déchèterie est la plus proche par défaut. Choisissez-en une autre avec **Reconfigurer** sur l'équipement Déchets.
 - Les données sont rafraîchies toutes les 6 heures (calendrier) et toutes les 24 heures (horaires des déchèteries).
 
 Exemple, un rappel la veille au soir :
@@ -120,7 +127,7 @@ Quand la pollution dépasse un seuil, le préfet déclenche une procédure d'**i
 
 ## Module Pollen
 
-Le module Pollen demande un **compte Atmo Data**, gratuit : [demande de compte](https://admindata.atmo-france.org/inscription-api) (Atmo France le valide sous quelques jours). L'identifiant (choisi à l'inscription, ce n'est pas l'adresse e-mail) et le mot de passe sont demandés quand vous activez le module ; s'ils ne marchent plus, Home Assistant vous propose de les saisir à nouveau.
+Le module Pollen demande un **compte Atmo Data**, gratuit : [demande de compte](https://admindata.atmo-france.org/inscription-api) (Atmo France le valide sous quelques jours). L'identifiant (choisi à l'inscription, ce n'est pas l'adresse e-mail) et le mot de passe sont demandés quand vous ajoutez l'équipement Pollen, ou cochez les épisodes de pollution ; s'ils ne marchent plus, Home Assistant vous propose de les saisir à nouveau.
 
 L'appareil **Pollen** rassemble :
 
@@ -133,7 +140,7 @@ L'appareil **Pollen** rassemble :
 | Concentration aulne, bouleau, graminées, armoise, ambroisie, olivier | Concentration modélisée du jour en grains/m³, avec des statistiques à long terme pour suivre une saison pollinique. |
 | Alerte | « Alerte » quand Atmo France déclenche une alerte pollen aujourd'hui pour votre commune. |
 | Espèces en émission | Nombre d'espèces qui émettent du pollen en ce moment au pollinarium sentinelle d'Angers (parc de Bellefontaine). Attributs : leurs noms, leurs groupes et la dernière mise à jour du pollinarium. |
-| *Espèce* en émission | « En émission » quand l'espèce émet du pollen, sinon « Pas d'émission ». Seulement pour les espèces cochées dans **Configurer** (16 espèces : aulne, noisetier, bouleau, chêne, cyprès, frêne, saule, graminées, plantain, armoise…). |
+| *Espèce* en émission | « En émission » quand l'espèce émet du pollen, sinon « Pas d'émission ». Seulement pour les espèces cochées avec **Reconfigurer** sur l'équipement Pollen (16 espèces : aulne, noisetier, bouleau, chêne, cyprès, frêne, saule, graminées, plantain, armoise…). |
 
 - Les deux sources se complètent : l'**indice** est une prévision modélisée par commune (aujourd'hui, demain) ; le **pollinarium** dit quelles espèces les jardiniers voient émettre maintenant à Angers, souvent avant que l'indice ne monte.
 - Rafraîchi toutes les heures (indice) et toutes les 3 heures (pollinarium).
@@ -153,9 +160,9 @@ actions:
 
 ## Module Transports Irigo
 
-Le module Transports Irigo suit les arrêts de votre choix. Chaque arrêt est un **appareil à part** (« Irigo Ralliement »), indépendant du lieu : il n'est pas lié à l'adresse et vous pouvez en suivre autant que vous voulez.
+Le module Transports Irigo suit les arrêts de votre choix. Chaque arrêt est un **appareil à part** (« Irigo Ralliement ») du lieu : vous pouvez en suivre autant que vous voulez, près de l'adresse ou non.
 
-1. Sur la page de l'intégration, ouvrez le menu ⋮ du lieu et cliquez sur **Ajouter un arrêt Irigo** (aucun module à cocher).
+1. Sur la page de l'intégration, cliquez sur **Ajouter un équipement** du lieu, puis **Arrêt Irigo (bus, tram)**.
 2. Tapez une partie du nom de l'arrêt, ou laissez vide pour voir les 15 arrêts les plus proches de l'adresse, avec leurs lignes et la distance.
 3. Cochez les lignes et directions à suivre. Si tout est coché, les nouvelles lignes qui desserviront l'arrêt seront suivies aussi.
 

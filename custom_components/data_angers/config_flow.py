@@ -14,7 +14,6 @@ from homeassistant.config_entries import (
     ConfigFlow,
     ConfigFlowResult,
     ConfigSubentryFlow,
-    OptionsFlow,
 )
 from homeassistant.const import (
     ATTR_LATITUDE,
@@ -35,17 +34,9 @@ from homeassistant.helpers.selector import (
     SelectSelectorConfig,
     SelectSelectorMode,
     TextSelector,
-    TextSelectorConfig,
-    TextSelectorType,
 )
 
-from .api import (
-    Address,
-    AtmoDataAuthError,
-    AtmoDataClient,
-    DataAngersClient,
-    DataAngersError,
-)
+from .api import Address, DataAngersClient, DataAngersError
 from .const import (
     ATMO_DATA_MODULES,
     AVAILABLE_MODULES,
@@ -55,18 +46,17 @@ from .const import (
     CONF_LOCATION_SOURCE,
     CONF_MODULES,
     CONF_NUMBER,
-    CONF_POLLEN_SPECIES,
-    CONF_RECYCLING_CENTRE,
     CONF_STREET,
     CONF_ZONE,
     DOMAIN,
-    NEAREST_CENTRE,
     SOURCE_ADDRESS,
     SOURCE_MAP,
     SOURCE_ZONE,
-    SUBENTRY_STOP,
+    SUBENTRY_DEVICE,
 )
-from .stop_flow import IrigoStopFlow
+from .device_flow import DeviceFlow
+from .devices import subentries_from_modules
+from .flow_common import ATMO_DATA_SCHEMA, ATMO_DATA_SIGNUP, async_check_atmo_data
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -88,40 +78,6 @@ def _modules_schema(default: list[str]) -> vol.Schema:
     )
 
 
-# Where to request an Atmo Data account.
-ATMO_DATA_SIGNUP = {"url": "https://admindata.atmo-france.org/inscription-api"}
-
-ATMO_DATA_SCHEMA = vol.Schema(
-    {
-        vol.Required(CONF_USERNAME): TextSelector(
-            TextSelectorConfig(type=TextSelectorType.TEXT, autocomplete="username")
-        ),
-        vol.Required(CONF_PASSWORD): TextSelector(
-            TextSelectorConfig(
-                type=TextSelectorType.PASSWORD, autocomplete="current-password"
-            )
-        ),
-    }
-)
-
-
-async def _async_check_atmo_data(hass: Any, user_input: dict[str, Any]) -> str | None:
-    """Log in to Atmo Data; return an error key, or None if the account works."""
-    client = AtmoDataClient(
-        async_get_clientsession(hass),
-        user_input[CONF_USERNAME].strip(),
-        user_input[CONF_PASSWORD],
-    )
-    try:
-        await client.async_login()
-    except AtmoDataAuthError:
-        return "invalid_auth"
-    except DataAngersError:
-        _LOGGER.exception("Error while logging in to Atmo Data")
-        return "atmo_cannot_connect"
-    return None
-
-
 def _needs_atmo_data(modules: list[str]) -> bool:
     return any(module in ATMO_DATA_MODULES for module in modules)
 
@@ -129,7 +85,7 @@ def _needs_atmo_data(modules: list[str]) -> bool:
 class DataAngersConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Data Angers."""
 
-    VERSION = 1
+    VERSION = 2
 
     def __init__(self) -> None:
         """Initialise the flow."""
@@ -138,23 +94,17 @@ class DataAngersConfigFlow(ConfigFlow, domain=DOMAIN):
         self._candidates: list[Address] = []
         self._modules: list[str] = []
 
-    @staticmethod
-    @callback
-    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
-        """Return the options flow (module selection)."""
-        return DataAngersOptionsFlow()
-
     @classmethod
     @callback
     def async_get_supported_subentry_types(
         cls, config_entry: ConfigEntry
     ) -> dict[str, type[ConfigSubentryFlow]]:
-        """Irigo stops can always be added.
+        """One "Add device" button: waste, air quality, pollen or Irigo stop.
 
         Home Assistant reads this once per entry until it restarts, so it
-        must not depend on the options.
+        must not depend on the devices already added.
         """
-        return {SUBENTRY_STOP: IrigoStopFlow}
+        return {SUBENTRY_DEVICE: DeviceFlow}
 
     @property
     def _client(self) -> DataAngersClient:
@@ -386,7 +336,7 @@ class DataAngersConfigFlow(ConfigFlow, domain=DOMAIN):
         """Ask for the Atmo Data account (pollen module)."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            error = await _async_check_atmo_data(self.hass, user_input)
+            error = await async_check_atmo_data(self.hass, user_input)
             if error is None:
                 return self._async_create(
                     {
@@ -409,7 +359,7 @@ class DataAngersConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_create_entry(
             title=self._address.label,
             data={**self._entry_data(), **(account or {})},
-            options={CONF_MODULES: self._modules},
+            subentries=subentries_from_modules(self.hass, self._modules, {}),
         )
 
     # Re-authentication (Atmo Data) -----------------------------------------
@@ -427,7 +377,7 @@ class DataAngersConfigFlow(ConfigFlow, domain=DOMAIN):
         entry = self._get_reauth_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
-            error = await _async_check_atmo_data(self.hass, user_input)
+            error = await async_check_atmo_data(self.hass, user_input)
             if error is None:
                 return self.async_update_reload_and_abort(
                     entry,
@@ -453,103 +403,3 @@ class DataAngersConfigFlow(ConfigFlow, domain=DOMAIN):
             CONF_ADDRESS: self._address.as_dict(),
             CONF_LOCATION_SOURCE: self._source,
         }
-
-
-class DataAngersOptionsFlow(OptionsFlow):
-    """Change the enabled modules, the recycling centre and the pollen species."""
-
-    def __init__(self) -> None:
-        """Initialise the options flow."""
-        self._options: dict[str, Any] = {}
-
-    async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Manage the options."""
-        if user_input is not None:
-            self._options = user_input
-            if _needs_atmo_data(user_input[CONF_MODULES]) and not (
-                self.config_entry.data.get(CONF_USERNAME)
-            ):
-                return await self.async_step_atmo_data()
-            return self.async_create_entry(data=user_input)
-        options = self.config_entry.options
-        current = [
-            module
-            for module in options.get(CONF_MODULES, AVAILABLE_MODULES)
-            if module in AVAILABLE_MODULES
-        ]
-        centre = options.get(CONF_RECYCLING_CENTRE, NEAREST_CENTRE)
-        centres = [SelectOptionDict(value=NEAREST_CENTRE, label=NEAREST_CENTRE)]
-        client = DataAngersClient(async_get_clientsession(self.hass))
-        try:
-            found = await client.async_recycling_centres()
-        except DataAngersError:
-            _LOGGER.warning("Could not list the recycling centres")
-            found = []
-        centres.extend(
-            SelectOptionDict(value=c.name, label=c.name)
-            for c in sorted(found, key=lambda c: c.name)
-        )
-        if centre not in {option["value"] for option in centres}:
-            centres.append(SelectOptionDict(value=centre, label=centre))
-        chosen = list(options.get(CONF_POLLEN_SPECIES, []))
-        try:
-            species = await client.async_pollinarium()
-        except DataAngersError:
-            _LOGGER.warning("Could not list the pollen species")
-            species = []
-        pollen = [
-            SelectOptionDict(value=s.key, label=f"{s.name} ({s.latin_name})")
-            for s in sorted(species, key=lambda s: s.name)
-        ]
-        known = {option["value"] for option in pollen}
-        pollen.extend(
-            SelectOptionDict(value=key, label=key) for key in chosen if key not in known
-        )
-        schema = _modules_schema(current).extend(
-            {
-                vol.Required(CONF_RECYCLING_CENTRE, default=centre): SelectSelector(
-                    SelectSelectorConfig(
-                        options=centres,
-                        mode=SelectSelectorMode.DROPDOWN,
-                        translation_key=CONF_RECYCLING_CENTRE,
-                    )
-                ),
-                vol.Optional(CONF_POLLEN_SPECIES, default=chosen): SelectSelector(
-                    SelectSelectorConfig(
-                        options=pollen,
-                        multiple=True,
-                        mode=SelectSelectorMode.DROPDOWN,
-                    )
-                ),
-            }
-        )
-        return self.async_show_form(step_id="init", data_schema=schema)
-
-    async def async_step_atmo_data(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Ask for the Atmo Data account when the pollen module is enabled."""
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            error = await _async_check_atmo_data(self.hass, user_input)
-            if error is None:
-                self.hass.config_entries.async_update_entry(
-                    self.config_entry,
-                    data={
-                        **self.config_entry.data,
-                        CONF_USERNAME: user_input[CONF_USERNAME].strip(),
-                        CONF_PASSWORD: user_input[CONF_PASSWORD],
-                    },
-                )
-                return self.async_create_entry(data=self._options)
-            errors["base"] = error
-        return self.async_show_form(
-            step_id="atmo_data",
-            data_schema=self.add_suggested_values_to_schema(
-                ATMO_DATA_SCHEMA, {CONF_USERNAME: (user_input or {}).get(CONF_USERNAME)}
-            ),
-            errors=errors,
-            description_placeholders=ATMO_DATA_SIGNUP,
-        )
