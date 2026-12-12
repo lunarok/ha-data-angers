@@ -12,14 +12,15 @@ from pytest_homeassistant_custom_component.common import (
 
 from custom_components.data_angers.const import (
     CONF_ADDRESS,
+    CONF_KIND,
     CONF_LINES,
     CONF_LOCATION_SOURCE,
-    CONF_MODULES,
     CONF_STOP_IDS,
     CONF_STOP_NAME,
     DOMAIN,
-    SUBENTRY_STOP,
+    SUBENTRY_DEVICE,
 )
+from custom_components.data_angers.devices import stop_subentry_data
 from custom_components.data_angers.diagnostics import (
     async_get_config_entry_diagnostics,
 )
@@ -63,22 +64,25 @@ async def recorded_time(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> 
 
 
 async def _setup(
-    hass: HomeAssistant, *stops: dict, modules: list[str] | None = None
+    hass: HomeAssistant, *stops: dict, others: list[str] | None = None
 ) -> MockConfigEntry:
     entry = MockConfigEntry(
         domain=DOMAIN,
+        version=2,
         unique_id=CAMELIAS.unique_id,
         title=CAMELIAS.label,
         data={CONF_ADDRESS: CAMELIAS.as_dict(), CONF_LOCATION_SOURCE: "map"},
-        options={CONF_MODULES: modules or []},
         subentries_data=[
-            ConfigSubentryData(
-                data=stop,
-                subentry_type=SUBENTRY_STOP,
-                title=stop[CONF_STOP_NAME],
-                unique_id=stop[CONF_STOP_NAME],
-            )
-            for stop in stops
+            *(stop_subentry_data(stop[CONF_STOP_NAME], stop) for stop in stops),
+            *(
+                ConfigSubentryData(
+                    data={CONF_KIND: kind},
+                    subentry_type=SUBENTRY_DEVICE,
+                    title=kind,
+                    unique_id=kind,
+                )
+                for kind in others or []
+            ),
         ],
     )
     entry.add_to_hass(hass)
@@ -105,6 +109,18 @@ def _state(
 # Subentry flow ---------------------------------------------------------------
 
 
+async def _add_stop(hass: HomeAssistant, entry: MockConfigEntry) -> dict:
+    """The "Add device" button, then "Irigo stop" in its menu."""
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_DEVICE), context={"source": "user"}
+    )
+    assert result["type"] is FlowResultType.MENU
+    assert "stop" in result["menu_options"]
+    return await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"next_step_id": "stop"}
+    )
+
+
 @pytest.mark.usefixtures("recorded_time")
 async def test_add_nearest_stop(
     hass: HomeAssistant, portal: Portal, irigo: IrigoFeeds
@@ -113,21 +129,19 @@ async def test_add_nearest_stop(
     entry = await _setup(hass)
     # No stop yet: nothing downloaded.
     assert irigo.gtfs_requests == []
-    result = await hass.config_entries.subentries.async_init(
-        (entry.entry_id, SUBENTRY_STOP), context={"source": "user"}
-    )
+    result = await _add_stop(hass, entry)
     assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "user"
+    assert result["step_id"] == "stop"
     assert result["description_placeholders"] == {"address": CAMELIAS.label}
     result = await hass.config_entries.subentries.async_configure(result["flow_id"], {})
-    assert result["step_id"] == "stop"
+    assert result["step_id"] == "stop_pick"
     options = result["data_schema"].schema["stop"].config["options"]
     assert options[0]["label"].startswith("Rouairie · 8 · ")
     assert options[0]["label"].endswith(" m")
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"], {"stop": "0"}
     )
-    assert result["step_id"] == "lines"
+    assert result["step_id"] == "stop_lines"
     assert result["description_placeholders"] == {"stop": "Rouairie"}
     labels = [
         o["label"] for o in result["data_schema"].schema["lines"].config["options"]
@@ -143,7 +157,7 @@ async def test_add_nearest_stop(
     assert result["type"] is FlowResultType.CREATE_ENTRY
     subentry = next(iter(entry.subentries.values()))
     assert subentry.title == "Rouairie"
-    assert dict(subentry.data) == ROUAIRIE
+    assert dict(subentry.data) == {CONF_KIND: "stop", **ROUAIRIE}
     # The entry was reloaded with the stop.
     state = _state(hass, entry, "sensor", "Rouairie", "next_departure")
     assert state.state not in ("unknown", STATE_UNAVAILABLE)
@@ -155,9 +169,7 @@ async def test_add_stop_by_name(
 ) -> None:
     """Search by name, one direction only; a followed stop is not offered."""
     entry = await _setup(hass, ROUAIRIE)
-    result = await hass.config_entries.subentries.async_init(
-        (entry.entry_id, SUBENTRY_STOP), context={"source": "user"}
-    )
+    result = await _add_stop(hass, entry)
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"], {"search": "rouairie"}
     )
@@ -184,7 +196,7 @@ async def test_add_stop_by_name(
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
     subentry = entry.subentries[_subentry_id(entry, "Ralliement")]
-    assert dict(subentry.data) == RALLIEMENT_C1
+    assert dict(subentry.data) == {CONF_KIND: "stop", **RALLIEMENT_C1}
 
 
 @pytest.mark.usefixtures("recorded_time")
@@ -195,7 +207,7 @@ async def test_reconfigure_lines(
     entry = await _setup(hass, ROUAIRIE)
     subentry_id = _subentry_id(entry, "Rouairie")
     result = await entry.start_subentry_reconfigure_flow(hass, subentry_id)
-    assert result["step_id"] == "lines"
+    assert result["step_id"] == "stop_lines"
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"], {"lines": ["08_1"]}
     )
@@ -205,16 +217,17 @@ async def test_reconfigure_lines(
     assert entry.subentries[subentry_id].data[CONF_LINES] == ["08_1"]
 
 
-async def test_stop_without_module(
+async def test_stop_with_other_devices(
     hass: HomeAssistant, portal: Portal, irigo: IrigoFeeds
 ) -> None:
-    """Stops can be added whatever the modules ticked (no restart needed)."""
-    entry = await _setup(hass, modules=["air"])
-    assert SUBENTRY_STOP in entry.supported_subentry_types
+    """Stops can be added next to the other devices, as many as wanted."""
+    entry = await _setup(hass, ROUAIRIE, others=["air"])
+    assert SUBENTRY_DEVICE in entry.supported_subentry_types
     result = await hass.config_entries.subentries.async_init(
-        (entry.entry_id, SUBENTRY_STOP), context={"source": "user"}
+        (entry.entry_id, SUBENTRY_DEVICE), context={"source": "user"}
     )
-    assert result["step_id"] == "user"
+    # Air quality already exists: not offered again; stops always are.
+    assert result["menu_options"] == ["waste", "pollen", "stop"]
 
 
 # Entities ------------------------------------------------------------------

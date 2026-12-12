@@ -9,7 +9,9 @@ import re
 import pytest
 
 ROOT = Path(__file__).parents[1] / "custom_components" / "data_angers"
-FLOW = (ROOT / "config_flow.py").read_text(encoding="utf-8")
+FLOW = (ROOT / "config_flow.py").read_text(encoding="utf-8") + (
+    ROOT / "flow_common.py"
+).read_text(encoding="utf-8")
 
 
 def _load(lang: str) -> dict:
@@ -29,16 +31,17 @@ STEPS = set(re.findall(r'step_id="(\w+)"', FLOW))
 
 @pytest.mark.parametrize("lang", ["fr", "en"])
 def test_flow_labels(lang: str) -> None:
-    """Errors, aborts and steps of the config and options flows are translated."""
+    """Errors, aborts and steps of the config flow are translated."""
     strings = _load(lang)
     assert {"invalid_auth", "atmo_cannot_connect", "cannot_connect"} <= ERRORS
     for error in ERRORS:
         assert error in strings["config"]["error"], error
     for error in ("invalid_auth", "atmo_cannot_connect"):
-        assert error in strings["options"]["error"], error
+        assert error in strings["config_subentries"]["device"]["error"], error
     for reason in ABORTS:
         assert reason in strings["config"]["abort"], reason
-    steps = set(strings["config"]["step"]) | set(strings["options"]["step"])
+    assert "options" not in strings
+    steps = set(strings["config"]["step"])
     assert steps >= STEPS, STEPS - steps
 
 
@@ -65,17 +68,23 @@ def test_same_keys() -> None:
     assert keys(_load("fr")) == keys(_load("en"))
 
 
-STOP_FLOW = (ROOT / "stop_flow.py").read_text(encoding="utf-8")
+DEVICE_FLOW = (ROOT / "device_flow.py").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("lang", ["fr", "en"])
-def test_stop_flow_labels(lang: str) -> None:
-    """Steps, errors and aborts of the Irigo stop flow are translated."""
-    strings = _load(lang)["config_subentries"]["stop"]
+def test_device_flow_labels(lang: str) -> None:
+    """Steps, menu, errors and aborts of the device flow are translated."""
+    strings = _load(lang)["config_subentries"]["device"]
     assert {"user", "reconfigure"} <= set(strings["initiate_flow"])
-    for step in set(re.findall(r'step_id="(\w+)"', STOP_FLOW)):
+    for step in set(re.findall(r'step_id="(\w+)"', DEVICE_FLOW)):
         assert step in strings["step"], step
-    for error in set(re.findall(r'errors\[[^\]]+\] = "(\w+)"', STOP_FLOW)):
+    for error in set(re.findall(r'errors\[[^\]]+\] = "(\w+)"', DEVICE_FLOW)):
         assert error in strings["error"], error
-    for reason in set(re.findall(r'reason="(\w+)"', STOP_FLOW)):
+    assert set(strings["step"]["user"]["menu_options"]) == {
+        "waste",
+        "air",
+        "pollen",
+        "stop",
+    }
+    for reason in set(re.findall(r'reason="(\w+)"', DEVICE_FLOW)):
         assert reason in strings["abort"], reason

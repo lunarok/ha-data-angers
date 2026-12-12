@@ -20,10 +20,11 @@ from .api import Address, AtmoDataClient, DataAngersClient
 from .const import (
     ATMO_DATA_MODULES,
     CONF_ADDRESS,
-    CONF_MODULES,
     CONF_POLLEN_SPECIES,
     CONF_RECYCLING_CENTRE,
     DOMAIN,
+    KIND_POLLEN,
+    KIND_WASTE,
     MODULE_AIR,
     MODULE_EPISODES,
     MODULE_POLLEN,
@@ -39,8 +40,13 @@ from .coordinator import (
     PollenIndexCoordinator,
     RecyclingCoordinator,
 )
+from .devices import (
+    async_migrate_to_devices,
+    entry_modules,
+    subentry_settings,
+)
 from .migration import async_rename_entities
-from .transport import TransportCoordinator, stop_subentries
+from .transport import TransportCoordinator
 
 MODULE_PLATFORMS: dict[str, list[Platform]] = {
     MODULE_WASTE: [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR],
@@ -58,6 +64,8 @@ class DataAngersData:
     client: DataAngersClient
     address: Address
     modules: list[str]
+    # Subentry (device) of each module.
+    subentry_of: dict[str, str]
     collections: CollectionCoordinator | None = None
     recycling: RecyclingCoordinator | None = None
     air: AirQualityCoordinator | None = None
@@ -106,10 +114,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) -
     """Set up Data Angers from a config entry."""
     client = DataAngersClient(async_get_clientsession(hass))
     address = Address.from_dict(entry.data[CONF_ADDRESS])
+    modules, subentry_of = entry_modules(entry)
     data = DataAngersData(
-        client=client,
-        address=address,
-        modules=list(entry.options.get(CONF_MODULES, [])),
+        client=client, address=address, modules=modules, subentry_of=subentry_of
     )
     if MODULE_WASTE in data.modules:
         data.collections = CollectionCoordinator(hass, entry, client, address)
@@ -118,7 +125,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) -
             entry,
             client,
             address,
-            entry.options.get(CONF_RECYCLING_CENTRE, NEAREST_CENTRE),
+            subentry_settings(entry, KIND_WASTE).get(
+                CONF_RECYCLING_CENTRE, NEAREST_CENTRE
+            ),
         )
         await data.collections.async_config_entry_first_refresh()
         await data.recycling.async_config_entry_first_refresh()
@@ -145,10 +154,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) -
         await data.pollen.async_config_entry_first_refresh()
         await data.pollen_index.async_config_entry_first_refresh()
         _sync_pollen_entities(hass, entry)
-    # Irigo: on as soon as a stop is followed, whatever the modules ticked.
-    data.modules = [m for m in data.modules if m != MODULE_TRANSPORT]
-    if stop_subentries(entry):
-        data.modules.append(MODULE_TRANSPORT)
+    if MODULE_TRANSPORT in data.modules:
         data.transport = TransportCoordinator(hass, entry, client)
         await data.transport.async_config_entry_first_refresh()
     entry.runtime_data = data
@@ -172,6 +178,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) -
     return True
 
 
+async def async_migrate_entry(
+    hass: HomeAssistant, entry: DataAngersConfigEntry
+) -> bool:
+    """Version 2 (0.5.0): modules and stops become device subentries."""
+    if entry.version > 2:
+        return False
+    if entry.version == 1:
+        async_migrate_to_devices(hass, entry)
+        hass.config_entries.async_update_entry(entry, options={}, version=2)
+    return True
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(entry, _platforms(entry))
@@ -180,18 +198,18 @@ async def async_unload_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) 
 async def _async_update_listener(
     hass: HomeAssistant, entry: DataAngersConfigEntry
 ) -> None:
-    """Reload the entry when its options (modules) change."""
+    """Reload the entry when a device is added, changed or removed."""
     await hass.config_entries.async_reload(entry.entry_id)
 
 
 def _sync_pollen_entities(hass: HomeAssistant, entry: DataAngersConfigEntry) -> None:
     """Remove the pollen binary sensors of species no longer chosen.
 
-    A binary sensor is created for each species ticked in the options; the
-    "species in emission" sensor covers all of them.
+    A binary sensor is created for each species ticked in the settings of the
+    Pollen device; the "species in emission" sensor covers all of them.
     """
     registry = er.async_get(hass)
-    chosen = set(entry.options.get(CONF_POLLEN_SPECIES, []))
+    chosen = set(subentry_settings(entry, KIND_POLLEN).get(CONF_POLLEN_SPECIES, []))
     prefix = f"{entry.unique_id}_pollen_"
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
         if (

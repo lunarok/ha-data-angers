@@ -18,18 +18,21 @@ from homeassistant.util import dt as dt_util
 
 from .api import DataAngersClient, DataAngersError
 from .const import (
+    CONF_KIND,
     CONF_LINES,
     CONF_STOP_IDS,
     CONF_STOP_NAME,
+    CONF_UID,
     DOMAIN,
     FEED_ALERTS,
     FEED_GTFS,
     FEED_TRIP_UPDATES,
     GTFS_TIMEOUT,
     IRIGO_FEEDS,
+    KIND_STOP,
     LINE_DEPARTURES,
     STOP_DEPARTURES,
-    SUBENTRY_STOP,
+    SUBENTRY_DEVICE,
     UPCOMING_ALERT_DAYS,
 )
 from .irigo import (
@@ -221,8 +224,14 @@ def stop_subentries(entry: DataAngersConfigEntry) -> dict[str, ConfigSubentry]:
     return {
         subentry_id: subentry
         for subentry_id, subentry in entry.subentries.items()
-        if subentry.subentry_type == SUBENTRY_STOP
+        if subentry.subentry_type == SUBENTRY_DEVICE
+        and subentry.data.get(CONF_KIND) == KIND_STOP
     }
+
+
+def stop_uid(subentry: ConfigSubentry) -> str:
+    """Stable key of a stop in unique ids (its subentry id in 0.4.x)."""
+    return subentry.data.get(CONF_UID) or subentry.subentry_id
 
 
 class TransportCoordinator(DataUpdateCoordinator[TransportData]):

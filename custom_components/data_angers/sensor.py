@@ -32,7 +32,14 @@ from .coordinator import (
     PollenIndexCoordinator,
     RecyclingCoordinator,
 )
-from .entity import AirEntity, PollenEntity, TransportEntity, WasteEntity, category_name
+from .entity import (
+    AirEntity,
+    PollenEntity,
+    TransportEntity,
+    WasteEntity,
+    add_module_entities,
+    category_name,
+)
 from .irigo import Departure, Line, Timetable
 from .transport import TransportCoordinator
 
@@ -77,7 +84,7 @@ async def async_setup_entry(
             PollenConcentrationSensor(data.pollen_index, entry, taxon)
             for taxon in POLLEN_TAXA
         )
-    async_add_entities(entities)
+    add_module_entities(entry, async_add_entities, entities)
     if data.transport:
         _add_transport_sensors(data.transport, entry, async_add_entities)
 

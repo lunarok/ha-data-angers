@@ -31,8 +31,16 @@ async def async_get_config_entry_diagnostics(
         "entry": {
             "title": "**REDACTED**",
             "data": async_redact_data(dict(entry.data), TO_REDACT),
-            "options": dict(entry.options),
+            "version": entry.version,
         },
+        "devices": [
+            {
+                "type": subentry.subentry_type,
+                "title": subentry.title,
+                "data": dict(subentry.data),
+            }
+            for subentry in entry.subentries.values()
+        ],
         "modules": data.modules,
         "sectors": (
             [asdict(s) for s in data.collections.data.sectors]

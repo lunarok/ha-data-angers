@@ -61,17 +61,17 @@
         "description": "Address found: **{address}** ({commune}). Is this right?"
       },
       "modules": {
-        "title": "Modules",
+        "title": "First devices",
         "data": {
-          "modules": "Modules to enable"
+          "modules": "Devices to create"
         },
         "data_description": {
-          "modules": "Each module creates its own device. Irigo stops are added separately, with \"Add Irigo stop\" in the ⋮ menu of the place."
+          "modules": "You can add more later, Irigo stops included, with the \"Add device\" button of the place."
         }
       },
       "atmo_data": {
         "title": "Atmo Data account",
-        "description": "The Pollen and Pollution episodes modules read their data from Atmo Data, the API of Atmo France. The account is free: [request it here]({url}). Atmo France may take a few days to validate it.",
+        "description": "The Pollen device and the pollution episodes read their data from Atmo Data, the API of Atmo France. The account is free: [request it here]({url}). Atmo France may take a few days to validate it.",
         "data": {
           "username": "Username",
           "password": "Password"
@@ -108,48 +108,65 @@
       "reauth_successful": "The Atmo Data account was updated."
     }
   },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Modules",
-        "data": {
-          "modules": "Modules to enable",
-          "recycling_centre": "Recycling centre",
-          "pollen_species": "Pollen species"
-        },
-        "data_description": {
-          "modules": "Each module creates its own device. Disabled modules make no request.",
-          "recycling_centre": "The one closest to the address, or a given recycling centre of Angers Loire Métropole.",
-          "pollen_species": "A binary sensor \"emitting\" is created for each species ticked from the pollinarium sentinelle of Angers. The \"Species emitting\" sensor covers all species."
-        }
-      },
-      "atmo_data": {
-        "title": "Atmo Data account",
-        "description": "The Pollen and Pollution episodes modules read their data from Atmo Data, the API of Atmo France. The account is free: [request it here]({url}). Atmo France may take a few days to validate it.",
-        "data": {
-          "username": "Username",
-          "password": "Password"
-        },
-        "data_description": {
-          "username": "The username chosen when signing up to Atmo Data, not the e-mail address.",
-          "password": "The password of the Atmo Data account."
-        }
-      }
-    },
-    "error": {
-      "invalid_auth": "Atmo Data refuses this username or password. Check them (the username is not the e-mail address), or wait for the account to be validated.",
-      "atmo_cannot_connect": "Cannot reach Atmo Data. Try again later."
-    }
-  },
   "config_subentries": {
-    "stop": {
+    "device": {
       "initiate_flow": {
-        "user": "Add Irigo stop",
-        "reconfigure": "Change the followed lines"
+        "user": "Add device",
+        "reconfigure": "Change settings"
       },
-      "entry_type": "Irigo stop",
+      "entry_type": "Device",
       "step": {
         "user": {
+          "title": "Add device",
+          "description": "What do you want to follow at {address}? Waste, air quality and pollen exist once per place; you can follow as many Irigo stops as you want.",
+          "menu_options": {
+            "waste": "Waste: collections and recycling centre",
+            "air": "Air quality and pollution episodes",
+            "pollen": "Pollen: index and pollinarium of Angers",
+            "stop": "Irigo stop (bus, tram)"
+          }
+        },
+        "waste": {
+          "title": "Waste",
+          "data": {
+            "recycling_centre": "Recycling centre"
+          },
+          "data_description": {
+            "recycling_centre": "The one closest to the address, or a given recycling centre of Angers Loire Métropole."
+          }
+        },
+        "air": {
+          "title": "Air quality",
+          "data": {
+            "air_index": "Index of the commune (Air Pays de la Loire)",
+            "episodes": "Pollution episodes"
+          },
+          "data_description": {
+            "episodes": "Information and alert procedures of the prefect. Needs a free Atmo Data account."
+          }
+        },
+        "pollen": {
+          "title": "Pollen",
+          "data": {
+            "pollen_species": "Pollens followed one by one"
+          },
+          "data_description": {
+            "pollen_species": "A binary sensor \"emitting\" is created for each species ticked from the pollinarium sentinelle of Angers. The \"Species emitting\" sensor covers all species. The index needs a free Atmo Data account."
+          }
+        },
+        "atmo_data": {
+          "title": "Atmo Data account",
+          "description": "The Pollen device and the pollution episodes read their data from Atmo Data, the API of Atmo France. The account is free: [request it here]({url}). Atmo France may take a few days to validate it.",
+          "data": {
+            "username": "Username",
+            "password": "Password"
+          },
+          "data_description": {
+            "username": "The username chosen when signing up to Atmo Data, not the e-mail address.",
+            "password": "The password of the Atmo Data account."
+          }
+        },
+        "stop": {
           "title": "Irigo stop",
           "description": "Type part of the stop name, or leave it empty to see the stops closest to {address}.",
           "data": {
@@ -159,7 +176,7 @@
             "search": "For example \"Ralliement\". Accents and case are ignored."
           }
         },
-        "stop": {
+        "stop_pick": {
           "title": "Choose the stop",
           "data": {
             "stop": "Stop"
@@ -168,7 +185,7 @@
             "stop": "Each stop covers both directions. The lines serving it and the distance are shown."
           }
         },
-        "lines": {
+        "stop_lines": {
           "title": "Lines followed at {stop}",
           "data": {
             "lines": "Lines and directions"
@@ -180,11 +197,16 @@
       },
       "error": {
         "stop_not_found": "No stop found (or it is already followed).",
-        "no_line": "Tick at least one line."
+        "no_line": "Tick at least one line.",
+        "nothing_selected": "Tick the index or the pollution episodes.",
+        "invalid_auth": "Atmo Data refuses this username or password. Check them (the username is not the e-mail address), or wait for the account to be validated.",
+        "atmo_cannot_connect": "Cannot reach Atmo Data. Try again later."
       },
       "abort": {
         "cannot_connect": "Could not download the Irigo timetable. Try again later.",
-        "stop_gone": "This stop no longer exists in the Irigo timetable. Delete it, then add the new stop."
+        "stop_gone": "This stop no longer exists in the Irigo timetable. Delete it, then add the new stop.",
+        "already_configured": "This device already exists for this place.",
+        "reconfigure_successful": "Settings saved."
       }
     }
   },
