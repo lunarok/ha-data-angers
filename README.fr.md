@@ -10,17 +10,17 @@
 
 Une intégration Home Assistant qui rassemble les données publiques utiles au quotidien sur **Angers Loire Métropole** (29 communes), à partir du portail [data.angers.fr](https://data.angers.fr).
 
-> **État : en développement (0.1 en cours).** Seule la configuration du lieu est disponible pour l'instant. Le module Déchets arrive ensuite.
+> **État : en développement.** La 0.1.0 ne contient que la configuration du lieu. Le module Déchets arrive en 0.2.0.
 
 ## Fonctionnalités
 
 | Module | Version | Ce que vous obtenez |
 |---|---|---|
 | Lieu | 0.1 | Votre adresse, à partir d'une zone Home Assistant, d'une adresse saisie ou d'un point sur la carte. Un lieu hors d'Angers Loire Métropole est refusé. |
-| Déchets | 0.1 | Prochaine collecte par catégorie, capteurs « aujourd'hui » et « demain », calendrier des collectes, déchèterie la plus proche (ouverte ou fermée). |
-| Air et pollens | 0.2 | Indice de qualité de l'air et sous-indices (jour et lendemain), espèces de pollen en émission à Angers. |
-| Transports Irigo | 0.3 | Prochains passages à vos arrêts (temps réel), perturbations. |
-| Parkings, travaux, ZFE | 0.4 | Places libres, chantiers à proximité, présence dans la ZFE. |
+| Déchets | 0.2 | Prochaine collecte par catégorie, capteurs « aujourd'hui » et « demain », calendrier des collectes, déchèterie la plus proche (ouverte ou fermée). |
+| Air et pollens | 0.3 | Indice de qualité de l'air et sous-indices (jour et lendemain), espèces de pollen en émission à Angers. |
+| Transports Irigo | 0.4 | Prochains passages à vos arrêts (temps réel), perturbations. |
+| Parkings, travaux, ZFE | 0.5 | Places libres, chantiers à proximité, présence dans la ZFE. |
 
 ## Installation
 
@@ -79,5 +79,5 @@ Les tests tournent sans réseau, sur des réponses enregistrées du portail.
 
 ### Publier une version
 
-- **Recommandé :** Actions → **Release** → **Run workflow**, saisissez une version du type `0.1.0` (cochez *pre-release* pour une bêta). Le workflow l'écrit dans `manifest.json`, la commite, crée le tag `v0.1.0` et la release GitHub avec des notes générées, puis joint `data_angers.zip`, que HACS installe.
-- Ou créez une release à la main sur GitHub avec un tag du type `v0.1.0` : le workflow construit alors et joint `data_angers.zip`.
+1. Chaque pull request qui modifie l'intégration vise la prochaine version : elle incrémente `version` dans `manifest.json` si la version actuelle est déjà publiée, et ajoute ses lignes à `docs/releases/vX.Y.Z/en.md` et `fr.md`. Un contrôle sur la pull request vérifie les deux.
+2. Pour publier : **Actions → Release → Run workflow** sur `main`, sans rien saisir. Le workflow lit la version dans `manifest.json`, lance la validation complète, crée le tag `vX.Y.Z` et publie la release avec les notes et `data_angers.zip`, que HACS installe. Une version avec suffixe (`0.2.0-beta.1`) est publiée en pré-version ; cochez *draft* pour relire les notes avant publication.

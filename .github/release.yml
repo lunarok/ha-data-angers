@@ -1,9 +1,15 @@
-# Categories for automatically generated release notes.
+# Categories for GitHub's automatically generated release notes (by PR label).
 changelog:
+  exclude:
+    labels: [skip-changelog, dependencies]
   categories:
-    - title: New features / Nouveautés
+    - title: Breaking changes
+      labels: [breaking]
+    - title: New features
       labels: [enhancement, feature]
-    - title: Fixes / Corrections
+    - title: Bug fixes
       labels: [bug, fix]
-    - title: Other changes / Autres changements
+    - title: Translations
+      labels: [translation]
+    - title: Other changes
       labels: ["*"]

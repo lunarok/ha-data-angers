@@ -6,6 +6,7 @@ on:
   pull_request:
   schedule:
     - cron: "0 4 * * 1"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -16,7 +17,7 @@ jobs:
     name: Hassfest
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: home-assistant/actions/hassfest@master
 
   hacs:
@@ -26,3 +27,47 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+          # Icons ship in custom_components/data_angers/brand/ (HA 2026.3+),
+          # not in the home-assistant/brands repository this check looks at.
+          ignore: brands
+
+  tests:
+    name: Ruff and pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+      - run: pip install -r requirements_test.txt ruff
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: python -m pytest -q
+
+  release-notes:
+    # A pull request that changes the integration must target an unreleased
+    # version (bump "version" in manifest.json) and carry its notes in
+    # docs/releases/vX.Y.Z/en.md and fr.md.
+    name: Version and release notes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check the version and the notes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          version=$(jq -r .version custom_components/data_angers/manifest.json)
+          tag="v$version"
+          if ! git diff --quiet "$BASE"...HEAD -- custom_components; then
+            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              echo "::error file=custom_components/data_angers/manifest.json::$tag is already released. Bump \"version\" in manifest.json (e.g. the next minor or patch version)."
+              exit 1
+            fi
+            python3 scripts/release_notes.py "$tag" > /dev/null
+          fi
+          echo "Version $tag: OK"
