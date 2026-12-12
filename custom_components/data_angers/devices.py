@@ -21,18 +21,21 @@ from .const import (
     CONF_EPISODES,
     CONF_KIND,
     CONF_MODULES,
+    CONF_PARKING,
     CONF_POLLEN_SPECIES,
     CONF_RECYCLING_CENTRE,
     CONF_STOP_NAME,
     CONF_UID,
     DOMAIN,
     KIND_AIR,
+    KIND_PARKING,
     KIND_POLLEN,
     KIND_STOP,
     KIND_TITLES,
     KIND_WASTE,
     MODULE_AIR,
     MODULE_EPISODES,
+    MODULE_PARKING,
     MODULE_POLLEN,
     MODULE_TRANSPORT,
     MODULE_WASTE,
@@ -158,6 +161,8 @@ def entry_modules(entry: ConfigEntry) -> tuple[list[str], dict[str, str]]:
             found = [MODULE_POLLEN]
         elif kind == KIND_STOP:
             found = [MODULE_TRANSPORT]
+        elif kind == KIND_PARKING:
+            found = [MODULE_PARKING]
         else:
             continue
         for module in found:
@@ -269,3 +274,13 @@ def _device_subentry(device: dr.DeviceEntry, entry_id: str) -> str | None:
         return device.config_subentry_id
     subentries = device.config_entries_subentries.get(entry_id, {None})
     return next(iter(subentries))
+
+
+def parking_subentry_data(name: str, title: str) -> ConfigSubentryData:
+    """A car park subentry, ready to be added (name: the live one)."""
+    return ConfigSubentryData(
+        data={CONF_KIND: KIND_PARKING, CONF_PARKING: name},
+        subentry_type=SUBENTRY_DEVICE,
+        title=title,
+        unique_id=f"{KIND_PARKING}_{name}",
+    )

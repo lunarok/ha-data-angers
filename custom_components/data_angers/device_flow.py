@@ -35,6 +35,7 @@ from .const import (
     CONF_AIR_INDEX,
     CONF_EPISODES,
     CONF_LINES,
+    CONF_PARKING,
     CONF_POLLEN_SPECIES,
     CONF_RECYCLING_CENTRE,
     CONF_SEARCH,
@@ -42,6 +43,7 @@ from .const import (
     CONF_STOP_IDS,
     CONF_STOP_NAME,
     KIND_AIR,
+    KIND_PARKING,
     KIND_POLLEN,
     KIND_STOP,
     KIND_WASTE,
@@ -49,9 +51,15 @@ from .const import (
     NEAREST_STOPS,
     SINGLE_KINDS,
 )
-from .devices import device_subentry, kind_of, stop_subentry_data
+from .devices import (
+    device_subentry,
+    kind_of,
+    parking_subentry_data,
+    stop_subentry_data,
+)
 from .flow_common import ATMO_DATA_SCHEMA, ATMO_DATA_SIGNUP, async_check_atmo_data
 from .irigo import Line, StopArea, Timetable
+from .parking import CarPark, async_car_parks, distance_m
 from .transport import gtfs_store
 
 _LOGGER = logging.getLogger(__name__)
@@ -84,6 +92,7 @@ class DeviceFlow(ConfigSubentryFlow):
         self._area: StopArea | None = None
         # A waste, air or pollen device waiting for the Atmo Data account.
         self._pending: tuple[str, dict[str, Any]] | None = None
+        self._parks: list[CarPark] = []
 
     @property
     def _client(self) -> DataAngersClient:
@@ -107,7 +116,7 @@ class DeviceFlow(ConfigSubentryFlow):
         address = Address.from_dict(self._get_entry().data[CONF_ADDRESS])
         return self.async_show_menu(
             step_id="user",
-            menu_options=[*options, KIND_STOP],
+            menu_options=[*options, KIND_STOP, KIND_PARKING],
             description_placeholders={"address": address.label},
         )
 
@@ -122,6 +131,8 @@ class DeviceFlow(ConfigSubentryFlow):
             return await self.async_step_air()
         if kind == KIND_POLLEN:
             return await self.async_step_pollen()
+        if kind == KIND_PARKING:
+            return self.async_abort(reason="no_settings")
         return await self.async_step_stop_lines()
 
     def _current(self) -> dict[str, Any]:
@@ -433,4 +444,73 @@ class DeviceFlow(ConfigSubentryFlow):
             ),
             errors=errors,
             description_placeholders={"stop": self._area.name},
+        )
+
+    # Car park ----------------------------------------------------------------
+
+    async def async_step_parking(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Choose a car park, the closest to the place first."""
+        entry = self._get_entry()
+        if user_input is not None:
+            park = next(
+                (p for p in self._parks if p.name == user_input[CONF_PARKING]), None
+            )
+            if park is not None:
+                created = parking_subentry_data(park.name, park.title)
+                return self.async_create_entry(
+                    title=created["title"],
+                    data=created["data"],
+                    unique_id=created["unique_id"],
+                )
+        try:
+            parks = await async_car_parks(self._client)
+        except DataAngersError:
+            _LOGGER.exception("Error while listing the car parks")
+            return self.async_abort(reason="parking_cannot_connect")
+        followed = {
+            s.data.get(CONF_PARKING)
+            for s in entry.subentries.values()
+            if kind_of(s) == KIND_PARKING
+        }
+        address = Address.from_dict(entry.data[CONF_ADDRESS])
+
+        def distance(park: CarPark) -> float | None:
+            info = park.info
+            if info is None or info.latitude is None or info.longitude is None:
+                return None
+            return distance_m(
+                address.latitude, address.longitude, info.latitude, info.longitude
+            )
+
+        found = [(p, distance(p)) for p in parks if p.name not in followed]
+        if not found:
+            return self.async_abort(reason="no_parking")
+        found.sort(key=lambda pd: (pd[1] is None, pd[1] or 0, pd[0].title))
+        self._parks = [p for p, _ in found]
+        french = self.hass.config.language.startswith("fr")
+        options = []
+        for park, metres in found:
+            parts = [park.title]
+            if park.info and park.info.capacity:
+                parts.append(f"{park.info.capacity} {'places' if french else 'spaces'}")
+            if metres is not None and metres >= 1000:
+                km = f"{metres / 1000:.1f}"
+                parts.append(f"{km.replace('.', ',') if french else km} km")
+            elif metres is not None:
+                parts.append(f"{round(metres)} m")
+            options.append(SelectOptionDict(value=park.name, label=" · ".join(parts)))
+        return self.async_show_form(
+            step_id="parking",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_PARKING): SelectSelector(
+                        SelectSelectorConfig(
+                            options=options, mode=SelectSelectorMode.LIST
+                        )
+                    )
+                }
+            ),
+            description_placeholders={"address": address.label},
         )

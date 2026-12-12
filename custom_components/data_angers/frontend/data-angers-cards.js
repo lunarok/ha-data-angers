@@ -4,7 +4,7 @@
  * Shipped with the integration and loaded by Home Assistant. Each card finds
  * the entities of its device in a Data Angers place by itself (entity
  * registry: platform and translation key), so the only setting is the place
- * (config entry), or the stop (device) for the Irigo card.
+ * (config entry), the stop (device) for the Irigo card, or the car parks.
  */
 
 const DOMAIN = "data_angers";
@@ -81,6 +81,13 @@ const TEXT = {
     disruption: "Perturbation",
     more_info: "Plan de déviation",
     until: "jusqu'au {when}",
+    parkings: "Parkings",
+    devices: "Parkings",
+    no_parking: "Choisissez un ou plusieurs parkings dans l'éditeur de la carte.",
+    spaces: "places",
+    full: "Complet",
+    of_capacity: "sur {n}",
+    show_capacity: "Afficher la capacité et le taux d'occupation",
   },
   en: {
     air: "Air quality",
@@ -138,6 +145,13 @@ const TEXT = {
     disruption: "Disruption",
     more_info: "Detour map",
     until: "until {when}",
+    parkings: "Car parks",
+    devices: "Car parks",
+    no_parking: "Choose one or more car parks in the card editor.",
+    spaces: "spaces",
+    full: "Full",
+    of_capacity: "of {n}",
+    show_capacity: "Show capacity and occupancy",
   },
 };
 
@@ -742,6 +756,102 @@ class DataAngersIrigoCard extends DataAngersCard {
   }
 }
 
+// Car park devices: the ones holding a "free spaces" sensor.
+function parkingDevices(hass) {
+  const found = [];
+  for (const entity of Object.values((hass && hass.entities) || {})) {
+    if (entity.platform === DOMAIN && entity.translation_key === "parking_free" && entity.device_id) {
+      found.push(entity.device_id);
+    }
+  }
+  return found;
+}
+
+// Car parks: free spaces, occupancy bar, full.
+class DataAngersParkingCard extends DataAngersCard {
+  static titleKey = "parkings";
+
+  static defaults = { show_capacity: true };
+
+  static getStubConfig(hass) {
+    return { devices: parkingDevices(hass).slice(0, 3) };
+  }
+
+  static getConfigForm() {
+    return {
+      schema: [
+        {
+          name: "devices",
+          required: true,
+          selector: { device: { integration: DOMAIN, manufacturer: "ALTER", multiple: true } },
+        },
+        { name: "title", selector: { text: {} } },
+        { name: "show_capacity", selector: { boolean: {} } },
+      ],
+      computeLabel: (schema, hass) => {
+        if (schema.name === "title") return hass.localize("ui.panel.lovelace.editor.card.generic.title");
+        return text(hass, schema.name);
+      },
+    };
+  }
+
+  getCardSize() {
+    return 1 + (this._config && this._config.devices ? this._config.devices.length : 1);
+  }
+
+  _render() {
+    if (!this._config || !this._hass) return;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    const hass = this._hass;
+    const devices = [].concat(this._config.devices || []);
+    let body;
+    if (!devices.length) {
+      body = `<div class="empty">${escape(text(hass, "no_parking"))}</div>`;
+    } else {
+      const rows = devices.map((id) => this._park(id)).filter(Boolean);
+      body = rows.length ? rows.join("") : `<div class="empty">${escape(text(hass, "no_entities"))}</div>`;
+    }
+    const title = this._config.title ?? text(hass, "parkings");
+    this.shadowRoot.innerHTML = `
+      <style>${STYLE}</style>
+      <ha-card${title ? ` header="${escape(title)}"` : ""}>
+        <div class="content${title ? "" : " no-header"}">${body}</div>
+      </ha-card>`;
+  }
+
+  _park(deviceId) {
+    const hass = this._hass;
+    const list = deviceEntities(hass, deviceId);
+    const free = (list.find(([key]) => key === "parking_free") || [])[1];
+    if (!free) return "";
+    const occupancy = (list.find(([key]) => key === "parking_occupancy") || [])[1];
+    const full = (list.find(([key]) => key === "parking_full") || [])[1];
+    const device = hass.devices && hass.devices[deviceId];
+    const name = device ? device.name_by_user || device.name : free.attributes.parking;
+    const unavailable = ["unavailable", "unknown"].includes(free.state);
+    const isFull = full && full.state === "on";
+    const percent = occupancy && !["unavailable", "unknown"].includes(occupancy.state) ? Number(occupancy.state) : undefined;
+    const color = isFull || percent >= 90 ? "var(--error-color, #db4437)" : percent >= 70 ? "var(--warning-color, #e65100)" : "var(--success-color, #2e7d32)";
+    const capacity = free.attributes.capacity;
+    const details = this._config.show_capacity && percent !== undefined
+      ? `<div class="gauge"><span style="width:${Math.min(100, Math.max(0, percent))}%;background:${color}"></span></div>
+         <div class="muted small">${escape(text(hass, "of_capacity").replace("{n}", capacity))} · ${escape(formatState(hass, occupancy))}</div>`
+      : "";
+    return `
+      <div class="park">
+        <ha-icon icon="mdi:parking"></ha-icon>
+        <div class="park-text">
+          <div class="bin-name">${escape(name)}${isFull ? `<span class="tag closed">${escape(text(hass, "full"))}</span>` : ""}</div>
+          ${details}
+        </div>
+        <div class="free" style="color:${unavailable ? "var(--disabled-color)" : color}">
+          <span class="count">${unavailable ? "—" : escape(free.state)}</span>
+          <span class="muted small">${escape(text(hass, "spaces"))}</span>
+        </div>
+      </div>`;
+  }
+}
+
 const STYLE = `
   .content { padding: 0 16px 16px; }
   .content.no-header { padding-top: 16px; }
@@ -787,6 +897,15 @@ const STYLE = `
   .live { --mdc-icon-size: 14px; margin-right: 2px; vertical-align: text-top; }
   .late { color: var(--warning-color, #e65100); font-size: 0.85em; }
   .alert a { color: inherit; }
+  .park { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+  .park + .park { border-top: 1px solid var(--divider-color); }
+  .park ha-icon { color: var(--secondary-text-color); flex: none; }
+  .park-text { flex: 1; min-width: 0; }
+  .gauge { height: 6px; border-radius: 3px; background: var(--divider-color); overflow: hidden; margin: 4px 0 2px; }
+  .gauge span { display: block; height: 100%; }
+  .free { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+  .free .count { font-size: 1.5em; font-weight: 500; line-height: 1.1; }
+  .small { font-size: 0.8em; }
 `;
 
 const CARDS = [
@@ -813,6 +932,12 @@ const CARDS = [
     element: DataAngersIrigoCard,
     name: "Data Angers — Irigo stop",
     description: "Next departures by line, real time and disruptions at an Irigo stop.",
+  },
+  {
+    type: "data-angers-parking-card",
+    element: DataAngersParkingCard,
+    name: "Data Angers — Car parks",
+    description: "Free spaces and occupancy of Angers car parks, in real time.",
   },
 ];
 

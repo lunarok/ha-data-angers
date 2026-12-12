@@ -27,6 +27,7 @@ from .const import (
     KIND_WASTE,
     MODULE_AIR,
     MODULE_EPISODES,
+    MODULE_PARKING,
     MODULE_POLLEN,
     MODULE_TRANSPORT,
     MODULE_WASTE,
@@ -46,6 +47,7 @@ from .devices import (
     subentry_settings,
 )
 from .migration import async_rename_entities
+from .parking import ParkingCoordinator
 from .transport import TransportCoordinator
 
 MODULE_PLATFORMS: dict[str, list[Platform]] = {
@@ -54,6 +56,7 @@ MODULE_PLATFORMS: dict[str, list[Platform]] = {
     MODULE_POLLEN: [Platform.BINARY_SENSOR, Platform.SENSOR],
     MODULE_EPISODES: [Platform.BINARY_SENSOR],
     MODULE_TRANSPORT: [Platform.BINARY_SENSOR, Platform.SENSOR],
+    MODULE_PARKING: [Platform.BINARY_SENSOR, Platform.SENSOR],
 }
 
 
@@ -73,6 +76,7 @@ class DataAngersData:
     pollen_index: PollenIndexCoordinator | None = None
     episodes: EpisodeCoordinator | None = None
     transport: TransportCoordinator | None = None
+    parking: ParkingCoordinator | None = None
 
 
 type DataAngersConfigEntry = ConfigEntry[DataAngersData]
@@ -157,6 +161,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) -
     if MODULE_TRANSPORT in data.modules:
         data.transport = TransportCoordinator(hass, entry, client)
         await data.transport.async_config_entry_first_refresh()
+    if MODULE_PARKING in data.modules:
+        data.parking = ParkingCoordinator(hass, entry, client)
+        await data.parking.async_config_entry_first_refresh()
     entry.runtime_data = data
     if data.collections and data.recycling:
         data.collections.async_start_midnight_refresh()

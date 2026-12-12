@@ -143,6 +143,26 @@ reduced to lines 8 and C.
   ("Ligne réservée", roadworks detours).
 - The three servers accept the `User-Agent` header of the integration.
 
+## Car parks (`parking-angers`, `angers_stationnement`)
+
+- `parking-angers` (ALTER, ODbL): only `nom` and `disponible`, 19 car parks,
+  updated every minute (the dataset's `modified` follows). No timestamp per
+  record: the integration shows the dataset's `modified` as `updated`. The
+  description of the dataset still says it is "temporarily unavailable"
+  (12/12/2026) although the data flows.
+- `nom` is a technical name ("Saint Laud 2", "Republique"). The description
+  says to join on an `id_parking` field of `angers_stationnement` that does
+  not exist. The integration matches by name (accents, articles, "St",
+  "2"/"II" ignored), plus the alias Republique → 49007-P-003 (Fleur d'Eau
+  Les Halles, place de la République).
+- `angers_stationnement` (18 car parks, schema etalab/schema-stationnement):
+  `nb_places`, `adresse`, `xlong`/`ylat`, `nb_pmr`,
+  `nb_voitures_electriques`, `hauteur_max` (centimetres), `tarif_1h`…
+  (`0.0` for most at 1 h), `gratuit` as `VRAI`/`FAUX`. No opening hours
+  (`horaires` is empty).
+- Not matched for sure: Berges De Maine, Chateau, Mitterrand Rennes (no
+  description, or two candidates).
+
 ## For later modules
 
 - **Works** (`info-travaux`): `location` is a GeoJSON Feature (a Point so far)

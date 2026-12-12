@@ -148,6 +148,26 @@ réduits aux lignes 8 et C.
   durent des mois (« Ligne réservée », déviations de chantier).
 - Les trois serveurs acceptent l'en-tête `User-Agent` de l'intégration.
 
+## Parkings (`parking-angers`, `angers_stationnement`)
+
+- `parking-angers` (ALTER, ODbL) : seulement `nom` et `disponible`, 19
+  parkings, mis à jour chaque minute (le `modified` du jeu suit). Pas
+  d'horodatage par enregistrement : l'intégration affiche le `modified` du
+  jeu comme `updated`. La description du jeu indique encore qu'il est
+  « momentanément indisponible » (12/12/2026) alors que les données arrivent.
+- `nom` est un nom technique (« Saint Laud 2 », « Republique »). La
+  description demande une jointure sur un champ `id_parking`
+  d'`angers_stationnement` qui n'existe pas. L'intégration rapproche par le
+  nom (accents, articles, « St », « 2 »/« II » ignorés), plus l'alias
+  Republique → 49007-P-003 (Fleur d'Eau Les Halles, place de la République).
+- `angers_stationnement` (18 parkings, schéma etalab/schema-stationnement) :
+  `nb_places`, `adresse`, `xlong`/`ylat`, `nb_pmr`,
+  `nb_voitures_electriques`, `hauteur_max` (centimètres), `tarif_1h`…
+  (`0.0` pour la plupart à 1 h), `gratuit` en `VRAI`/`FAUX`. Pas d'horaires
+  (`horaires` vide).
+- Non rapprochés à coup sûr : Berges De Maine, Chateau, Mitterrand Rennes
+  (pas de description, ou deux candidats).
+
 ## Pour les modules suivants
 
 - **Travaux** (`info-travaux`) : `location` est une Feature GeoJSON (un Point

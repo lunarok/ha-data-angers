@@ -102,12 +102,27 @@ async def async_get_config_entry_diagnostics(
             else None
         ),
         "transport": _transport(data),
+        "parking": _parking(data),
         "recycling_centre": (
             data.recycling.data.centre.name
             if data.recycling and data.recycling.data
             else None
         ),
     }
+
+
+def _parking(data: Any) -> dict[str, Any] | None:
+    coordinator = data.parking
+    if coordinator is None or coordinator.data is None:
+        return None
+    return {
+        park.name: {
+            "free": park.free,
+            "matched": park.info.parking_id if park.info else None,
+            "capacity": park.info.capacity if park.info else None,
+        }
+        for park in coordinator.data.parks.values()
+    } | {"_updated": str(coordinator.data.updated)}
 
 
 def _transport(data: Any) -> dict[str, Any] | None:
