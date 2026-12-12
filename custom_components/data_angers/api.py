@@ -4,21 +4,27 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import asdict, dataclass
-from datetime import date, time
+from datetime import date, datetime, time
 import re
 from typing import Any
+import unicodedata
 
 import aiohttp
 
 from .const import (
+    AIR_LABELS,
+    AIR_LEVELS,
     API_BASE_URL,
     DATASET_ADDRESSES,
+    DATASET_AIR_QUALITY,
     DATASET_CALENDAR,
+    DATASET_POLLINARIUM,
     DATASET_RECYCLING_CENTRES,
     DATASET_RECYCLING_HOURS,
     DATASET_SECTORS,
     MAX_ADDRESS_CANDIDATES,
     NEAREST_ADDRESS_RADIUS,
+    POLLUTANTS,
     REQUEST_TIMEOUT,
     USER_AGENT,
 )
@@ -36,6 +42,21 @@ _ADDRESS_FIELDS = (
 _SECTOR_FIELDS = (
     "typvoie,libvoie,cat_secteur,id_secteur,icote,num_debut,num_fin,libsecteur"
 )
+# Air quality dataset: label, value and colour fields of each pollutant. The
+# ozone label field is spelt with a zero ("03") in the dataset.
+_POLLUTANT_FIELDS = {
+    pollutant: (
+        "sous_indice_03" if pollutant == "o3" else f"sous_indice_{pollutant}",
+        f"sous_indice_{pollutant}_valeur",
+        f"sous_indice_{pollutant}_couleur",
+    )
+    for pollutant in POLLUTANTS
+}
+_AIR_FIELDS = ",".join(
+    ["date", "indice", "valeur", "couleur", "date_modif"]
+    + [field for fields in _POLLUTANT_FIELDS.values() for field in fields]
+)
+_POLLEN_FIELDS = "name,latin_name,group,state,value"
 # The portal returns at most 100 records per page.
 _PAGE_SIZE = 100
 
@@ -136,6 +157,79 @@ class OpeningSlot:
     day: date
     start: time
     end: time
+
+
+@dataclass(frozen=True, slots=True)
+class AirIndex:
+    """An air quality index or sub-index.
+
+    level is a key of AIR_LEVELS ("good"...), None when unavailable.
+    """
+
+    level: str | None
+    value: int | None
+    color: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class AirForecast:
+    """The air quality index of a commune for one day."""
+
+    day: date
+    index: AirIndex
+    pollutants: dict[str, AirIndex]
+    updated: date | None
+
+
+@dataclass(frozen=True, slots=True)
+class PollenSpecies:
+    """A species of the pollinarium sentinelle of Angers.
+
+    state is 0 when the species emits no pollen; label is the French text of
+    the dataset ("pas d'émission"...).
+    """
+
+    name: str
+    latin_name: str
+    group: str
+    state: int
+    label: str
+
+    @property
+    def key(self) -> str:
+        """Stable identifier, from the latin name ("betula_pendula")."""
+        return slugify(self.latin_name or self.name)
+
+    @property
+    def emitting(self) -> bool:
+        """Whether the species is emitting pollen."""
+        return self.state > 0
+
+
+def slugify(text: str) -> str:
+    """ASCII lower-case identifier: "Ray-grass" -> "ray_grass"."""
+    ascii_text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "_", ascii_text.casefold()).strip("_")
+
+
+def air_index(label: Any, value: Any, color: Any) -> AirIndex:
+    """Build an index from the label, value and colour fields of the dataset.
+
+    The numeric value decides the level; the label is only used when the value
+    is missing. 0 (unavailable) and unknown values give no level.
+    """
+    try:
+        number: int | None = int(value)
+    except (TypeError, ValueError):
+        number = None
+    level = AIR_LEVELS.get(number) if number is not None else None
+    if level is None and number is None and label:
+        level = AIR_LABELS.get(slugify(str(label)).replace("_", " "))
+    return AirIndex(
+        level=level,
+        value=number if level else None,
+        color=_str_or_none(color) if level else None,
+    )
 
 
 def _str_or_none(value: Any) -> str | None:
@@ -424,3 +518,91 @@ class DataAngersClient:
             except (KeyError, TypeError, ValueError):
                 continue
         return slots
+
+    async def async_air_quality(self, insee: str, start: date) -> list[AirForecast]:
+        """Return the air quality index of a commune from start on.
+
+        The dataset holds the consolidated days and the forecasts of today
+        and tomorrow, one row per commune and day.
+        """
+        try:
+            code = str(int(insee))
+        except ValueError as err:
+            raise DataAngersError(f"Invalid INSEE code: {insee}") from err
+        records = await self.async_records(
+            DATASET_AIR_QUALITY,
+            where=f"code_insee_commune = {code} and date >= {_date(start)}",
+            select=_AIR_FIELDS,
+            order_by="date",
+            limit=10,
+        )
+        forecasts = []
+        for record in records:
+            try:
+                day = _parse_date(record["date"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            updated = record.get("date_modif")
+            forecasts.append(
+                AirForecast(
+                    day=day,
+                    index=air_index(
+                        record.get("indice"),
+                        record.get("valeur"),
+                        record.get("couleur"),
+                    ),
+                    pollutants={
+                        pollutant: air_index(*(record.get(f) for f in fields))
+                        for pollutant, fields in _POLLUTANT_FIELDS.items()
+                    },
+                    updated=_parse_date(updated) if updated else None,
+                )
+            )
+        return forecasts
+
+    async def async_pollinarium(self) -> list[PollenSpecies]:
+        """Return the species of the pollinarium sentinelle and their state."""
+        records = await self.async_records(
+            DATASET_POLLINARIUM,
+            select=_POLLEN_FIELDS,
+            order_by="name",
+            limit=_PAGE_SIZE,
+        )
+        species = []
+        for record in records:
+            if not record.get("name"):
+                continue
+            try:
+                state = int(record.get("state") or 0)
+            except (TypeError, ValueError):
+                state = 0
+            species.append(
+                PollenSpecies(
+                    name=str(record["name"]),
+                    latin_name=str(record.get("latin_name") or ""),
+                    group=str(record.get("group") or ""),
+                    state=state,
+                    label=str(record.get("value") or ""),
+                )
+            )
+        return species
+
+    async def async_dataset_modified(self, dataset: str) -> datetime | None:
+        """When the data of a dataset last changed (metadata of the portal)."""
+        url = f"{API_BASE_URL}/{dataset}"
+        try:
+            async with asyncio.timeout(REQUEST_TIMEOUT):
+                response = await self._session.get(
+                    url, headers={"User-Agent": USER_AGENT}
+                )
+                response.raise_for_status()
+                payload = await response.json()
+        except (aiohttp.ClientError, TimeoutError) as err:
+            raise DataAngersConnectionError(
+                f"Error reading dataset {dataset}: {err}"
+            ) from err
+        try:
+            modified = payload["metas"]["default"]["modified"]
+            return datetime.fromisoformat(modified)
+        except (KeyError, TypeError, ValueError):
+            return None

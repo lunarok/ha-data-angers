@@ -1,4 +1,4 @@
-"""Data update coordinators of the Data Angers waste module."""
+"""Data update coordinators of the Data Angers modules."""
 
 from __future__ import annotations
 
@@ -18,18 +18,22 @@ from homeassistant.util import dt as dt_util
 
 from .api import (
     Address,
+    AirForecast,
     Collection,
     DataAngersClient,
     DataAngersError,
     OpeningSlot,
+    PollenSpecies,
     RecyclingCentre,
     Sector,
 )
 from .const import (
+    AIR_DAYS,
     CATEGORY_DROP_OFF,
     CATEGORY_HOUSEHOLD,
     CATEGORY_RECYCLING,
     COLLECTION_DAYS,
+    DATASET_POLLINARIUM,
     DOMAIN,
     NEAREST_CENTRE,
     OPENING_DAYS,
@@ -42,6 +46,8 @@ _LOGGER = logging.getLogger(__name__)
 
 COLLECTION_INTERVAL = timedelta(hours=6)
 RECYCLING_INTERVAL = timedelta(hours=24)
+AIR_INTERVAL = timedelta(hours=1)
+POLLEN_INTERVAL = timedelta(hours=3)
 
 _CATEGORY_ORDER = {CATEGORY_HOUSEHOLD: 0, CATEGORY_RECYCLING: 1}
 
@@ -252,3 +258,100 @@ class RecyclingCoordinator(DataUpdateCoordinator[RecyclingData]):
     @callback
     def _async_tick(self, _now: datetime) -> None:
         self.async_update_listeners()
+
+
+class AirQualityCoordinator(DataUpdateCoordinator[dict[date, AirForecast]]):
+    """Fetch the air quality index of the commune, today and tomorrow."""
+
+    config_entry: DataAngersConfigEntry
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: DataAngersConfigEntry,
+        client: DataAngersClient,
+        address: Address,
+    ) -> None:
+        """Initialise the coordinator."""
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=f"{DOMAIN} air quality",
+            update_interval=AIR_INTERVAL,
+        )
+        self._client = client
+        self._address = address
+
+    async def _async_update_data(self) -> dict[date, AirForecast]:
+        today = dt_util.now().date()
+        try:
+            forecasts = await self._client.async_air_quality(self._address.insee, today)
+        except DataAngersError as err:
+            raise UpdateFailed(f"Error fetching the air quality: {err}") from err
+        return {f.day: f for f in forecasts if (f.day - today).days < AIR_DAYS}
+
+    def forecast(self, offset: int) -> AirForecast | None:
+        """The index of today (offset 0) or tomorrow (offset 1)."""
+        day = dt_util.now().date() + timedelta(days=offset)
+        return self.data.get(day)
+
+    @callback
+    def async_start_midnight_refresh(self) -> None:
+        """Switch to the next day at midnight; tomorrow's index is known."""
+        self.config_entry.async_on_unload(
+            async_track_time_change(
+                self.hass, self._async_tick, hour=0, minute=0, second=1
+            )
+        )
+
+    @callback
+    def _async_tick(self, _now: datetime) -> None:
+        self.async_update_listeners()
+
+
+@dataclass
+class PollenData:
+    """Species of the pollinarium sentinelle and when the data last changed."""
+
+    species: list[PollenSpecies]
+    updated: datetime | None
+
+    @property
+    def emitting(self) -> list[PollenSpecies]:
+        """Species emitting pollen now."""
+        return [s for s in self.species if s.emitting]
+
+    def get(self, key: str) -> PollenSpecies | None:
+        """A species by key."""
+        return next((s for s in self.species if s.key == key), None)
+
+
+class PollenCoordinator(DataUpdateCoordinator[PollenData]):
+    """Fetch the state of the pollinarium sentinelle of Angers."""
+
+    config_entry: DataAngersConfigEntry
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: DataAngersConfigEntry,
+        client: DataAngersClient,
+    ) -> None:
+        """Initialise the coordinator."""
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=f"{DOMAIN} pollen",
+            update_interval=POLLEN_INTERVAL,
+        )
+        self._client = client
+
+    async def _async_update_data(self) -> PollenData:
+        try:
+            species = await self._client.async_pollinarium()
+            updated = await self._client.async_dataset_modified(DATASET_POLLINARIUM)
+        except DataAngersError as err:
+            raise UpdateFailed(f"Error fetching the pollinarium: {err}") from err
+        return PollenData(species=species, updated=updated)

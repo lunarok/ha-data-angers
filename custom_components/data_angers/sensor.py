@@ -1,19 +1,29 @@
-"""Sensors of the Data Angers waste module."""
+"""Sensors of the Data Angers modules."""
 
 from __future__ import annotations
 
 from datetime import date, datetime
 from typing import Any
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorStateClass,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import DataAngersConfigEntry
-from .const import CATEGORY_ICONS, UPCOMING_DATES
-from .coordinator import CollectionCoordinator, RecyclingCoordinator
-from .entity import WasteEntity, category_name
+from .api import AirIndex
+from .const import AIR_LEVELS, CATEGORY_ICONS, POLLUTANTS, UPCOMING_DATES
+from .coordinator import (
+    AirQualityCoordinator,
+    CollectionCoordinator,
+    PollenCoordinator,
+    RecyclingCoordinator,
+)
+from .entity import AirEntity, WasteEntity, category_name
 
 PARALLEL_UPDATES = 0
 
@@ -23,7 +33,7 @@ async def async_setup_entry(
     entry: DataAngersConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the sensors of the waste module."""
+    """Set up the sensors of the enabled modules."""
     data = entry.runtime_data
     entities: list[SensorEntity] = []
     if data.collections:
@@ -33,6 +43,15 @@ async def async_setup_entry(
         )
     if data.recycling:
         entities.append(RecyclingNextChangeSensor(data.recycling, entry))
+    if data.air:
+        for offset in (0, 1):
+            entities.append(AirQualitySensor(data.air, entry, offset, None))
+            entities.extend(
+                AirQualitySensor(data.air, entry, offset, pollutant)
+                for pollutant in POLLUTANTS
+            )
+    if data.pollen:
+        entities.append(PollenEmittingSensor(data.pollen, entry))
     async_add_entities(entities)
 
 
@@ -94,3 +113,89 @@ class RecyclingNextChangeSensor(WasteEntity[RecyclingCoordinator], SensorEntity)
     def native_value(self) -> datetime | None:
         """Time of the next change."""
         return self.coordinator.data.next_change(dt_util.now())
+
+
+class AirQualitySensor(AirEntity[AirQualityCoordinator], SensorEntity):
+    """Air quality index, or the sub-index of a pollutant, today or tomorrow."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+
+    def __init__(
+        self,
+        coordinator: AirQualityCoordinator,
+        entry: DataAngersConfigEntry,
+        offset: int,
+        pollutant: str | None,
+    ) -> None:
+        """Initialise the sensor; pollutant None is the overall index."""
+        key = "air_quality" + (f"_{pollutant}" if pollutant else "")
+        if offset:
+            key += "_tomorrow"
+        super().__init__(coordinator, entry, key)
+        self._attr_translation_key = key
+        self._attr_options = list(AIR_LEVELS.values())
+        self._offset = offset
+        self._pollutant = pollutant
+        self._attr_icon = "mdi:air-filter" if pollutant else "mdi:leaf"
+        # The overall index of today and tomorrow are enabled; the 5
+        # sub-indices of tomorrow are there for those who want them.
+        self._attr_entity_registry_enabled_default = not (pollutant and offset)
+
+    def _index(self) -> AirIndex | None:
+        forecast = self.coordinator.forecast(self._offset)
+        if forecast is None:
+            return None
+        if self._pollutant is None:
+            return forecast.index
+        return forecast.pollutants.get(self._pollutant)
+
+    @property
+    def native_value(self) -> str | None:
+        """The level: good, medium, degraded..."""
+        index = self._index()
+        return index.level if index else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Numeric value (1 to 6, 7 for an event), colour and day."""
+        index = self._index()
+        forecast = self.coordinator.forecast(self._offset)
+        attributes: dict[str, Any] = {
+            "value": index.value if index else None,
+            "color": index.color if index else None,
+            "date": forecast.day.isoformat() if forecast else None,
+        }
+        if self._pollutant is None:
+            attributes["updated"] = (
+                forecast.updated.isoformat() if forecast and forecast.updated else None
+            )
+        return attributes
+
+
+class PollenEmittingSensor(AirEntity[PollenCoordinator], SensorEntity):
+    """Number of species of the pollinarium emitting pollen now."""
+
+    _attr_translation_key = "pollen_emitting"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_icon = "mdi:flower-pollen"
+
+    def __init__(
+        self, coordinator: PollenCoordinator, entry: DataAngersConfigEntry
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, entry, "pollen_emitting")
+
+    @property
+    def native_value(self) -> int:
+        """Number of species emitting pollen."""
+        return len(self.coordinator.data.emitting)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Species emitting pollen, by name, and when the data last changed."""
+        data = self.coordinator.data
+        return {
+            "species": [s.name for s in data.emitting],
+            "groups": sorted({s.group for s in data.emitting if s.group}),
+            "updated": data.updated.isoformat() if data.updated else None,
+        }

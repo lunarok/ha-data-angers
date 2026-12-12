@@ -56,6 +56,8 @@ _DATE = re.compile(r"date'\d{4}-\d{2}-\d{2}'")
 
 
 def _key(dataset: str, params: Any, *, any_date: bool = False) -> tuple:
+    if params is None:  # Dataset metadata, not a records query.
+        return dataset, None
     items = dict(params)
     if any_date and "where" in items:
         items["where"] = _DATE.sub("date'*'", items["where"])
@@ -85,6 +87,11 @@ class Portal:
     # Answer dated queries recorded on another day (the clock moved on).
     any_day = False
 
+    def __init__(self) -> None:
+        """Serve the recorded answers as they are."""
+        # Fixture name -> answer served instead of the recorded one.
+        self.overrides: dict[str, dict[str, Any]] = {}
+
 
 @pytest.fixture
 def portal(aioclient_mock: AiohttpClientMocker) -> Portal:
@@ -92,13 +99,18 @@ def portal(aioclient_mock: AiohttpClientMocker) -> Portal:
     settings = Portal()
 
     async def respond(method: str, url: URL, data: Any) -> AiohttpClientMockResponse:
-        dataset = url.path.split("/")[-2]
-        name = RECORDED_QUERIES.get(_key(dataset, url.query))
+        parts = url.path.split("/")
+        if parts[-1] == "records":
+            dataset, query = parts[-2], url.query
+        else:
+            dataset, query = parts[-1], None
+        name = RECORDED_QUERIES.get(_key(dataset, query))
         if name is None and settings.any_day:
-            name = RECORDED_ANY_DAY.get(_key(dataset, url.query, any_date=True))
+            name = RECORDED_ANY_DAY.get(_key(dataset, query, any_date=True))
         if name is None:
             raise AssertionError(f"No recorded answer for {url}")
-        return AiohttpClientMockResponse(method, url, json=load_fixture(name))
+        payload = settings.overrides.get(name) or load_fixture(name)
+        return AiohttpClientMockResponse(method, url, json=payload)
 
     aioclient_mock.get(re.compile(re.escape(API_BASE_URL)), side_effect=respond)
     return settings

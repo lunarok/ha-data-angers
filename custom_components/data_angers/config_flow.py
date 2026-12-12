@@ -38,6 +38,7 @@ from .const import (
     CONF_LOCATION_SOURCE,
     CONF_MODULES,
     CONF_NUMBER,
+    CONF_POLLEN_SPECIES,
     CONF_RECYCLING_CENTRE,
     CONF_STREET,
     CONF_ZONE,
@@ -319,7 +320,7 @@ class DataAngersConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class DataAngersOptionsFlow(OptionsFlow):
-    """Change the enabled modules and the recycling centre."""
+    """Change the enabled modules, the recycling centre and the pollen species."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -331,10 +332,9 @@ class DataAngersOptionsFlow(OptionsFlow):
         current = list(options.get(CONF_MODULES, AVAILABLE_MODULES))
         centre = options.get(CONF_RECYCLING_CENTRE, NEAREST_CENTRE)
         centres = [SelectOptionDict(value=NEAREST_CENTRE, label=NEAREST_CENTRE)]
+        client = DataAngersClient(async_get_clientsession(self.hass))
         try:
-            found = await DataAngersClient(
-                async_get_clientsession(self.hass)
-            ).async_recycling_centres()
+            found = await client.async_recycling_centres()
         except DataAngersError:
             _LOGGER.warning("Could not list the recycling centres")
             found = []
@@ -344,6 +344,20 @@ class DataAngersOptionsFlow(OptionsFlow):
         )
         if centre not in {option["value"] for option in centres}:
             centres.append(SelectOptionDict(value=centre, label=centre))
+        chosen = list(options.get(CONF_POLLEN_SPECIES, []))
+        try:
+            species = await client.async_pollinarium()
+        except DataAngersError:
+            _LOGGER.warning("Could not list the pollen species")
+            species = []
+        pollen = [
+            SelectOptionDict(value=s.key, label=f"{s.name} ({s.latin_name})")
+            for s in sorted(species, key=lambda s: s.name)
+        ]
+        known = {option["value"] for option in pollen}
+        pollen.extend(
+            SelectOptionDict(value=key, label=key) for key in chosen if key not in known
+        )
         schema = _modules_schema(current).extend(
             {
                 vol.Required(CONF_RECYCLING_CENTRE, default=centre): SelectSelector(
@@ -352,7 +366,14 @@ class DataAngersOptionsFlow(OptionsFlow):
                         mode=SelectSelectorMode.DROPDOWN,
                         translation_key=CONF_RECYCLING_CENTRE,
                     )
-                )
+                ),
+                vol.Optional(CONF_POLLEN_SPECIES, default=chosen): SelectSelector(
+                    SelectSelectorConfig(
+                        options=pollen,
+                        multiple=True,
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

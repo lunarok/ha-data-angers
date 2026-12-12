@@ -56,10 +56,37 @@ répondent qu'aux requêtes exactes enregistrées.
   `ouvert_on = "N"` marque une fermeture (181 lignes). Les heures sont locales.
 - Les deux jeux sont reliés par le nom (`nom_equipement` = `nom_decheterie`).
 
+## Qualité de l'air (`dataairplqualiteairangers`)
+
+- Une ligne par commune de la métropole (29) et par jour, depuis février 2024,
+  publiée par Air Pays de la Loire. `code_insee_commune` est un **entier**.
+- Seuls **aujourd'hui et demain** sont prévus (la description parle de J+2, mais
+  le portail s'arrête au lendemain ; l'API d'Air Pays de la Loire,
+  `data.airpl.org`, a J+2). La copie du portail est rafraîchie environ une fois
+  par jour (7 h 50 UTC le 12/12/2026).
+- `indice` est un libellé français en minuscules (`bon`, `moyen`, `dégradé`,
+  `mauvais`…), `valeur` va de 1 à 6 et `couleur` est la couleur officielle.
+  Depuis 2024, seuls les niveaux 1 à 4 apparaissent. Le champ du libellé de
+  l'ozone s'écrit **`sous_indice_03`** (zéro), sa valeur `sous_indice_o3_valeur`.
+- L'intégration lit le niveau dans la valeur, et à défaut dans le libellé.
+- Le 12/12/2026, Beaucouzé et Angers avaient les mêmes valeurs que
+  `data.airpl.org/api/v1/indice/commune/`, l'API derrière airpl.org.
+- L'indice change le **5 janvier 2027** (nouvelle directive européenne : seuils
+  abaissés, indice horaire). Le format du jeu de données pourra changer à ce moment.
+
+## Pollinarium (`pollinarium-sentinelle-angers`)
+
+- 16 espèces, **sans date** : une ligne par espèce avec son seul état actuel.
+  Les métadonnées du jeu (`metas.default.modified`, `GET /catalog/datasets/<id>`)
+  donnent la date du dernier changement.
+- `state` est un entier (0 = pas d'émission) et `value` un libellé français
+  (`"pas d'émission"`) ; `group` vaut Arbre, Graminée ou Herbacée. En décembre,
+  toutes les espèces sont à 0 : les autres codes sont inconnus. Tout `state`
+  supérieur à 0 est compté « en émission », et le libellé est affiché tel quel.
+- Licence : ODbL (et non la Licence Ouverte des autres jeux).
+
 ## Pour les modules suivants
 
-- **Pollinarium** : 16 espèces ; `state` est un entier (0 = pas d'émission) et
-  `value` un libellé français (`"pas d'émission"`) ; `group` vaut Arbre, Graminée ou Herbacée.
 - **Travaux** (`info-travaux`) : `location` est une Feature GeoJSON (un Point
   pour l'instant) et `geo_point_2d` un point ; `startat`/`endat` sont en UTC ;
   `traffic` est un code (`slow`, `deviated`…). Les chantiers passés restent

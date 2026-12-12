@@ -54,10 +54,36 @@ answer the exact queries recorded there.
   `ouvert_on = "N"` marks a closing (181 rows). Times are local.
 - The two datasets are linked by name (`nom_equipement` = `nom_decheterie`).
 
+## Air quality (`dataairplqualiteairangers`)
+
+- One row per commune of the metropolis (29) and per day, from February 2024,
+  published by Air Pays de la Loire. `code_insee_commune` is an **integer**.
+- Only **today and tomorrow** are forecast (the description mentions J+2, but the
+  portal stops at tomorrow; Air Pays de la Loire's own API, `data.airpl.org`, has
+  J+2). The portal copy is refreshed about once a day (07:50 UTC on 12/12/2026).
+- `indice` is a lower-case French label (`bon`, `moyen`, `dégradé`, `mauvais`…),
+  `valeur` 1 to 6 and `couleur` the official colour. Since 2024 only levels 1 to
+  4 occur. The ozone label field is spelt **`sous_indice_03`** (zero), its value
+  `sous_indice_o3_valeur`.
+- The integration reads the level from the value, and falls back on the label.
+- On 12/12/2026, Beaucouzé and Angers had the same values as
+  `data.airpl.org/api/v1/indice/commune/`, the API behind airpl.org.
+- The index changes on **5 January 2027** (new European directive: lower
+  thresholds, hourly index). The dataset's format may change then.
+
+## Pollinarium (`pollinarium-sentinelle-angers`)
+
+- 16 species, **no date**: one row per species with its current state only.
+  The dataset's `metas.default.modified` (`GET /catalog/datasets/<id>`) tells
+  when the data last changed.
+- `state` is an integer (0 = no emission) and `value` a French label
+  (`"pas d'émission"`); `group` is Arbre, Graminée or Herbacée. In December every
+  species is at 0, so the other codes are unknown: any `state` above 0 is taken
+  as "emitting", and the label is shown as is.
+- Licence: ODbL (not the Licence Ouverte of the other datasets).
+
 ## For later modules
 
-- **Pollinarium**: 16 species; `state` is an integer (0 = no emission) and
-  `value` a French label (`"pas d'émission"`); `group` is Arbre, Graminée or Herbacée.
 - **Works** (`info-travaux`): `location` is a GeoJSON Feature (a Point so far)
   and `geo_point_2d` a point; `startat`/`endat` are UTC; `traffic` is a code
   (`slow`, `deviated`…). Past works are kept (5,419 rows): filter on `endat`.
