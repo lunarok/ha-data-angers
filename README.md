@@ -9,7 +9,7 @@
 
 A Home Assistant integration that brings together the everyday public data of **Angers Loire Métropole** (29 communes), from the open data portal [data.angers.fr](https://data.angers.fr).
 
-> **Status: under development.** 0.3.4 adds pollution episodes and a pollen alert. Irigo public transport comes in 0.4.0.
+> **Status: under development.** 0.3.5 adds pollen concentrations and numeric indices for statistics. Irigo public transport comes in 0.4.0.
 
 ## Features
 
@@ -100,6 +100,7 @@ The **Air quality** device gathers:
 |---|---|
 | Index / Index tomorrow | Index of your commune, from Air Pays de la Loire: good, medium, degraded, poor, very poor, extremely poor (or event). Attributes: numeric value (1 to 6), official colour, day, last update. |
 | PM2.5, PM10, O₃, NO₂, SO₂ index | Sub-index of each pollutant today; the index is the worst of them. The same for tomorrow, disabled by default. |
+| Index value | Today's index as a number (1 to 6), with long-term statistics for history graphs. Disabled by default. |
 
 - The index covers the commune of the address; today's sensors switch to tomorrow's values at midnight. Refreshed every hour, no account needed.
 - From **5 January 2027** the national index changes (lower thresholds, hourly values): expect more "degraded" days, which does not mean the air got worse.
@@ -124,6 +125,9 @@ The **Pollen** device gathers:
 |---|---|
 | Index / Index tomorrow | Pollen index of your commune (Atmo France, computed by Air Pays de la Loire): very low, low, moderate, high, very high, extremely high. Attributes: value (1 to 6), responsible pollen (empty at "very low": Atmo France then names all six), alert, source, day, update. |
 | Alder, birch, grass, mugwort, ragweed, olive index | Level of each pollen today, with the modelled concentration and its unit (grains/m³) as attributes. The same for tomorrow, disabled by default. |
+| Index day after tomorrow | The same index two days ahead. Disabled by default. |
+| Index value | Today's index as a number (1 to 6), with long-term statistics. Disabled by default. |
+| Alder, birch, grass, mugwort, ragweed, olive concentration | Today's modelled concentration in grains/m³, with long-term statistics to follow a pollen season. |
 | Alert | "Alert" when Atmo France raises a pollen alert today for your commune. |
 | Species emitting | Number of species releasing pollen now at the pollinarium sentinelle of Angers (Parc Bellefontaine). Attributes: their names, groups and when the pollinarium was last updated. |
 | *Species* emitting | "Emitting" when the species releases pollen, else "Not emitting". Only for the species ticked in **Configure** (16 species: alder, hazel, birch, oak, cypress, ash, willow, grasses, plantain, mugwort…). |

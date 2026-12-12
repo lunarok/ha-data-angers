@@ -91,6 +91,18 @@ def _state(hass: HomeAssistant, domain: str, key: str):
 
 
 @pytest.mark.usefixtures("paris")
+async def test_air_quality_value(hass: HomeAssistant, portal: Portal) -> None:
+    """The numeric index, disabled by default, for statistics."""
+    entry = er.async_get(hass).async_get_or_create(
+        "sensor", DOMAIN, f"{CAMELIAS.unique_id}_air_quality_value", disabled_by=None
+    )
+    await _setup(hass)
+    state = hass.states.get(entry.entity_id)
+    assert state.state == "2"
+    assert state.attributes["state_class"] == "measurement"
+
+
+@pytest.mark.usefixtures("paris")
 async def test_air_quality_without_metadata(
     hass: HomeAssistant, portal: Portal
 ) -> None:
