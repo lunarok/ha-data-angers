@@ -279,6 +279,8 @@ async def test_reauth(hass: HomeAssistant, portal: Portal) -> None:
     assert result["reason"] == "reauth_successful"
     assert entry.data[CONF_USERNAME] == "test@example.com"
     assert entry.data[CONF_PASSWORD] == "test-password"
+    # Let the reload started by the flow end inside the test.
+    await hass.async_block_till_done()
 
 
 # "Add device" button ---------------------------------------------------------
