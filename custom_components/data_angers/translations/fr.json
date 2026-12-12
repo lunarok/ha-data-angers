@@ -118,12 +118,13 @@
       "step": {
         "user": {
           "title": "Ajouter un équipement",
-          "description": "Que voulez-vous suivre à {address} ? Déchets, qualité de l'air et pollen n'existent qu'une fois par lieu ; on peut suivre autant d'arrêts Irigo que voulu.",
+          "description": "Que voulez-vous suivre à {address} ? Déchets, qualité de l'air et pollen n'existent qu'une fois par lieu ; on peut suivre autant d'arrêts Irigo et de parkings que voulu.",
           "menu_options": {
             "waste": "Déchets : collectes et déchèterie",
             "air": "Qualité de l'air et épisodes de pollution",
             "pollen": "Pollen : indice et pollinarium d'Angers",
-            "stop": "Arrêt Irigo (bus, tram)"
+            "stop": "Arrêt Irigo (bus, tram)",
+            "parking": "Parking (places libres en temps réel)"
           }
         },
         "waste": {
@@ -193,6 +194,16 @@
           "data_description": {
             "lines": "Un capteur « prochain passage » est créé pour chaque ligne et direction cochée. Si tout est coché, les nouvelles lignes seront suivies aussi."
           }
+        },
+        "parking": {
+          "title": "Parking",
+          "description": "Les parkings d'Angers suivis en temps réel, du plus proche au plus loin de {address}.",
+          "data": {
+            "parking": "Parking"
+          },
+          "data_description": {
+            "parking": "Les places libres sont mises à jour toutes les 5 minutes. Un parking sans distance n'a pas de description sur data.angers.fr (adresse, capacité)."
+          }
         }
       },
       "error": {
@@ -206,7 +217,10 @@
         "cannot_connect": "Impossible de télécharger les horaires Irigo. Réessayez plus tard.",
         "stop_gone": "Cet arrêt n'existe plus dans les horaires Irigo. Supprimez-le puis ajoutez le nouvel arrêt.",
         "already_configured": "Cet équipement existe déjà pour ce lieu.",
-        "reconfigure_successful": "Réglages enregistrés."
+        "reconfigure_successful": "Réglages enregistrés.",
+        "parking_cannot_connect": "Impossible de lister les parkings sur data.angers.fr. Réessayez plus tard.",
+        "no_parking": "Tous les parkings sont déjà suivis pour ce lieu.",
+        "no_settings": "Un parking n'a pas de réglage. Supprimez-le pour ne plus le suivre."
       }
     }
   },
@@ -379,6 +393,13 @@
           "upcoming": {
             "name": "Perturbations à venir"
           }
+        }
+      },
+      "parking_full": {
+        "name": "Complet",
+        "state": {
+          "on": "Complet",
+          "off": "Places disponibles"
         }
       }
     },
@@ -1212,6 +1233,13 @@
             "name": "Couleur du texte"
           }
         }
+      },
+      "parking_free": {
+        "name": "Places libres",
+        "unit_of_measurement": "places"
+      },
+      "parking_occupancy": {
+        "name": "Taux d'occupation"
       }
     }
   },

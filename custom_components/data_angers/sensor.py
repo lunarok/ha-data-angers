@@ -10,6 +10,7 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorStateClass,
 )
+from homeassistant.const import PERCENTAGE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
@@ -34,6 +35,7 @@ from .coordinator import (
 )
 from .entity import (
     AirEntity,
+    ParkingEntity,
     PollenEntity,
     TransportEntity,
     WasteEntity,
@@ -41,6 +43,7 @@ from .entity import (
     category_name,
 )
 from .irigo import Departure, Line, Timetable
+from .parking import CarPark, ParkingCoordinator
 from .transport import TransportCoordinator
 
 PARALLEL_UPDATES = 0
@@ -87,6 +90,15 @@ async def async_setup_entry(
     add_module_entities(entry, async_add_entities, entities)
     if data.transport:
         _add_transport_sensors(data.transport, entry, async_add_entities)
+    if data.parking:
+        for subentry_id in data.parking.parkings:
+            async_add_entities(
+                [
+                    ParkingFreeSensor(data.parking, entry, subentry_id),
+                    ParkingOccupancySensor(data.parking, entry, subentry_id),
+                ],
+                config_subentry_id=subentry_id,
+            )
 
 
 def _add_transport_sensors(
@@ -526,3 +538,90 @@ class PollenConcentrationSensor(PollenEntity[PollenIndexCoordinator], SensorEnti
             return None
         level = forecast.taxa.get(self._taxon)
         return level.concentration if level else None
+
+
+def parking_attributes(park: CarPark | None) -> dict[str, Any]:
+    """Description of a car park, as shown in the attributes."""
+    if park is None:
+        return {}
+    info = park.info
+    if info is None:
+        return {"parking": park.name}
+    height = info.max_height
+    if height is not None and height > 10:  # The portal gives centimetres.
+        height = height / 100
+    return {
+        "parking": park.name,
+        "capacity": info.capacity,
+        "address": info.address,
+        "latitude": info.latitude,
+        "longitude": info.longitude,
+        "free_of_charge": info.free_of_charge,
+        "disabled_spaces": info.disabled_spaces,
+        "charging_spaces": info.charging_spaces,
+        "max_height": height,
+        "prices": info.prices,
+        "url": info.url,
+    }
+
+
+class ParkingFreeSensor(ParkingEntity, SensorEntity):
+    """Free spaces of a car park, in real time."""
+
+    # The unit ("places", "spaces") comes from the translations.
+    _attr_translation_key = "parking_free"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(
+        self,
+        coordinator: ParkingCoordinator,
+        entry: DataAngersConfigEntry,
+        subentry_id: str,
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, entry, subentry_id, "free")
+
+    @property
+    def native_value(self) -> int | None:
+        """Free spaces."""
+        park = self.park
+        return park.free if park else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Capacity, address, prices and when the data last changed."""
+        data = self.coordinator.data
+        updated = data.updated if data else None
+        return {
+            **parking_attributes(self.park),
+            "updated": updated.isoformat() if updated else None,
+        }
+
+
+class ParkingOccupancySensor(ParkingEntity, SensorEntity):
+    """Share of the spaces taken."""
+
+    _attr_translation_key = "parking_occupancy"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = PERCENTAGE
+
+    def __init__(
+        self,
+        coordinator: ParkingCoordinator,
+        entry: DataAngersConfigEntry,
+        subentry_id: str,
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, entry, subentry_id, "occupancy")
+
+    @property
+    def available(self) -> bool:
+        """Only when the capacity of the car park is known."""
+        park = self.park
+        return super().available and park is not None and park.occupancy is not None
+
+    @property
+    def native_value(self) -> int | None:
+        """Percentage of the spaces taken."""
+        park = self.park
+        return park.occupancy if park else None

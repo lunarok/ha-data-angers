@@ -9,7 +9,7 @@
 
 A Home Assistant integration that brings together the everyday public data of **Angers Loire Métropole** (29 communes), from the open data portal [data.angers.fr](https://data.angers.fr).
 
-**Status: under development.** 0.5.1 adds the Irigo stop card. 0.5.0 replaced the module checkboxes with a single **Add device** button: waste, air quality, pollen or Irigo stop. Existing places are converted automatically, entities keep their IDs.
+**Status: under development.** 0.6.0 adds the car parks (free spaces in real time) and their card. 0.5.1 added the Irigo stop card. 0.5.0 replaced the module checkboxes with a single **Add device** button: waste, air quality, pollen or Irigo stop. Existing places are converted automatically, entities keep their IDs.
 
 
 ## Features
@@ -23,7 +23,8 @@ A Home Assistant integration that brings together the everyday public data of **
 | Pollen | 0.3 | Pollen index of your commune and level of 6 pollens (free Atmo Data account), species emitting at the Angers pollinarium. |
 | Irigo public transport | 0.4 | Next departures at your stops (real time), disruptions on your lines. |
 | Add device button | 0.5 | One button per place to add waste, air quality, pollen or as many Irigo stops as you like; each device has its own settings. |
-| Car parks, roadworks, low emission zone | 0.6 | Free spaces, nearby roadworks, whether you are inside the ZFE. |
+| Car parks | 0.6 | Free spaces in real time, occupancy and "full" for the car parks you choose, with their dashboard card. |
+| Roadworks | 0.7 | Works near the place, with their dates and impact on traffic. |
 | Air quality and Pollen cards | 0.3.5 | Lovelace cards shipped with the integration, one per device: air quality and pollution episodes; pollen and pollinarium. |
 | Waste card | 0.3.6 | Next collection of each bin, then the following ones, and the recycling centre (open or closed, today's hours). |
 | Irigo card | 0.5.1 | Next departures of a stop by line, in the line colours, real time and disruptions. |
@@ -66,7 +67,7 @@ The address is stored once and is never recalculated on its own: moving the zone
 
 ### Devices of a place
 
-On the integration page, the **Add device** button of the place opens a menu: **Waste**, **Air quality**, **Pollen** (once per place) and **Irigo stop** (as many as you like). The settings of a device (recycling centre, pollution episodes, pollen species, lines of a stop) are changed with its ⋮ button, then **Reconfigure**. Deleting a device removes its entities.
+On the integration page, the **Add device** button of the place opens a menu: **Waste**, **Air quality**, **Pollen** (once per place), **Irigo stop** and **Car park** (as many as you like). The settings of a device (recycling centre, pollution episodes, pollen species, lines of a stop) are changed with its ⋮ button, then **Reconfigure**. Deleting a device removes its entities.
 
 Places created before 0.5.0 are converted when Home Assistant starts: each ticked module becomes a device with the same settings, and entities keep their IDs and history.
 
@@ -198,6 +199,36 @@ actions:
         Line 8: {{ state_attr('sensor.irigo_rouairie_line_8_les_ponts_de_ce_moulin_marcille', 'delay') }} min late.
 ```
 
+## Car parks
+
+Each car park you follow is a **separate device** of the place ("Parking du Ralliement"), with its free spaces in real time. The 19 car parks run by ALTER in Angers are available.
+
+1. On the integration page, click **Add device** on the place, then **Car park**.
+2. Pick the car park: the list starts with the closest ones to the address, with their capacity and distance.
+
+| Entity | What it shows |
+|---|---|
+| Free spaces | Number of free spaces. Attributes: capacity, address, position, disabled and charging spaces, maximum height (m), prices (1 h, 2 h, 24 h, in €, as published), link, time of the last data. |
+| Occupancy | Share of the spaces taken (%). Only for car parks whose capacity is published. |
+| Full | "Full" when no space is free. |
+
+- **Refresh**: every 5 minutes (the portal updates the data every minute).
+- **Names**: the live data uses technical names ("Saint Laud 2"). They are matched with the description of the car park ("Parking St Laud II") by name. Three car parks have no description that fits for sure (Berges de Maine, Château, Mitterrand Rennes): they show their free spaces, without capacity or occupancy.
+- If a car park leaves the live data, its sensors become unavailable.
+
+Example, a notification when the car park is almost full:
+
+```yaml
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.parking_du_ralliement_free_spaces
+    below: 20
+actions:
+  - action: notify.notify
+    data:
+      message: "Ralliement: {{ states('sensor.parking_du_ralliement_free_spaces') }} spaces left."
+```
+
 ## Dashboard cards
 
 The integration ships one dashboard card per type of device, loaded automatically (nothing to add in **Resources**). In a dashboard: **Add card**, search for **Data Angers**, then pick the place. Each card finds the sensors of its device by itself; its title is the device name unless you set one.
@@ -205,6 +236,7 @@ The integration ships one dashboard card per type of device, loaded automaticall
 - **Data Angers — Waste**: next collection of each bin (today, tomorrow, the day of the week or in how many days), the following dates, a tag when a collection is moved, and the recycling centre: open or closed, next opening or closing, today's hours.
 - **Data Angers — Air quality**: index today and tomorrow in its official colour, each pollutant on a 6-level bar, and a banner when a pollution episode (information or alert) is announced.
 - **Data Angers — Pollen**: index today and tomorrow, each pollen on a 6-level bar with its concentration, the pollen alert, and the species emitting at the Angers pollinarium.
+- **Data Angers — Car parks** (choose one or more car parks): free spaces in large type, coloured by occupancy (green, orange from 70 %, red from 90 % or when full), with a bar of the occupancy and the capacity.
 - **Data Angers — Irigo stop** (choose the stop rather than the place): one row per line and direction in the line colours, with its next 3 departures ("3 min" within the hour, else the time), the delay or advance and a real-time mark; or, unticking **Group by line and direction**, the next departures of all lines in order. A banner shows each disruption in force (lines, end, link to the detour map).
 
 ```yaml
@@ -223,11 +255,18 @@ count: 6               # departures shown (3 at most per line)
 show_disruption: true
 ```
 
+```yaml
+type: custom:data-angers-parking-card
+devices:               # the car parks, chosen in the visual editor
+  - <device>
+show_capacity: true    # occupancy bar and capacity
+```
+
 After an update, reload the page (Ctrl+F5) if a card does not change.
 
 ## Data and licences
 
-- Data: Angers Loire Métropole and the City of Angers, published on [data.angers.fr](https://data.angers.fr) under the [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Air quality: Air Pays de la Loire. Pollen index: "Source : Atmo France / AASQA" (Air Pays de la Loire), via Atmo Data, under the [ODbL](https://opendatacommons.org/licenses/odbl/). Pollinarium sentinelle of Angers: Air Pays de la Loire, under the ODbL. Irigo timetable and real time: Angers Loire Métropole / Irigo (RATP Dev), through the dataset `angers-loire-metropole-horaires-reseau-irigo-gtfs-rt`.
+- Data: Angers Loire Métropole and the City of Angers, published on [data.angers.fr](https://data.angers.fr) under the [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Air quality: Air Pays de la Loire. Pollen index: "Source : Atmo France / AASQA" (Air Pays de la Loire), via Atmo Data, under the [ODbL](https://opendatacommons.org/licenses/odbl/). Pollinarium sentinelle of Angers: Air Pays de la Loire, under the ODbL. Irigo timetable and real time: Angers Loire Métropole / Irigo (RATP Dev), through the dataset `angers-loire-metropole-horaires-reseau-irigo-gtfs-rt`. Car parks: free spaces by ALTER (`parking-angers`, under the ODbL), descriptions by the City of Angers (`angers_stationnement`).
 - This integration is **not** an official product of Angers Loire Métropole.
 - Code: [GPL-3.0](LICENSE). Icon and logo: original artwork of this project, under the same licence (sources in [`docs/brand`](docs/brand)).
 

@@ -26,6 +26,7 @@ from .coordinator import (
 from .devices import subentry_settings
 from .entity import (
     AirEntity,
+    ParkingEntity,
     PollenEntity,
     TransportEntity,
     WasteEntity,
@@ -33,6 +34,7 @@ from .entity import (
     category_name,
 )
 from .irigo import Alert, Timetable
+from .parking import ParkingCoordinator
 from .transport import TransportCoordinator
 
 PARALLEL_UPDATES = 0
@@ -69,6 +71,12 @@ async def async_setup_entry(
         for subentry_id in data.transport.stops:
             async_add_entities(
                 [DisruptionSensor(data.transport, entry, subentry_id)],
+                config_subentry_id=subentry_id,
+            )
+    if data.parking:
+        for subentry_id in data.parking.parkings:
+            async_add_entities(
+                [ParkingFullSensor(data.parking, entry, subentry_id)],
                 config_subentry_id=subentry_id,
             )
 
@@ -303,3 +311,24 @@ class PollenAlertSensor(PollenEntity[PollenIndexCoordinator], BinarySensorEntity
         """Day of the index."""
         forecast = self.coordinator.forecast(0)
         return {"date": forecast.day.isoformat() if forecast else None}
+
+
+class ParkingFullSensor(ParkingEntity, BinarySensorEntity):
+    """Whether a car park has no free space left."""
+
+    _attr_translation_key = "parking_full"
+
+    def __init__(
+        self,
+        coordinator: ParkingCoordinator,
+        entry: DataAngersConfigEntry,
+        subentry_id: str,
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, entry, subentry_id, "full")
+
+    @property
+    def is_on(self) -> bool | None:
+        """Full when no space is free."""
+        park = self.park
+        return park.free <= 0 if park and park.free is not None else None

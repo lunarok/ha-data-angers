@@ -118,12 +118,13 @@
       "step": {
         "user": {
           "title": "Add device",
-          "description": "What do you want to follow at {address}? Waste, air quality and pollen exist once per place; you can follow as many Irigo stops as you want.",
+          "description": "What do you want to follow at {address}? Waste, air quality and pollen exist once per place; you can follow as many Irigo stops and car parks as you want.",
           "menu_options": {
             "waste": "Waste: collections and recycling centre",
             "air": "Air quality and pollution episodes",
             "pollen": "Pollen: index and pollinarium of Angers",
-            "stop": "Irigo stop (bus, tram)"
+            "stop": "Irigo stop (bus, tram)",
+            "parking": "Car park (free spaces in real time)"
           }
         },
         "waste": {
@@ -193,6 +194,16 @@
           "data_description": {
             "lines": "A \"next departure\" sensor is created for each line and direction ticked. If all are ticked, new lines will be followed too."
           }
+        },
+        "parking": {
+          "title": "Car park",
+          "description": "The car parks of Angers followed in real time, from the closest to the farthest from {address}.",
+          "data": {
+            "parking": "Car park"
+          },
+          "data_description": {
+            "parking": "Free spaces are updated every 5 minutes. A car park with no distance has no description on data.angers.fr (address, capacity)."
+          }
         }
       },
       "error": {
@@ -206,7 +217,10 @@
         "cannot_connect": "Could not download the Irigo timetable. Try again later.",
         "stop_gone": "This stop no longer exists in the Irigo timetable. Delete it, then add the new stop.",
         "already_configured": "This device already exists for this place.",
-        "reconfigure_successful": "Settings saved."
+        "reconfigure_successful": "Settings saved.",
+        "parking_cannot_connect": "Could not list the car parks on data.angers.fr. Try again later.",
+        "no_parking": "Every car park is already followed for this place.",
+        "no_settings": "A car park has no settings. Delete it to stop following it."
       }
     }
   },
@@ -379,6 +393,13 @@
           "upcoming": {
             "name": "Upcoming disruptions"
           }
+        }
+      },
+      "parking_full": {
+        "name": "Full",
+        "state": {
+          "on": "Full",
+          "off": "Spaces available"
         }
       }
     },
@@ -1212,6 +1233,13 @@
             "name": "Text colour"
           }
         }
+      },
+      "parking_free": {
+        "name": "Free spaces",
+        "unit_of_measurement": "spaces"
+      },
+      "parking_occupancy": {
+        "name": "Occupancy"
       }
     }
   },

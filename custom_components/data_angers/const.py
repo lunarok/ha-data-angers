@@ -239,3 +239,15 @@ KIND_TITLES: Final = {
     "fr": {KIND_WASTE: "Déchets", KIND_AIR: "Qualité de l'air", KIND_POLLEN: "Pollen"},
     "en": {KIND_WASTE: "Waste", KIND_AIR: "Air quality", KIND_POLLEN: "Pollen"},
 }
+
+# Car parks (0.6): live free spaces (ALTER, every minute) and the description
+# of each car park (capacity, address, prices). The live names are technical
+# ones; they are matched with the descriptions by name, plus these aliases.
+DATASET_PARKING_SPACES: Final = "parking-angers"
+DATASET_PARKING_INFO: Final = "angers_stationnement"
+KIND_PARKING: Final = "parking"
+CONF_PARKING: Final = "parking"
+PARKING_ALIASES: Final = {
+    # Place de la République: the car park of the Halles.
+    "republique": "49007-P-003",
+}

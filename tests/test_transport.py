@@ -227,7 +227,7 @@ async def test_stop_with_other_devices(
         (entry.entry_id, SUBENTRY_DEVICE), context={"source": "user"}
     )
     # Air quality already exists: not offered again; stops always are.
-    assert result["menu_options"] == ["waste", "pollen", "stop"]
+    assert result["menu_options"] == ["waste", "pollen", "stop", "parking"]
 
 
 # Entities ------------------------------------------------------------------

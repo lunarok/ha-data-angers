@@ -244,6 +244,23 @@ def fixtures(today: date) -> dict[str, tuple[str, dict[str, str] | None]]:
             "angers-loire-metropole-horaires-reseau-irigo-gtfs-rt",
             {"select": "description,url", "limit": "20"},
         ),
+        # Car parks: live free spaces, their descriptions, last change.
+        "parking_spaces": (
+            "parking-angers",
+            {"select": "nom,disponible", "limit": "100"},
+        ),
+        "parking_info": (
+            "angers_stationnement",
+            {
+                "select": (
+                    "id,nom,adresse,url,gratuit,nb_places,nb_pmr,"
+                    "nb_voitures_electriques,hauteur_max,xlong,ylat,tarif_1h,"
+                    "tarif_2h,tarif_24h,type_ouvrage,info"
+                ),
+                "limit": "100",
+            },
+        ),
+        "parking_dataset": ("parking-angers", None),
         # Later modules: record the formats checked in step 1 -------------
         "works_sample": ("info-travaux", {"order_by": "startat desc", "limit": "3"}),
     }

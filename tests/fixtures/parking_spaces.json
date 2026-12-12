@@ -1,0 +1,81 @@
+{
+ "total_count": 19,
+ "results": [
+  {
+   "nom": "Ralliement",
+   "disponible": 8
+  },
+  {
+   "nom": "Moliere",
+   "disponible": 19
+  },
+  {
+   "nom": "Bressigny",
+   "disponible": 43
+  },
+  {
+   "nom": "Maternite",
+   "disponible": 49
+  },
+  {
+   "nom": "Mitterrand Maine",
+   "disponible": 9
+  },
+  {
+   "nom": "Republique",
+   "disponible": 12
+  },
+  {
+   "nom": "Haras Public",
+   "disponible": 47
+  },
+  {
+   "nom": "Larrey",
+   "disponible": 28
+  },
+  {
+   "nom": "Confluences",
+   "disponible": 26
+  },
+  {
+   "nom": "Leclerc",
+   "disponible": 3
+  },
+  {
+   "nom": "Saint Laud 2",
+   "disponible": 164
+  },
+  {
+   "nom": "Quai",
+   "disponible": 102
+  },
+  {
+   "nom": "Mail",
+   "disponible": 8
+  },
+  {
+   "nom": "Saint Laud",
+   "disponible": 22
+  },
+  {
+   "nom": "Berges De Maine",
+   "disponible": 90
+  },
+  {
+   "nom": "Marengo",
+   "disponible": 147
+  },
+  {
+   "nom": "Saint Serge Patinoire",
+   "disponible": 104
+  },
+  {
+   "nom": "Mitterrand Rennes",
+   "disponible": 20
+  },
+  {
+   "nom": "Chateau",
+   "disponible": 80
+  }
+ ]
+}

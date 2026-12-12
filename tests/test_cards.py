@@ -35,6 +35,7 @@ async def test_cards_served(
         "data-angers-pollen-card",
         "data-angers-waste-card",
         "data-angers-irigo-card",
+        "data-angers-parking-card",
     ):
         assert f'type: "{card}"' in script
 

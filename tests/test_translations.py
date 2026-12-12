@@ -85,6 +85,7 @@ def test_device_flow_labels(lang: str) -> None:
         "air",
         "pollen",
         "stop",
+        "parking",
     }
     for reason in set(re.findall(r'reason="(\w+)"', DEVICE_FLOW)):
         assert reason in strings["abort"], reason
