@@ -74,7 +74,7 @@ def _sectors(where: str) -> dict[str, str]:
 
 
 def _calendar(sectors: list[str], start: date) -> dict[str, str]:
-    ids = ", ".join(f'"{sector}"' for sector in sectors)
+    ids = ", ".join(f'"{sector}"' for sector in sorted(sectors))
     end = start + timedelta(days=366)
     return {
         "where": (
@@ -83,6 +83,19 @@ def _calendar(sectors: list[str], start: date) -> dict[str, str]:
         ),
         "select": "id_secteur,date_collecte,exception",
         "order_by": "date_collecte",
+        "limit": "100",
+    }
+
+
+def _hours(centre: str, start: date) -> dict[str, str]:
+    return {
+        "where": (
+            f'nom_equipement = "{centre}"'
+            f" and jour >= date'{start}'"
+            f" and jour < date'{start + timedelta(days=14)}'"
+        ),
+        "select": "jour,ouvert_on,heure_debut_ouverture,heure_fin_ouverture,nom_equipement",
+        "order_by": "jour, heure_debut_ouverture",
         "limit": "100",
     }
 
@@ -130,13 +143,26 @@ def fixtures(today: date) -> dict[str, tuple[str, dict[str, str]]]:
         "sectors_angers_tournebelles_by_name": (
             "secteurs-de-collecte-tri-et-plus",
             _sectors(
-                'codinsee = "49007" and id_voie is null and libvoie = "DES TOURNEBELLES"'
+                'codinsee = "49007" and id_voie is null'
+                ' and libvoie in ("DES TOURNEBELLES", "TOURNEBELLES")'
             ),
         ),
         # Collection calendar ---------------------------------------------
         "calendar_beaucouze": (
             "calendrier-tri-et-plus",
             _calendar([BEAUCOUZE_OM, BEAUCOUZE_TRI], today),
+        ),
+        # Regular OM and TRI sectors, plus a separate OM sector for holidays.
+        "calendar_angers_marechal_juin": (
+            "calendrier-tri-et-plus",
+            _calendar(
+                [
+                    "20160211112614566486",
+                    "20160211112654566512",
+                    "20241231142554607297",
+                ],
+                today,
+            ),
         ),
         # Recycling centres -----------------------------------------------
         "recycling_centres": (
@@ -146,18 +172,14 @@ def fixtures(today: date) -> dict[str, tuple[str, dict[str, str]]]:
                 "limit": "100",
             },
         ),
+        # Closest to Square des Camélias, then one chosen in the options.
+        "recycling_hours_sauloup": (
+            "decheterie_horaires",
+            _hours("Sauloup (Saint-Jean-de-Linières)", today),
+        ),
         "recycling_hours_brunelleries": (
             "decheterie_horaires",
-            {
-                "where": (
-                    'nom_equipement = "Brunelleries (Bouchemaine)"'
-                    f" and jour >= date'{today}'"
-                    f" and jour < date'{today + timedelta(days=14)}'"
-                ),
-                "select": "jour,ouvert_on,heure_debut_ouverture,heure_fin_ouverture,nom_equipement",
-                "order_by": "jour, heure_debut_ouverture",
-                "limit": "100",
-            },
+            _hours("Brunelleries (Bouchemaine)", today),
         ),
         # Later modules: record the formats checked in step 1 -------------
         "pollinarium": ("pollinarium-sentinelle-angers", {"limit": "100"}),

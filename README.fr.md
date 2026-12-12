@@ -6,11 +6,10 @@
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 [![Validate](https://github.com/lunarok/ha-data-angers/actions/workflows/validate.yml/badge.svg)](https://github.com/lunarok/ha-data-angers/actions/workflows/validate.yml)
-[![Tests](https://github.com/lunarok/ha-data-angers/actions/workflows/tests.yml/badge.svg)](https://github.com/lunarok/ha-data-angers/actions/workflows/tests.yml)
 
 Une intégration Home Assistant qui rassemble les données publiques utiles au quotidien sur **Angers Loire Métropole** (29 communes), à partir du portail [data.angers.fr](https://data.angers.fr).
 
-> **État : en développement.** La 0.1.0 ne contient que la configuration du lieu. Le module Déchets arrive en 0.2.0.
+> **État : en développement.** La 0.2.0 ajoute le module Déchets. L'air et les pollens arrivent en 0.3.0.
 
 ## Fonctionnalités
 
@@ -55,6 +54,39 @@ Nécessite Home Assistant **2026.3** ou plus récent.
 
 L'adresse est enregistrée une fois pour toutes et n'est jamais recalculée d'elle-même : déplacer la zone ensuite ne change rien. Pour la changer, utilisez **Reconfigurer** sur l'intégration. Les modules se modifient à tout moment avec **Configurer**.
 
+## Module Déchets
+
+L'appareil **Déchets** rassemble :
+
+| Entité | Ce qu'elle indique |
+|---|---|
+| Prochaine collecte ordures ménagères / Prochaine collecte tri | Date de la prochaine collecte (aujourd'hui compris). Attributs : les 3 prochaines dates, les jours restants, si le jour est décalé par un jour férié, le nom des secteurs. |
+| Ordures ménagères aujourd'hui / demain, Tri aujourd'hui / demain | Activé quand il y a une collecte ce jour-là. Ils basculent à minuit. |
+| Collectes (calendrier) | Toutes les collectes des 12 prochains mois, en événements sur la journée. |
+| Déchèterie ouverte | Si la déchèterie est ouverte maintenant (vérifié chaque minute). Attributs : nom, adresse, téléphone, position et horaires du jour. |
+| Déchèterie : prochain changement | Prochaine ouverture si elle est fermée, prochaine fermeture si elle est ouverte. |
+
+- Les secteurs de collecte sont déduits de la rue et du numéro : côtés pair et impair, plages de numéros et semaines de jours fériés sont pris en compte. Une rue desservie seulement par un point d'apport volontaire (PAV) n'a pas d'entité de collecte.
+- Les décalages des jours fériés sont déjà dans le calendrier publié par la métropole : les capteurs les suivent sans rien régler.
+- La déchèterie est la plus proche par défaut. Choisissez-en une autre dans **Configurer**.
+- Les données sont rafraîchies toutes les 6 heures (calendrier) et toutes les 24 heures (horaires des déchèteries).
+
+Exemple, un rappel la veille au soir :
+
+```yaml
+triggers:
+  - trigger: time
+    at: "19:00:00"
+conditions:
+  - condition: state
+    entity_id: binary_sensor.dechets_tri_demain
+    state: "on"
+actions:
+  - action: notify.notify
+    data:
+      message: "Sortir la poubelle de tri ce soir."
+```
+
 ## Données et licences
 
 - Données : Angers Loire Métropole et Ville d'Angers, publiées sur [data.angers.fr](https://data.angers.fr) sous [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Qualité de l'air : Air Pays de la Loire. Pollens : pollinarium sentinelle d'Angers.
@@ -64,6 +96,7 @@ L'adresse est enregistrée une fois pour toutes et n'est jamais recalculée d'el
 ## Dépannage
 
 - **« Aucune adresse d'Angers Loire Métropole à moins de 100 m »** : le point est hors des 29 communes, ou dans un secteur sans adresse proche. Saisissez plutôt l'adresse.
+- **Pas d'entité de collecte, ou une date inattendue** : les diagnostics listent les secteurs trouvés pour l'adresse. Comparez-les avec le calendrier sur le site d'Angers Loire Métropole et ouvrez un ticket.
 - Téléchargez les **diagnostics** depuis la page de l'intégration pour ouvrir un ticket. Adresses et coordonnées y sont masquées.
 
 ## Développement

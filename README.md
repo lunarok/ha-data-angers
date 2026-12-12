@@ -6,11 +6,10 @@
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 [![Validate](https://github.com/lunarok/ha-data-angers/actions/workflows/validate.yml/badge.svg)](https://github.com/lunarok/ha-data-angers/actions/workflows/validate.yml)
-[![Tests](https://github.com/lunarok/ha-data-angers/actions/workflows/tests.yml/badge.svg)](https://github.com/lunarok/ha-data-angers/actions/workflows/tests.yml)
 
 A Home Assistant integration that brings together the everyday public data of **Angers Loire Métropole** (29 communes), from the open data portal [data.angers.fr](https://data.angers.fr).
 
-> **Status: under development.** 0.1.0 contains the location setup only. The waste module comes in 0.2.0.
+> **Status: under development.** 0.2.0 adds the waste module. Air and pollen come in 0.3.0.
 
 ## Features
 
@@ -55,6 +54,39 @@ Requires Home Assistant **2026.3** or later.
 
 The address is stored once and is never recalculated on its own: moving the zone later changes nothing. To change it, use **Reconfigure** on the integration. Modules can be changed at any time with **Configure**.
 
+## Waste module
+
+The **Waste** device gathers:
+
+| Entity | What it shows |
+|---|---|
+| Next household waste collection / Next recycling collection | Date of the next collection (today included). Attributes: the next 3 dates, days left, whether the day is shifted by a public holiday, the sector names. |
+| Household waste today / tomorrow, Recycling today / tomorrow | On when there is a collection that day. They switch at midnight. |
+| Collections (calendar) | Every collection of the next 12 months, as all-day events. |
+| Recycling centre open | Whether the recycling centre is open now (checked every minute). Attributes: name, address, phone, position and today's hours. |
+| Recycling centre next change | Next opening when closed, next closing when open. |
+
+- The collection sectors come from the street and the house number: even and odd sides, number ranges, and the holiday weeks are all taken into account. A street served only by a voluntary drop-off point (PAV) gets no collection entity.
+- Public holiday shifts are already in the calendar published by the metropolis: the sensors follow them with nothing to configure.
+- The recycling centre is the closest one by default. Choose another in **Configure**.
+- Data is refreshed every 6 hours (calendar) and every 24 hours (recycling centre hours).
+
+Example, a reminder the evening before:
+
+```yaml
+triggers:
+  - trigger: time
+    at: "19:00:00"
+conditions:
+  - condition: state
+    entity_id: binary_sensor.waste_recycling_tomorrow
+    state: "on"
+actions:
+  - action: notify.notify
+    data:
+      message: "Put the recycling bin out tonight."
+```
+
 ## Data and licences
 
 - Data: Angers Loire Métropole and the City of Angers, published on [data.angers.fr](https://data.angers.fr) under the [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Air quality: Air Pays de la Loire. Pollen: pollinarium sentinelle of Angers.
@@ -64,6 +96,7 @@ The address is stored once and is never recalculated on its own: moving the zone
 ## Troubleshooting
 
 - **"No address of Angers Loire Métropole within 100 m"**: the point is outside the 29 communes, or in an area with no address nearby. Type the address instead.
+- **No collection entity, or an unexpected date**: the diagnostics list the sectors found for the address. Compare them with the calendar on the Angers Loire Métropole website and open an issue.
 - Download the **diagnostics** from the integration page when opening an issue. Addresses and coordinates are redacted.
 
 ## Development

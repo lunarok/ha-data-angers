@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import asdict, dataclass
+from datetime import date, time
+import re
 from typing import Any
 
 import aiohttp
@@ -11,6 +13,10 @@ import aiohttp
 from .const import (
     API_BASE_URL,
     DATASET_ADDRESSES,
+    DATASET_CALENDAR,
+    DATASET_RECYCLING_CENTRES,
+    DATASET_RECYCLING_HOURS,
+    DATASET_SECTORS,
     MAX_ADDRESS_CANDIDATES,
     NEAREST_ADDRESS_RADIUS,
     REQUEST_TIMEOUT,
@@ -27,6 +33,11 @@ _ADDRESS_FIELDS = (
     "id_voie_fantoir",
     "coordo_geo",
 )
+_SECTOR_FIELDS = (
+    "typvoie,libvoie,cat_secteur,id_secteur,icote,num_debut,num_fin,libsecteur"
+)
+# The portal returns at most 100 records per page.
+_PAGE_SIZE = 100
 
 
 class DataAngersError(Exception):
@@ -88,6 +99,45 @@ class Address:
         )
 
 
+@dataclass(frozen=True, slots=True)
+class Sector:
+    """A collection sector serving an address, for one waste category."""
+
+    category: str
+    sector_id: str
+    label: str
+
+
+@dataclass(frozen=True, slots=True)
+class Collection:
+    """One collection day of a sector."""
+
+    sector_id: str
+    day: date
+    exception: bool
+
+
+@dataclass(frozen=True, slots=True)
+class RecyclingCentre:
+    """A recycling centre (déchèterie)."""
+
+    centre_id: str
+    name: str
+    address: str
+    phone: str | None
+    latitude: float
+    longitude: float
+
+
+@dataclass(frozen=True, slots=True)
+class OpeningSlot:
+    """A slot during which a recycling centre is open (local time)."""
+
+    day: date
+    start: time
+    end: time
+
+
 def _str_or_none(value: Any) -> str | None:
     return None if value in (None, "") else str(value)
 
@@ -99,6 +149,46 @@ def _quote(value: str) -> str:
 
 def _point(latitude: float, longitude: float) -> str:
     return f"geom'POINT({longitude} {latitude})'"
+
+
+def _date(value: date) -> str:
+    return f"date'{value.isoformat()}'"
+
+
+def _parse_date(value: Any) -> date:
+    return date.fromisoformat(str(value)[:10])
+
+
+def _parse_time(value: Any) -> time:
+    return time.fromisoformat(str(value))
+
+
+def house_number(number: str) -> int | None:
+    """The numeric part of a house number ("12BIS" -> 12), None without one."""
+    match = re.match(r"\s*(\d+)", number or "")
+    return int(match.group(1)) if match else None
+
+
+def sector_serves(record: dict[str, Any], number: int | None) -> bool:
+    """Whether a row of the sector dataset covers a house number.
+
+    icote is T (both sides, also when empty), P (even) or I (odd); num_debut
+    and num_fin bound the numbers. Without a number, every row of the street
+    is kept.
+    """
+    if number is None:
+        return True
+    side = (record.get("icote") or "T").upper()
+    if side == "P" and number % 2:
+        return False
+    if side == "I" and not number % 2:
+        return False
+    try:
+        first = int(record.get("num_debut") or 0)
+        last = int(record.get("num_fin") or 9999)
+    except ValueError:
+        return True
+    return first <= number <= last
 
 
 class DataAngersClient:
@@ -116,9 +206,12 @@ class DataAngersClient:
         select: str | None = None,
         order_by: str | None = None,
         limit: int = 100,
+        offset: int = 0,
     ) -> list[dict[str, Any]]:
         """Return the records of a dataset matching the query."""
         params: dict[str, str] = {"limit": str(limit)}
+        if offset:
+            params["offset"] = str(offset)
         if where:
             params["where"] = where
         if select:
@@ -178,3 +271,156 @@ class DataAngersClient:
             limit=MAX_ADDRESS_CANDIDATES,
         )
         return [Address.from_record(record) for record in records]
+
+    async def _async_all_records(
+        self, dataset: str, *, where: str, select: str, order_by: str
+    ) -> list[dict[str, Any]]:
+        """Return every matching record, one page of 100 after the other."""
+        records: list[dict[str, Any]] = []
+        while True:
+            page = await self.async_records(
+                dataset,
+                where=where,
+                select=select,
+                order_by=order_by,
+                limit=_PAGE_SIZE,
+                offset=len(records),
+            )
+            records.extend(page)
+            if len(page) < _PAGE_SIZE:
+                return records
+
+    async def async_sectors(self, address: Address) -> list[Sector]:
+        """Return the collection sectors serving an address.
+
+        The sector dataset links streets by id_voie, which is the register's
+        id_voie_sig. Some streets have no id_voie: they are matched on their
+        full name within the commune. A category can have several sectors
+        (e.g. a separate one for holiday weeks).
+        """
+        if address.street_id:
+            where = (
+                f"id_voie = {_quote(address.street_id)}"
+                f" and codinsee = {_quote(address.insee)}"
+            )
+        else:
+            words = address.street.split()
+            names = ", ".join(_quote(" ".join(words[i:])) for i in range(1, len(words)))
+            if not names:
+                return []
+            where = (
+                f"codinsee = {_quote(address.insee)} and id_voie is null"
+                f" and libvoie in ({names})"
+            )
+        records = await self.async_records(
+            DATASET_SECTORS, where=where, select=_SECTOR_FIELDS, limit=_PAGE_SIZE
+        )
+        number = house_number(address.number)
+        street = address.street.casefold()
+        sectors: dict[str, Sector] = {}
+        for record in records:
+            if not address.street_id and (
+                f"{record.get('typvoie') or ''} {record.get('libvoie') or ''}".strip().casefold()
+                != street
+            ):
+                continue
+            if not record.get("id_secteur") or not sector_serves(record, number):
+                continue
+            sector = Sector(
+                category=str(record.get("cat_secteur") or "").upper(),
+                sector_id=str(record["id_secteur"]),
+                label=str(record.get("libsecteur") or ""),
+            )
+            sectors.setdefault(sector.sector_id, sector)
+        return list(sectors.values())
+
+    async def async_collections(
+        self, sector_ids: list[str], start: date, end: date
+    ) -> list[Collection]:
+        """Return the collection days of sectors, from start (included) to end."""
+        if not sector_ids:
+            return []
+        ids = ", ".join(_quote(sector_id) for sector_id in sorted(sector_ids))
+        records = await self._async_all_records(
+            DATASET_CALENDAR,
+            where=(
+                f"id_secteur in ({ids}) and date_collecte >= {_date(start)}"
+                f" and date_collecte < {_date(end)}"
+            ),
+            select="id_secteur,date_collecte,exception",
+            order_by="date_collecte",
+        )
+        return [
+            Collection(
+                sector_id=str(record["id_secteur"]),
+                day=_parse_date(record["date_collecte"]),
+                exception=str(record.get("exception") or "").upper() == "O",
+            )
+            for record in records
+            if record.get("id_secteur") and record.get("date_collecte")
+        ]
+
+    async def async_recycling_centres(self) -> list[RecyclingCentre]:
+        """Return the recycling centres of the territory."""
+        records = await self.async_records(
+            DATASET_RECYCLING_CENTRES,
+            select=(
+                "id_decheterie,nom_decheterie,adresse_decheterie,"
+                "telephone_decheterie,point_geo"
+            ),
+            limit=_PAGE_SIZE,
+        )
+        centres = []
+        for record in records:
+            geo = record.get("point_geo") or {}
+            if not record.get("nom_decheterie") or "lat" not in geo:
+                continue
+            centres.append(
+                RecyclingCentre(
+                    centre_id=str(
+                        record.get("id_decheterie") or record["nom_decheterie"]
+                    ),
+                    name=str(record["nom_decheterie"]),
+                    address=str(record.get("adresse_decheterie") or ""),
+                    phone=_str_or_none(record.get("telephone_decheterie")),
+                    latitude=float(geo["lat"]),
+                    longitude=float(geo["lon"]),
+                )
+            )
+        return centres
+
+    async def async_opening_slots(
+        self, centre: str, start: date, end: date
+    ) -> list[OpeningSlot]:
+        """Return the opening slots of a recycling centre, by name.
+
+        The hours dataset has one row per day and slot; a day without an open
+        row is closed.
+        """
+        records = await self._async_all_records(
+            DATASET_RECYCLING_HOURS,
+            where=(
+                f"nom_equipement = {_quote(centre)}"
+                f" and jour >= {_date(start)} and jour < {_date(end)}"
+            ),
+            select=(
+                "jour,ouvert_on,heure_debut_ouverture,heure_fin_ouverture,"
+                "nom_equipement"
+            ),
+            order_by="jour, heure_debut_ouverture",
+        )
+        slots = []
+        for record in records:
+            if str(record.get("ouvert_on") or "").upper() != "O":
+                continue
+            try:
+                slots.append(
+                    OpeningSlot(
+                        day=_parse_date(record["jour"]),
+                        start=_parse_time(record["heure_debut_ouverture"]),
+                        end=_parse_time(record["heure_fin_ouverture"]),
+                    )
+                )
+            except (KeyError, TypeError, ValueError):
+                continue
+        return slots

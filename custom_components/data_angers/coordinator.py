@@ -1,0 +1,254 @@
+"""Data update coordinators of the Data Angers waste module."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
+import logging
+import math
+from typing import TYPE_CHECKING
+
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.event import (
+    async_track_time_change,
+    async_track_time_interval,
+)
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
+
+from .api import (
+    Address,
+    Collection,
+    DataAngersClient,
+    DataAngersError,
+    OpeningSlot,
+    RecyclingCentre,
+    Sector,
+)
+from .const import (
+    CATEGORY_DROP_OFF,
+    CATEGORY_HOUSEHOLD,
+    CATEGORY_RECYCLING,
+    COLLECTION_DAYS,
+    DOMAIN,
+    NEAREST_CENTRE,
+    OPENING_DAYS,
+)
+
+if TYPE_CHECKING:
+    from . import DataAngersConfigEntry
+
+_LOGGER = logging.getLogger(__name__)
+
+COLLECTION_INTERVAL = timedelta(hours=6)
+RECYCLING_INTERVAL = timedelta(hours=24)
+
+_CATEGORY_ORDER = {CATEGORY_HOUSEHOLD: 0, CATEGORY_RECYCLING: 1}
+
+
+@dataclass
+class CollectionData:
+    """Collection days of an address, merged by category."""
+
+    sectors: list[Sector]
+    days: dict[str, list[Collection]] = field(default_factory=dict)
+
+    @property
+    def categories(self) -> list[str]:
+        """Categories with a door-to-door collection, OM and TRI first."""
+        return sorted(self.days, key=lambda c: (_CATEGORY_ORDER.get(c, 9), c))
+
+    def upcoming(self, category: str, today: date) -> list[Collection]:
+        """Collections of a category from today on."""
+        return [c for c in self.days.get(category, []) if c.day >= today]
+
+    def on(self, category: str, day: date) -> bool:
+        """Whether a category is collected on a day."""
+        return any(c.day == day for c in self.days.get(category, []))
+
+
+class CollectionCoordinator(DataUpdateCoordinator[CollectionData]):
+    """Fetch the collection sectors and calendar of the address."""
+
+    config_entry: DataAngersConfigEntry
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: DataAngersConfigEntry,
+        client: DataAngersClient,
+        address: Address,
+    ) -> None:
+        """Initialise the coordinator."""
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=f"{DOMAIN} collections",
+            update_interval=COLLECTION_INTERVAL,
+        )
+        self._client = client
+        self._address = address
+
+    async def _async_update_data(self) -> CollectionData:
+        # Sectors are looked up again on each refresh, so a change of the
+        # collection rounds is picked up without reconfiguring.
+        today = dt_util.now().date()
+        try:
+            sectors = await self._client.async_sectors(self._address)
+            collected = [s for s in sectors if s.category != CATEGORY_DROP_OFF]
+            collections = await self._client.async_collections(
+                [s.sector_id for s in collected],
+                today,
+                today + timedelta(days=COLLECTION_DAYS),
+            )
+        except DataAngersError as err:
+            raise UpdateFailed(
+                f"Error fetching the collection calendar: {err}"
+            ) from err
+        category_of = {s.sector_id: s.category for s in collected}
+        data = CollectionData(sectors=sectors)
+        for category in category_of.values():
+            data.days.setdefault(category, [])
+        seen: set[tuple[str, date]] = set()
+        for collection in sorted(collections, key=lambda c: c.day):
+            category = category_of.get(collection.sector_id)
+            if category is None or (category, collection.day) in seen:
+                continue
+            seen.add((category, collection.day))
+            data.days[category].append(collection)
+        return data
+
+    @callback
+    def async_start_midnight_refresh(self) -> None:
+        """Update the states just after midnight ("today", "tomorrow")."""
+        self.config_entry.async_on_unload(
+            async_track_time_change(
+                self.hass,
+                self._async_tick,
+                hour=0,
+                minute=0,
+                second=1,
+            )
+        )
+
+    @callback
+    def _async_tick(self, _now: datetime) -> None:
+        self.async_update_listeners()
+
+
+@dataclass
+class RecyclingData:
+    """A recycling centre and its next opening slots."""
+
+    centre: RecyclingCentre
+    slots: list[OpeningSlot]
+
+    def _periods(self) -> list[tuple[datetime, datetime]]:
+        tz = dt_util.get_default_time_zone()
+        return [
+            (
+                datetime.combine(slot.day, slot.start, tz),
+                datetime.combine(slot.day, slot.end, tz),
+            )
+            for slot in self.slots
+        ]
+
+    def is_open(self, now: datetime) -> bool:
+        """Whether the centre is open at a time."""
+        return any(start <= now < end for start, end in self._periods())
+
+    def next_change(self, now: datetime) -> datetime | None:
+        """Next opening if closed, next closing if open (None if unknown)."""
+        for start, end in self._periods():
+            if start <= now < end:
+                return end
+            if now < start:
+                return start
+        return None
+
+    def hours_on(self, day: date) -> list[str]:
+        """Opening slots of a day, e.g. ["09:00-12:00", "14:00-17:00"]."""
+        return [
+            f"{slot.start:%H:%M}-{slot.end:%H:%M}"
+            for slot in self.slots
+            if slot.day == day
+        ]
+
+
+def nearest_centre(
+    centres: list[RecyclingCentre], latitude: float, longitude: float
+) -> RecyclingCentre | None:
+    """The centre closest to a point (great-circle distance)."""
+
+    def distance(centre: RecyclingCentre) -> float:
+        lat1, lat2 = math.radians(latitude), math.radians(centre.latitude)
+        dlat = lat2 - lat1
+        dlon = math.radians(centre.longitude - longitude)
+        a = (
+            math.sin(dlat / 2) ** 2
+            + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
+        )
+        return 2 * math.asin(math.sqrt(a))
+
+    return min(centres, key=distance, default=None)
+
+
+class RecyclingCoordinator(DataUpdateCoordinator[RecyclingData]):
+    """Fetch the opening hours of the chosen (or nearest) recycling centre."""
+
+    config_entry: DataAngersConfigEntry
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: DataAngersConfigEntry,
+        client: DataAngersClient,
+        address: Address,
+        centre: str,
+    ) -> None:
+        """Initialise the coordinator."""
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=f"{DOMAIN} recycling centre",
+            update_interval=RECYCLING_INTERVAL,
+        )
+        self._client = client
+        self._address = address
+        self._centre = centre
+
+    async def _async_update_data(self) -> RecyclingData:
+        today = dt_util.now().date()
+        try:
+            centres = await self._client.async_recycling_centres()
+            if self._centre == NEAREST_CENTRE:
+                centre = nearest_centre(
+                    centres, self._address.latitude, self._address.longitude
+                )
+            else:
+                centre = next((c for c in centres if c.name == self._centre), None)
+            if centre is None:
+                raise UpdateFailed(f"Recycling centre not found: {self._centre}")
+            slots = await self._client.async_opening_slots(
+                centre.name, today, today + timedelta(days=OPENING_DAYS)
+            )
+        except DataAngersError as err:
+            raise UpdateFailed(f"Error fetching the recycling centre: {err}") from err
+        return RecyclingData(centre=centre, slots=slots)
+
+    @callback
+    def async_start_clock(self) -> None:
+        """Update open/closed every minute, without querying the portal."""
+        self.config_entry.async_on_unload(
+            async_track_time_interval(
+                self.hass,
+                self._async_tick,
+                timedelta(minutes=1),
+            )
+        )
+
+    @callback
+    def _async_tick(self, _now: datetime) -> None:
+        self.async_update_listeners()
