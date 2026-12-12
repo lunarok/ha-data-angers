@@ -34,5 +34,27 @@ async def test_cards_served(
         "data-angers-air-card",
         "data-angers-pollen-card",
         "data-angers-waste-card",
+        "data-angers-irigo-card",
     ):
         assert f'type: "{card}"' in script
+
+
+def test_card_texts() -> None:
+    """Every text of the cards exists in French and in English."""
+    from pathlib import Path
+    import re
+
+    script = (
+        Path(__file__).parents[1]
+        / "custom_components"
+        / "data_angers"
+        / "frontend"
+        / CARDS[0]
+    ).read_text(encoding="utf-8")
+    fr = script[script.index("  fr: {") : script.index("  en: {")]
+    en = script[script.index("  en: {") : script.index("function text(")]
+    keys_fr = set(re.findall(r"^    (\w+):", fr, re.M))
+    keys_en = set(re.findall(r"^    (\w+):", en, re.M))
+    assert keys_fr == keys_en
+    used = set(re.findall(r'text\(\w+, "(\w+)"\)', script))
+    assert used <= keys_fr, used - keys_fr

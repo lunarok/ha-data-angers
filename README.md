@@ -9,7 +9,7 @@
 
 A Home Assistant integration that brings together the everyday public data of **Angers Loire Métropole** (29 communes), from the open data portal [data.angers.fr](https://data.angers.fr).
 
-**Status: under development.** 0.5.0 replaces the module checkboxes with a single **Add device** button: waste, air quality, pollen or Irigo stop. Existing places are converted automatically, entities keep their IDs.
+**Status: under development.** 0.5.1 adds the Irigo stop card. 0.5.0 replaced the module checkboxes with a single **Add device** button: waste, air quality, pollen or Irigo stop. Existing places are converted automatically, entities keep their IDs.
 
 
 ## Features
@@ -26,7 +26,8 @@ A Home Assistant integration that brings together the everyday public data of **
 | Car parks, roadworks, low emission zone | 0.6 | Free spaces, nearby roadworks, whether you are inside the ZFE. |
 | Air quality and Pollen cards | 0.3.5 | Lovelace cards shipped with the integration, one per device: air quality and pollution episodes; pollen and pollinarium. |
 | Waste card | 0.3.6 | Next collection of each bin, then the following ones, and the recycling centre (open or closed, today's hours). |
-| Other dashboard cards | later | A card for the other types of device (Irigo…). |
+| Irigo card | 0.5.1 | Next departures of a stop by line, in the line colours, real time and disruptions. |
+| Other dashboard cards | later | Each new type of device comes with its card. |
 
 Waste, Air quality and Pollen are devices of the same place. Irigo public transport is another type of device, one per stop you follow.
 
@@ -204,6 +205,7 @@ The integration ships one dashboard card per type of device, loaded automaticall
 - **Data Angers — Waste**: next collection of each bin (today, tomorrow, the day of the week or in how many days), the following dates, a tag when a collection is moved, and the recycling centre: open or closed, next opening or closing, today's hours.
 - **Data Angers — Air quality**: index today and tomorrow in its official colour, each pollutant on a 6-level bar, and a banner when a pollution episode (information or alert) is announced.
 - **Data Angers — Pollen**: index today and tomorrow, each pollen on a 6-level bar with its concentration, the pollen alert, and the species emitting at the Angers pollinarium.
+- **Data Angers — Irigo stop** (choose the stop rather than the place): one row per line and direction in the line colours, with its next 3 departures ("3 min" within the hour, else the time), the delay or advance and a real-time mark; or, unticking **Group by line and direction**, the next departures of all lines in order. A banner shows each disruption in force (lines, end, link to the detour map).
 
 ```yaml
 type: custom:data-angers-air-card   # or data-angers-pollen-card, data-angers-waste-card
@@ -211,6 +213,14 @@ entry: <the place, chosen in the visual editor>
 show_tomorrow: true                 # air and pollen cards
 show_pollinarium: true              # pollen card only
 show_recycling_centre: true         # waste card only
+```
+
+```yaml
+type: custom:data-angers-irigo-card
+device: <the stop, chosen in the visual editor>
+by_line: true          # false: all lines together, in order
+count: 6               # departures shown (3 at most per line)
+show_disruption: true
 ```
 
 After an update, reload the page (Ctrl+F5) if a card does not change.
