@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import asdict, dataclass
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 import re
+import time as monotonic_time
 from typing import Any
 import unicodedata
 
@@ -15,6 +16,8 @@ from .const import (
     AIR_LABELS,
     AIR_LEVELS,
     API_BASE_URL,
+    ATMO_DATA_URL,
+    ATMO_TOKEN_LIFETIME,
     DATASET_ADDRESSES,
     DATASET_AIR_QUALITY,
     DATASET_CALENDAR,
@@ -24,6 +27,9 @@ from .const import (
     DATASET_SECTORS,
     MAX_ADDRESS_CANDIDATES,
     NEAREST_ADDRESS_RADIUS,
+    POLLEN_LEVELS,
+    POLLEN_RESPONSIBLE,
+    POLLEN_TAXA,
     POLLUTANTS,
     REQUEST_TIMEOUT,
     USER_AGENT,
@@ -57,6 +63,22 @@ _AIR_FIELDS = ",".join(
     + [field for fields in _POLLUTANT_FIELDS.values() for field in fields]
 )
 _POLLEN_FIELDS = "name,latin_name,group,state,value"
+_POLLEN_INDEX_FIELDS = ",".join(
+    [
+        "date_ech",
+        "date_maj",
+        "code_zone",
+        "code_qual",
+        "pollen_resp",
+        "alerte",
+        "source",
+    ]
+    + [
+        f"{kind}_{suffix}"
+        for suffix in POLLEN_TAXA.values()
+        for kind in ("code", "conc")
+    ]
+)
 # The portal returns at most 100 records per page.
 _PAGE_SIZE = 100
 
@@ -67,6 +89,10 @@ class DataAngersError(Exception):
 
 class DataAngersConnectionError(DataAngersError):
     """The portal could not be reached or answered with an error."""
+
+
+class AtmoDataAuthError(DataAngersError):
+    """Atmo Data refused the account (wrong e-mail or password)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -204,6 +230,46 @@ class PollenSpecies:
     def emitting(self) -> bool:
         """Whether the species is emitting pollen."""
         return self.state > 0
+
+
+@dataclass(frozen=True, slots=True)
+class PollenLevel:
+    """Level of the pollen index or of one taxon.
+
+    level is a key of POLLEN_LEVELS ("very_low"...), None when unavailable;
+    concentration is in grains/m³ (taxa only).
+    """
+
+    level: str | None
+    value: int | None
+    concentration: float | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PollenForecast:
+    """The pollen index of a commune for one day (Atmo France)."""
+
+    day: date
+    index: PollenLevel
+    taxa: dict[str, PollenLevel]
+    responsible: list[str]
+    alert: bool
+    source: str | None
+    updated: datetime | None
+
+
+def pollen_level(value: Any, concentration: Any = None) -> PollenLevel:
+    """Build a pollen level from the code_* and conc_* fields."""
+    try:
+        number: int | None = int(value)
+    except (TypeError, ValueError):
+        number = None
+    level = POLLEN_LEVELS.get(number) if number is not None else None
+    try:
+        conc = float(concentration) if concentration is not None else None
+    except (TypeError, ValueError):
+        conc = None
+    return PollenLevel(level=level, value=number if level else None, concentration=conc)
 
 
 def slugify(text: str) -> str:
@@ -606,3 +672,135 @@ class DataAngersClient:
             return datetime.fromisoformat(modified)
         except (KeyError, TypeError, ValueError):
             return None
+
+
+def parse_pollen_index(payload: Any) -> list[PollenForecast]:
+    """Pollen forecasts of a GeoJSON answer of Atmo Data, by day."""
+    if not isinstance(payload, dict):
+        raise DataAngersError("Unexpected pollen index answer")
+    forecasts = []
+    for feature in payload.get("features") or []:
+        props = feature.get("properties") or {}
+        try:
+            day = _parse_date(props["date_ech"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        try:
+            updated: datetime | None = datetime.fromisoformat(str(props["date_maj"]))
+        except (KeyError, ValueError):
+            updated = None
+        forecasts.append(
+            PollenForecast(
+                day=day,
+                index=pollen_level(props.get("code_qual")),
+                taxa={
+                    taxon: pollen_level(
+                        props.get(f"code_{suffix}"), props.get(f"conc_{suffix}")
+                    )
+                    for taxon, suffix in POLLEN_TAXA.items()
+                },
+                responsible=[
+                    POLLEN_RESPONSIBLE[name]
+                    for name in str(props.get("pollen_resp") or "").split()
+                    if name in POLLEN_RESPONSIBLE
+                ],
+                alert=bool(props.get("alerte")),
+                source=_str_or_none(props.get("source")),
+                updated=updated,
+            )
+        )
+    return sorted(forecasts, key=lambda f: f.day)
+
+
+class AtmoDataClient:
+    """Client for Atmo Data, the API of Atmo France (account needed).
+
+    A token is requested with the e-mail and password of the account, and
+    reused for a day.
+    """
+
+    def __init__(
+        self, session: aiohttp.ClientSession, username: str, password: str
+    ) -> None:
+        """Initialise the client with Home Assistant's shared session."""
+        self._session = session
+        self._username = username
+        self._password = password
+        self._token: str | None = None
+        self._expires = 0.0
+
+    async def async_login(self) -> None:
+        """Get a new token; AtmoDataAuthError if the account is refused."""
+        try:
+            async with asyncio.timeout(REQUEST_TIMEOUT):
+                response = await self._session.post(
+                    f"{ATMO_DATA_URL}/login",
+                    json={"username": self._username, "password": self._password},
+                    headers={"User-Agent": USER_AGENT},
+                )
+                if response.status in (400, 401, 403):
+                    raise AtmoDataAuthError("Atmo Data refused the account")
+                response.raise_for_status()
+                payload = await response.json(content_type=None)
+        except (aiohttp.ClientError, TimeoutError) as err:
+            raise DataAngersConnectionError(
+                f"Error logging in to Atmo Data: {err}"
+            ) from err
+        except ValueError as err:
+            raise DataAngersError(f"Unexpected Atmo Data answer: {err}") from err
+        token = payload.get("token") if isinstance(payload, dict) else None
+        if not token:
+            raise AtmoDataAuthError("Atmo Data returned no token")
+        self._token = str(token)
+        self._expires = monotonic_time.monotonic() + ATMO_TOKEN_LIFETIME
+
+    async def _async_get(self, path: str, params: dict[str, str]) -> Any:
+        """GET a route of the API, logging in again once if the token expired."""
+        for attempt in range(2):
+            if self._token is None or monotonic_time.monotonic() >= self._expires:
+                await self.async_login()
+            try:
+                async with asyncio.timeout(REQUEST_TIMEOUT):
+                    response = await self._session.get(
+                        f"{ATMO_DATA_URL}{path}",
+                        params=params,
+                        headers={
+                            "User-Agent": USER_AGENT,
+                            "Authorization": f"Bearer {self._token}",
+                        },
+                    )
+                    if response.status == 401 and attempt == 0:
+                        self._token = None
+                        continue
+                    if response.status in (401, 403):
+                        raise AtmoDataAuthError("Atmo Data refused the token")
+                    response.raise_for_status()
+                    return await response.json(content_type=None)
+            except (aiohttp.ClientError, TimeoutError) as err:
+                raise DataAngersConnectionError(
+                    f"Error querying Atmo Data {path}: {err}"
+                ) from err
+            except ValueError as err:
+                raise DataAngersError(f"Unexpected Atmo Data answer: {err}") from err
+        raise AtmoDataAuthError("Atmo Data refused the token")
+
+    async def async_pollen_index(self, insee: str, start: date) -> list[PollenForecast]:
+        """Pollen index of a commune, from start to the day after tomorrow.
+
+        date and date_historique bound the forecast days (date_ech).
+        """
+        try:
+            code = f"{int(insee):05d}"
+        except ValueError as err:
+            raise DataAngersError(f"Invalid INSEE code: {insee}") from err
+        payload = await self._async_get(
+            "/v2/data/indices/pollens",
+            {
+                "format": "geojson",
+                "code_zone": code,
+                "date_historique": start.isoformat(),
+                "date": (start + timedelta(days=2)).isoformat(),
+                "with_geom": "false",
+            },
+        )
+        return parse_pollen_index(payload)

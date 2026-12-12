@@ -17,7 +17,7 @@ from . import DataAngersConfigEntry
 from .api import PollenSpecies
 from .const import CATEGORY_ICONS, CONF_POLLEN_SPECIES
 from .coordinator import CollectionCoordinator, PollenCoordinator, RecyclingCoordinator
-from .entity import AirEntity, WasteEntity, category_name
+from .entity import PollenEntity, WasteEntity, category_name
 
 PARALLEL_UPDATES = 0
 
@@ -107,7 +107,7 @@ class RecyclingOpenSensor(WasteEntity[RecyclingCoordinator], BinarySensorEntity)
 _GROUP_ICONS = {"Arbre": "mdi:tree", "Graminée": "mdi:grass"}
 
 
-class PollenSpeciesSensor(AirEntity[PollenCoordinator], BinarySensorEntity):
+class PollenSpeciesSensor(PollenEntity[PollenCoordinator], BinarySensorEntity):
     """Whether a species of the pollinarium sentinelle is emitting pollen."""
 
     _attr_translation_key = "pollen_species"

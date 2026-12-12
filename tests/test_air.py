@@ -1,4 +1,4 @@
-"""Tests for the air and pollen module, on answers recorded from data.angers.fr."""
+"""Tests for the air quality module, on answers recorded from data.angers.fr."""
 
 from __future__ import annotations
 
@@ -15,25 +15,24 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
 )
 
-from custom_components.data_angers.api import AirIndex, air_index, slugify
+from custom_components.data_angers.api import AirIndex, air_index
 from custom_components.data_angers.const import (
     API_BASE_URL,
     CONF_ADDRESS,
     CONF_LOCATION_SOURCE,
     CONF_MODULES,
-    CONF_POLLEN_SPECIES,
     DOMAIN,
 )
 from custom_components.data_angers.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_UNKNOWN
+from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .conftest import RECORDED_ON, Portal, load_fixture, recorded_address
+from .conftest import RECORDED_ON, Portal, recorded_address
 
 CAMELIAS = recorded_address("address_nearest_beaucouze")
 
@@ -63,7 +62,12 @@ async def _setup(
         domain=DOMAIN,
         unique_id=CAMELIAS.unique_id,
         title=CAMELIAS.label,
-        data={CONF_ADDRESS: CAMELIAS.as_dict(), CONF_LOCATION_SOURCE: "map"},
+        data={
+            CONF_ADDRESS: CAMELIAS.as_dict(),
+            CONF_LOCATION_SOURCE: "map",
+            CONF_USERNAME: "test@example.com",
+            CONF_PASSWORD: "test-password",
+        },
         options={CONF_MODULES: modules or ["air"], **options},
     )
     entry.add_to_hass(hass)
@@ -84,16 +88,6 @@ def _state(hass: HomeAssistant, domain: str, key: str):
     state = hass.states.get(entity_id)
     assert state is not None, key
     return state
-
-
-def _emitting(*names: str) -> dict:
-    """The recorded pollinarium, with some species emitting pollen."""
-    payload = load_fixture("pollinarium")
-    for record in payload["results"]:
-        if record["name"] in names:
-            record["state"] = 1
-            record["value"] = "émission"
-    return payload
 
 
 # Parsing -----------------------------------------------------------------
@@ -125,13 +119,6 @@ def test_air_index(label, value, color, expected: AirIndex) -> None:
         assert index.level == expected.level
     else:
         assert index == expected
-
-
-def test_slugify() -> None:
-    """Species keys are ASCII identifiers."""
-    assert slugify("Cupressocyparis leylandii") == "cupressocyparis_leylandii"
-    assert slugify("Ray-grass") == "ray_grass"
-    assert slugify("Chêne") == "chene"
 
 
 # Entities ----------------------------------------------------------------
@@ -188,69 +175,24 @@ async def test_air_quality_midnight(
 
 
 @pytest.mark.usefixtures("paris")
-async def test_pollen(
-    hass: HomeAssistant, portal: Portal, freezer: FrozenDateTimeFactory
-) -> None:
-    """Species in emission, and a binary sensor for each chosen species."""
-    entry = await _setup(hass, **{CONF_POLLEN_SPECIES: ["betula_pendula"]})
-
-    count = _state(hass, "sensor", "pollen_emitting")
-    assert count.state == "0"
-    assert count.attributes["species"] == []
-    assert count.attributes["updated"] == "2026-12-11T17:00:12.669000+00:00"
-
-    birch = _state(hass, "binary_sensor", "pollen_betula_pendula")
-    assert birch.state == "off"
-    assert birch.attributes["latin_name"] == "Betula pendula"
-    assert birch.attributes["group"] == "Arbre"
-    assert birch.attributes["status"] == "pas d'émission"
-    # Only the chosen species get a binary sensor.
-    assert _entity_id(hass, "binary_sensor", "pollen_quercus_robur") is None
-
-    # Spring: birch and oak emit pollen.
-    portal.overrides["pollinarium"] = _emitting("Bouleau", "Chêne")
-    await entry.runtime_data.pollen.async_refresh()
-    await hass.async_block_till_done()
-    count = _state(hass, "sensor", "pollen_emitting")
-    assert count.state == "2"
-    assert count.attributes["species"] == ["Bouleau", "Chêne"]
-    assert count.attributes["groups"] == ["Arbre"]
-    assert _state(hass, "binary_sensor", "pollen_betula_pendula").state == "on"
-
-
-@pytest.mark.usefixtures("paris")
-async def test_pollen_options(hass: HomeAssistant, portal: Portal) -> None:
-    """Unticking a species removes its binary sensor."""
-    entry = await _setup(
-        hass, **{CONF_POLLEN_SPECIES: ["betula_pendula", "quercus_robur"]}
-    )
-    assert _entity_id(hass, "binary_sensor", "pollen_quercus_robur")
-
-    hass.config_entries.async_update_entry(
-        entry,
-        options={CONF_MODULES: ["air"], CONF_POLLEN_SPECIES: ["betula_pendula"]},
-    )
-    await hass.async_block_till_done()
-    assert entry.state is ConfigEntryState.LOADED
-    assert _entity_id(hass, "binary_sensor", "pollen_quercus_robur") is None
-    assert _state(hass, "binary_sensor", "pollen_betula_pendula").state == "off"
-
-
-@pytest.mark.usefixtures("paris")
-async def test_waste_and_air(hass: HomeAssistant, portal: Portal) -> None:
-    """Both modules together, each with its own device."""
-    entry = await _setup(hass, ["waste", "air"])
+async def test_all_modules(hass: HomeAssistant, portal: Portal) -> None:
+    """Waste, air and pollen together: one device each, for the same place."""
+    entry = await _setup(hass, ["waste", "air", "pollen"])
     assert _state(hass, "sensor", "air_quality").state == "medium"
+    assert _state(hass, "sensor", "pollen_index").state == "very_low"
     assert _state(hass, "sensor", "next_collection_om").state == "2026-12-17"
     devices = {
         e.device_id
         for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
     }
-    assert len(devices) == 2
+    assert len(devices) == 3
 
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    assert diagnostics["entry"]["data"]["password"] == "**REDACTED**"
+    assert diagnostics["entry"]["data"]["username"] == "**REDACTED**"
     assert diagnostics["air_quality"]["2026-12-12"]["index"] == "medium"
     assert diagnostics["air_quality"]["2026-12-12"]["o3"] == "medium"
+    assert diagnostics["pollen_index"]["2026-12-12"]["birch"] == "very_low"
     assert diagnostics["pollen"]["species"]["betula_pendula"] == [0, "pas d'émission"]
 
     assert await hass.config_entries.async_unload(entry.entry_id)

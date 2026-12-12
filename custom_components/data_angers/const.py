@@ -49,7 +49,11 @@ MODULE_PARKING: Final = "parking"
 MODULE_WORKS: Final = "works"
 MODULE_LEZ: Final = "lez"
 
-AVAILABLE_MODULES: Final = [MODULE_WASTE, MODULE_AIR]
+MODULE_POLLEN: Final = "pollen"
+
+AVAILABLE_MODULES: Final = [MODULE_WASTE, MODULE_AIR, MODULE_POLLEN]
+# Modules that need an Atmo Data account.
+ATMO_DATA_MODULES: Final = [MODULE_POLLEN]
 
 # Options of the waste module
 CONF_RECYCLING_CENTRE: Final = "recycling_centre"
@@ -81,9 +85,41 @@ OPENING_DAYS: Final = 14
 # Number of upcoming dates shown in attributes
 UPCOMING_DATES: Final = 3
 
-# Options of the air module: pollen species (latin names) whose binary sensor
+# Options of the pollen module: pollen species (latin names) whose binary sensor
 # is enabled.
 CONF_POLLEN_SPECIES: Final = "pollen_species"
+
+# Atmo Data, the API of Atmo France (data of the regional AASQA, here Air Pays
+# de la Loire). Free account; a JWT token valid 24 hours.
+ATMO_DATA_URL: Final = "https://admindata.atmo-france.org/api"
+ATMO_TOKEN_LIFETIME: Final = 23 * 3600
+# Pollen index levels, by numeric value. 0 means "unavailable": no state.
+POLLEN_LEVELS: Final = {
+    1: "very_low",
+    2: "low",
+    3: "moderate",
+    4: "high",
+    5: "very_high",
+    6: "extremely_high",
+}
+# Taxa of the pollen index: key -> field suffix of the layer (code_*, conc_*).
+POLLEN_TAXA: Final = {
+    "alder": "aul",
+    "birch": "boul",
+    "grass": "gram",
+    "mugwort": "arm",
+    "ragweed": "ambr",
+    "olive": "oliv",
+}
+# Latin names of pollen_resp (taxa responsible for the index) -> taxon key.
+POLLEN_RESPONSIBLE: Final = {
+    "ALNUS": "alder",
+    "BETULA": "birch",
+    "GRAMINEE": "grass",
+    "ARTEMISI": "mugwort",
+    "AMBROSIA": "ragweed",
+    "OLEA": "olive",
+}
 
 # Air quality index levels (arrêté du 10 juillet 2020), by numeric value.
 # 0 means "unavailable": no state.

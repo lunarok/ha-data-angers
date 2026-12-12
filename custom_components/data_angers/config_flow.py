@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 import logging
 from typing import Any
 
@@ -14,7 +15,13 @@ from homeassistant.config_entries import (
     ConfigFlowResult,
     OptionsFlow,
 )
-from homeassistant.const import ATTR_LATITUDE, ATTR_LONGITUDE, CONF_LOCATION
+from homeassistant.const import (
+    ATTR_LATITUDE,
+    ATTR_LONGITUDE,
+    CONF_LOCATION,
+    CONF_PASSWORD,
+    CONF_USERNAME,
+)
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
@@ -27,10 +34,19 @@ from homeassistant.helpers.selector import (
     SelectSelectorConfig,
     SelectSelectorMode,
     TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
 )
 
-from .api import Address, DataAngersClient, DataAngersError
+from .api import (
+    Address,
+    AtmoDataAuthError,
+    AtmoDataClient,
+    DataAngersClient,
+    DataAngersError,
+)
 from .const import (
+    ATMO_DATA_MODULES,
     AVAILABLE_MODULES,
     CONF_ADDRESS,
     CONF_CANDIDATE,
@@ -69,6 +85,44 @@ def _modules_schema(default: list[str]) -> vol.Schema:
     )
 
 
+# Where to request an Atmo Data account.
+ATMO_DATA_SIGNUP = {"url": "https://admindata.atmo-france.org/inscription-api"}
+
+ATMO_DATA_SCHEMA = vol.Schema(
+    {
+        vol.Required(CONF_USERNAME): TextSelector(
+            TextSelectorConfig(type=TextSelectorType.EMAIL, autocomplete="username")
+        ),
+        vol.Required(CONF_PASSWORD): TextSelector(
+            TextSelectorConfig(
+                type=TextSelectorType.PASSWORD, autocomplete="current-password"
+            )
+        ),
+    }
+)
+
+
+async def _async_check_atmo_data(hass: Any, user_input: dict[str, Any]) -> str | None:
+    """Log in to Atmo Data; return an error key, or None if the account works."""
+    client = AtmoDataClient(
+        async_get_clientsession(hass),
+        user_input[CONF_USERNAME].strip(),
+        user_input[CONF_PASSWORD],
+    )
+    try:
+        await client.async_login()
+    except AtmoDataAuthError:
+        return "invalid_auth"
+    except DataAngersError:
+        _LOGGER.exception("Error while logging in to Atmo Data")
+        return "atmo_cannot_connect"
+    return None
+
+
+def _needs_atmo_data(modules: list[str]) -> bool:
+    return any(module in ATMO_DATA_MODULES for module in modules)
+
+
 class DataAngersConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Data Angers."""
 
@@ -79,6 +133,7 @@ class DataAngersConfigFlow(ConfigFlow, domain=DOMAIN):
         self._address: Address | None = None
         self._source: str | None = None
         self._candidates: list[Address] = []
+        self._modules: list[str] = []
 
     @staticmethod
     @callback
@@ -302,13 +357,79 @@ class DataAngersConfigFlow(ConfigFlow, domain=DOMAIN):
         """Choose the modules to enable."""
         assert self._address is not None
         if user_input is not None:
-            return self.async_create_entry(
-                title=self._address.label,
-                data=self._entry_data(),
-                options={CONF_MODULES: user_input[CONF_MODULES]},
-            )
+            self._modules = user_input[CONF_MODULES]
+            if _needs_atmo_data(self._modules):
+                return await self.async_step_atmo_data()
+            return self._async_create()
         return self.async_show_form(
             step_id="modules", data_schema=_modules_schema(list(AVAILABLE_MODULES))
+        )
+
+    async def async_step_atmo_data(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask for the Atmo Data account (pollen module)."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            error = await _async_check_atmo_data(self.hass, user_input)
+            if error is None:
+                return self._async_create(
+                    {
+                        CONF_USERNAME: user_input[CONF_USERNAME].strip(),
+                        CONF_PASSWORD: user_input[CONF_PASSWORD],
+                    }
+                )
+            errors["base"] = error
+        return self.async_show_form(
+            step_id="atmo_data",
+            data_schema=self.add_suggested_values_to_schema(
+                ATMO_DATA_SCHEMA, {CONF_USERNAME: (user_input or {}).get(CONF_USERNAME)}
+            ),
+            errors=errors,
+            description_placeholders=ATMO_DATA_SIGNUP,
+        )
+
+    def _async_create(self, account: dict[str, str] | None = None) -> ConfigFlowResult:
+        assert self._address is not None
+        return self.async_create_entry(
+            title=self._address.label,
+            data={**self._entry_data(), **(account or {})},
+            options={CONF_MODULES: self._modules},
+        )
+
+    # Re-authentication (Atmo Data) -----------------------------------------
+
+    async def async_step_reauth(
+        self, entry_data: Mapping[str, Any]
+    ) -> ConfigFlowResult:
+        """Atmo Data refused the account, or none is stored."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask for the Atmo Data account again."""
+        entry = self._get_reauth_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            error = await _async_check_atmo_data(self.hass, user_input)
+            if error is None:
+                return self.async_update_reload_and_abort(
+                    entry,
+                    data_updates={
+                        CONF_USERNAME: user_input[CONF_USERNAME].strip(),
+                        CONF_PASSWORD: user_input[CONF_PASSWORD],
+                    },
+                )
+            errors["base"] = error
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=self.add_suggested_values_to_schema(
+                ATMO_DATA_SCHEMA,
+                {CONF_USERNAME: entry.data.get(CONF_USERNAME)},
+            ),
+            errors=errors,
+            description_placeholders=ATMO_DATA_SIGNUP,
         )
 
     def _entry_data(self) -> dict[str, Any]:
@@ -322,11 +443,20 @@ class DataAngersConfigFlow(ConfigFlow, domain=DOMAIN):
 class DataAngersOptionsFlow(OptionsFlow):
     """Change the enabled modules, the recycling centre and the pollen species."""
 
+    def __init__(self) -> None:
+        """Initialise the options flow."""
+        self._options: dict[str, Any] = {}
+
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Manage the options."""
         if user_input is not None:
+            self._options = user_input
+            if _needs_atmo_data(user_input[CONF_MODULES]) and not (
+                self.config_entry.data.get(CONF_USERNAME)
+            ):
+                return await self.async_step_atmo_data()
             return self.async_create_entry(data=user_input)
         options = self.config_entry.options
         current = list(options.get(CONF_MODULES, AVAILABLE_MODULES))
@@ -377,3 +507,30 @@ class DataAngersOptionsFlow(OptionsFlow):
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)
+
+    async def async_step_atmo_data(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask for the Atmo Data account when the pollen module is enabled."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            error = await _async_check_atmo_data(self.hass, user_input)
+            if error is None:
+                self.hass.config_entries.async_update_entry(
+                    self.config_entry,
+                    data={
+                        **self.config_entry.data,
+                        CONF_USERNAME: user_input[CONF_USERNAME].strip(),
+                        CONF_PASSWORD: user_input[CONF_PASSWORD],
+                    },
+                )
+                return self.async_create_entry(data=self._options)
+            errors["base"] = error
+        return self.async_show_form(
+            step_id="atmo_data",
+            data_schema=self.add_suggested_values_to_schema(
+                ATMO_DATA_SCHEMA, {CONF_USERNAME: (user_input or {}).get(CONF_USERNAME)}
+            ),
+            errors=errors,
+            description_placeholders=ATMO_DATA_SIGNUP,
+        )

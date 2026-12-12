@@ -85,6 +85,30 @@ répondent qu'aux requêtes exactes enregistrées.
   supérieur à 0 est compté « en émission », et le libellé est affiché tel quel.
 - Licence : ODbL (et non la Licence Ouverte des autres jeux).
 
+## Indice pollen (Atmo Data, Atmo France)
+
+- API `https://admindata.atmo-france.org/api`, documentée sur `/api/doc/v2` :
+  compte gratuit validé par Atmo France, `POST /api/login` avec
+  `{"username", "password"}` renvoie un JWT valable 24 heures, envoyé en
+  `Authorization: Bearer`. Licence ODbL, mention « Source : Atmo France / AASQA ».
+- `GET /v2/data/indices/pollens?format=geojson&code_zone=<INSEE>&date=…&date_historique=…&with_geom=false` :
+  une entité par commune et par jour de prévision (`date_ech`), de J à J+2.
+  `code_qual` (parfois en texte) de 0 à 6 (0 indisponible, 1 très faible … 6
+  extrêmement élevé), `code_<taxon>` et `conc_<taxon>` (grains/m³) pour `aul`,
+  `boul`, `gram`, `arm`, `ambr`, `oliv` ; `pollen_resp` liste les taxons
+  responsables par nom latin ; `alerte` est un booléen ; `source` est l'AASQA.
+- **À vérifier avec un compte** : la façon dont `date` et `date_historique`
+  choisissent les jours de prévision. La fixture vient de la couche WFS
+  ci-dessous (mêmes champs) ; réenregistrez-la avec `ATMO_DATA_USERNAME` et
+  `ATMO_DATA_PASSWORD` définis.
+- Les mêmes données sont dans la couche WFS ouverte `ind_pol:ind_pol` de
+  `data.atmo-france.org/geoserver`, sans compte, mais elle répond 403 à un
+  client qui s'identifie (User-Agent de l'intégration) : l'intégration passe
+  donc par l'API à compte.
+- Atmo Data fournit aussi les épisodes de pollution (`/v2/data/episodes/3jours`,
+  par département ou bassin d'air) et l'indice ATMO (3 derniers jours) : pistes
+  pour une prochaine version.
+
 ## Pour les modules suivants
 
 - **Travaux** (`info-travaux`) : `location` est une Feature GeoJSON (un Point

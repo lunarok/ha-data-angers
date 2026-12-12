@@ -10,7 +10,16 @@ from homeassistant.core import HomeAssistant
 
 from . import DataAngersConfigEntry
 
-TO_REDACT = {"number", "street", "street_id", "fantoir", "latitude", "longitude"}
+TO_REDACT = {
+    "number",
+    "street",
+    "street_id",
+    "fantoir",
+    "latitude",
+    "longitude",
+    "username",
+    "password",
+}
 
 
 async def async_get_config_entry_diagnostics(
@@ -50,6 +59,18 @@ async def async_get_config_entry_diagnostics(
                 for day, forecast in data.air.data.items()
             }
             if data.air and data.air.data is not None
+            else None
+        ),
+        "pollen_index": (
+            {
+                day.isoformat(): {
+                    "index": forecast.index.level,
+                    **{t: lvl.level for t, lvl in forecast.taxa.items()},
+                    "source": forecast.source,
+                }
+                for day, forecast in data.pollen_index.data.items()
+            }
+            if data.pollen_index and data.pollen_index.data is not None
             else None
         ),
         "pollen": (

@@ -9,12 +9,13 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 from . import DataAngersConfigEntry
-from .const import CATEGORY_KEYS, DOMAIN, MODULE_AIR, MODULE_WASTE
+from .const import CATEGORY_KEYS, DOMAIN, MODULE_AIR, MODULE_POLLEN, MODULE_WASTE
 
 # Publisher of each module's data, shown as the device manufacturer.
 _PUBLISHERS = {
     MODULE_WASTE: ("Angers Loire Métropole", "https://data.angers.fr"),
     MODULE_AIR: ("Air Pays de la Loire", "https://www.airpl.org"),
+    MODULE_POLLEN: ("Air Pays de la Loire", "https://www.airpl.org"),
 }
 
 
@@ -55,9 +56,15 @@ class WasteEntity[CoordinatorT: DataUpdateCoordinator](DataAngersEntity[Coordina
 
 
 class AirEntity[CoordinatorT: DataUpdateCoordinator](DataAngersEntity[CoordinatorT]):
-    """An entity of the air and pollen module."""
+    """An entity of the air quality module."""
 
     _module = MODULE_AIR
+
+
+class PollenEntity[CoordinatorT: DataUpdateCoordinator](DataAngersEntity[CoordinatorT]):
+    """An entity of the pollen module."""
+
+    _module = MODULE_POLLEN
 
 
 def category_name(category: str) -> tuple[str, dict[str, str]]:

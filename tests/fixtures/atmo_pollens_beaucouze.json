@@ -1,0 +1,105 @@
+{
+ "type": "FeatureCollection",
+ "name": "ind_pol",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::3857"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "aasqa": "52",
+    "date_maj": "2026-12-12T11:50:03.231Z",
+    "alerte": false,
+    "code_ambr": 1,
+    "code_arm": 1,
+    "code_aul": 1,
+    "code_boul": 1,
+    "code_gram": 1,
+    "code_oliv": 1,
+    "code_zone": "49020",
+    "conc_ambr": 0,
+    "conc_arm": 0,
+    "conc_aul": 0,
+    "conc_boul": 0,
+    "conc_gram": 0,
+    "conc_oliv": 0,
+    "date_dif": "2026-12-12T10:57:35Z",
+    "date_ech": "2026-12-14",
+    "lib_qual": "Très faible",
+    "lib_zone": "Beaucouzé",
+    "type_zone": "commune",
+    "pollen_resp": "ALNUS AMBROSIA ARTEMISI BETULA GRAMINEE OLEA",
+    "source": "Air Pays de la Loire",
+    "code_qual": 1,
+    "name": "Beaucouzé"
+   },
+   "geometry": null
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "aasqa": "52",
+    "date_maj": "2026-12-12T11:50:03.231Z",
+    "alerte": false,
+    "code_ambr": 1,
+    "code_arm": 1,
+    "code_aul": 1,
+    "code_boul": 1,
+    "code_gram": 1,
+    "code_oliv": 1,
+    "code_zone": "49020",
+    "conc_ambr": 0,
+    "conc_arm": 0,
+    "conc_aul": 0,
+    "conc_boul": 0,
+    "conc_gram": 0,
+    "conc_oliv": 0,
+    "date_dif": "2026-12-12T10:57:16Z",
+    "date_ech": "2026-12-13",
+    "lib_qual": "Très faible",
+    "lib_zone": "Beaucouzé",
+    "type_zone": "commune",
+    "pollen_resp": "ALNUS AMBROSIA ARTEMISI BETULA GRAMINEE OLEA",
+    "source": "Air Pays de la Loire",
+    "code_qual": 1,
+    "name": "Beaucouzé"
+   },
+   "geometry": null
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "aasqa": "52",
+    "date_maj": "2026-12-12T11:50:03.231Z",
+    "alerte": false,
+    "code_ambr": 1,
+    "code_arm": 1,
+    "code_aul": 1,
+    "code_boul": 1,
+    "code_gram": 1,
+    "code_oliv": 1,
+    "code_zone": "49020",
+    "conc_ambr": 0,
+    "conc_arm": 0,
+    "conc_aul": 0,
+    "conc_boul": 0,
+    "conc_gram": 0,
+    "conc_oliv": 0,
+    "date_dif": "2026-12-12T10:56:57Z",
+    "date_ech": "2026-12-12",
+    "lib_qual": "Très faible",
+    "lib_zone": "Beaucouzé",
+    "type_zone": "commune",
+    "pollen_resp": "ALNUS AMBROSIA ARTEMISI BETULA GRAMINEE OLEA",
+    "source": "Air Pays de la Loire",
+    "code_qual": 1,
+    "name": "Beaucouzé"
+   },
+   "geometry": null
+  }
+ ]
+}

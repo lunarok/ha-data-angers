@@ -5,18 +5,20 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
+from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .api import Address, DataAngersClient
+from .api import Address, AtmoDataClient, DataAngersClient
 from .const import (
     CONF_ADDRESS,
     CONF_MODULES,
     CONF_POLLEN_SPECIES,
     CONF_RECYCLING_CENTRE,
     MODULE_AIR,
+    MODULE_POLLEN,
     MODULE_WASTE,
     NEAREST_CENTRE,
 )
@@ -24,12 +26,14 @@ from .coordinator import (
     AirQualityCoordinator,
     CollectionCoordinator,
     PollenCoordinator,
+    PollenIndexCoordinator,
     RecyclingCoordinator,
 )
 
 MODULE_PLATFORMS: dict[str, list[Platform]] = {
     MODULE_WASTE: [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR],
-    MODULE_AIR: [Platform.BINARY_SENSOR, Platform.SENSOR],
+    MODULE_AIR: [Platform.SENSOR],
+    MODULE_POLLEN: [Platform.BINARY_SENSOR, Platform.SENSOR],
 }
 
 
@@ -44,6 +48,7 @@ class DataAngersData:
     recycling: RecyclingCoordinator | None = None
     air: AirQualityCoordinator | None = None
     pollen: PollenCoordinator | None = None
+    pollen_index: PollenIndexCoordinator | None = None
 
 
 type DataAngersConfigEntry = ConfigEntry[DataAngersData]
@@ -80,9 +85,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) -
         await data.recycling.async_config_entry_first_refresh()
     if MODULE_AIR in data.modules:
         data.air = AirQualityCoordinator(hass, entry, client, address)
-        data.pollen = PollenCoordinator(hass, entry, client)
         await data.air.async_config_entry_first_refresh()
+    if MODULE_POLLEN in data.modules:
+        if not entry.data.get(CONF_USERNAME) or not entry.data.get(CONF_PASSWORD):
+            raise ConfigEntryAuthFailed("An Atmo Data account is needed for pollen")
+        atmo = AtmoDataClient(
+            async_get_clientsession(hass),
+            entry.data[CONF_USERNAME],
+            entry.data[CONF_PASSWORD],
+        )
+        data.pollen = PollenCoordinator(hass, entry, client)
+        data.pollen_index = PollenIndexCoordinator(hass, entry, atmo, address)
         await data.pollen.async_config_entry_first_refresh()
+        await data.pollen_index.async_config_entry_first_refresh()
         _sync_pollen_entities(hass, entry)
     entry.runtime_data = data
     if data.collections and data.recycling:
@@ -90,6 +105,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) -
         data.recycling.async_start_clock()
     if data.air:
         data.air.async_start_midnight_refresh()
+    if data.pollen_index:
+        data.pollen_index.async_start_midnight_refresh()
     await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True

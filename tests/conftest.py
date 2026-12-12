@@ -26,7 +26,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 from yarl import URL
 
 from custom_components.data_angers.api import Address
-from custom_components.data_angers.const import API_BASE_URL
+from custom_components.data_angers.const import API_BASE_URL, ATMO_DATA_URL
 
 FIXTURES = Path(__file__).parent / "fixtures"
 # Day the dated fixtures (calendar, opening hours) were recorded.
@@ -61,6 +61,11 @@ def _key(dataset: str, params: Any, *, any_date: bool = False) -> tuple:
     items = dict(params)
     if any_date and "where" in items:
         items["where"] = _DATE.sub("date'*'", items["where"])
+    if any_date:
+        # Atmo Data takes the days as parameters.
+        for name in ("date", "date_historique"):
+            if name in items:
+                items[name] = "*"
     return dataset, frozenset(items.items())
 
 
@@ -112,7 +117,23 @@ def portal(aioclient_mock: AiohttpClientMocker) -> Portal:
         payload = settings.overrides.get(name) or load_fixture(name)
         return AiohttpClientMockResponse(method, url, json=payload)
 
+    async def respond_atmo(
+        method: str, url: URL, data: Any
+    ) -> AiohttpClientMockResponse:
+        path = url.path.removeprefix(URL(ATMO_DATA_URL).path)
+        key = _key(f"atmo:{path}", url.query, any_date=settings.any_day)
+        recorded = RECORDED_ANY_DAY if settings.any_day else RECORDED_QUERIES
+        name = recorded.get(key)
+        if name is None:
+            raise AssertionError(f"No recorded answer for {url}")
+        payload = settings.overrides.get(name) or load_fixture(name)
+        return AiohttpClientMockResponse(method, url, json=payload)
+
     aioclient_mock.get(re.compile(re.escape(API_BASE_URL)), side_effect=respond)
+    aioclient_mock.post(f"{ATMO_DATA_URL}/login", json={"token": "test-token"})
+    aioclient_mock.get(
+        re.compile(re.escape(f"{ATMO_DATA_URL}/v2/")), side_effect=respond_atmo
+    )
     return settings
 
 
