@@ -4,7 +4,7 @@
  * Shipped with the integration and loaded by Home Assistant. Each card finds
  * the entities of its device in a Data Angers place by itself (entity
  * registry: platform and translation key), so the only setting is the place
- * (config entry).
+ * (config entry), or the stop (device) for the Irigo card.
  */
 
 const DOMAIN = "data_angers";
@@ -65,6 +65,22 @@ const TEXT = {
     entry: "Lieu",
     show_tomorrow: "Afficher demain",
     show_pollinarium: "Afficher le pollinarium",
+    irigo: "Irigo",
+    device: "Arrêt",
+    no_stop: "Choisissez un arrêt Irigo dans l'éditeur de la carte.",
+    no_departure: "Aucun passage prévu.",
+    now: "À l'approche",
+    minutes: "{n} min",
+    delay: "+{n} min",
+    early: "{n} min d'avance",
+    realtime: "Temps réel",
+    scheduled_only: "Horaire théorique",
+    by_line: "Regrouper par ligne et direction",
+    count: "Nombre de passages (3 au plus par ligne)",
+    show_disruption: "Afficher les perturbations",
+    disruption: "Perturbation",
+    more_info: "Plan de déviation",
+    until: "jusqu'au {when}",
   },
   en: {
     air: "Air quality",
@@ -106,6 +122,22 @@ const TEXT = {
     entry: "Place",
     show_tomorrow: "Show tomorrow",
     show_pollinarium: "Show the pollinarium",
+    irigo: "Irigo",
+    device: "Stop",
+    no_stop: "Choose an Irigo stop in the card editor.",
+    no_departure: "No departure planned.",
+    now: "Approaching",
+    minutes: "{n} min",
+    delay: "+{n} min",
+    early: "{n} min early",
+    realtime: "Real time",
+    scheduled_only: "Timetable",
+    by_line: "Group by line and direction",
+    count: "Number of departures (3 at most per line)",
+    show_disruption: "Show disruptions",
+    disruption: "Disruption",
+    more_info: "Detour map",
+    until: "until {when}",
   },
 };
 
@@ -521,6 +553,195 @@ class DataAngersWasteCard extends DataAngersCard {
   }
 }
 
+// Entities of a device as [translation key, state].
+function deviceEntities(hass, deviceId) {
+  const found = [];
+  if (!hass || !deviceId) return found;
+  for (const entity of Object.values(hass.entities || {})) {
+    if (entity.platform !== DOMAIN || entity.device_id !== deviceId) continue;
+    const state = hass.states[entity.entity_id];
+    if (state && entity.translation_key) found.push([entity.translation_key, state]);
+  }
+  return found;
+}
+
+// Irigo stop devices: the ones holding a "next departure" sensor.
+function irigoStops(hass) {
+  const stops = [];
+  for (const entity of Object.values((hass && hass.entities) || {})) {
+    if (entity.platform === DOMAIN && entity.translation_key === "next_departure" && entity.device_id) {
+      stops.push(entity.device_id);
+    }
+  }
+  return stops;
+}
+
+// Irigo stop device: next departures by line or in order, disruptions.
+class DataAngersIrigoCard extends DataAngersCard {
+  static titleKey = "irigo";
+
+  static defaults = { by_line: true, count: 6, show_disruption: true };
+
+  static getStubConfig(hass) {
+    return { device: irigoStops(hass)[0] };
+  }
+
+  static getConfigForm() {
+    return {
+      schema: [
+        {
+          name: "device",
+          required: true,
+          selector: { device: { integration: DOMAIN, manufacturer: "Irigo" } },
+        },
+        { name: "title", selector: { text: {} } },
+        { name: "by_line", selector: { boolean: {} } },
+        { name: "count", selector: { number: { min: 1, max: 10, mode: "box" } } },
+        { name: "show_disruption", selector: { boolean: {} } },
+      ],
+      computeLabel: (schema, hass) => {
+        if (schema.name === "title") return hass.localize("ui.panel.lovelace.editor.card.generic.title");
+        return text(hass, schema.name);
+      },
+    };
+  }
+
+  connectedCallback() {
+    // Minutes go down even when no sensor changes.
+    this._timer = setInterval(() => this._render(), 30000);
+  }
+
+  disconnectedCallback() {
+    clearInterval(this._timer);
+  }
+
+  getCardSize() {
+    return 4;
+  }
+
+  _render() {
+    if (!this._config || !this._hass) return;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    const hass = this._hass;
+    const config = this._config;
+    const list = deviceEntities(hass, config.device);
+    const stop = (list.find(([key]) => key === "next_departure") || [])[1];
+    const lines = list.filter(([key]) => key === "line_departure").map(([, state]) => state);
+    const disruption = (list.find(([key]) => key === "disruption") || [])[1];
+    let body;
+    if (!config.device) {
+      body = `<div class="empty">${escape(text(hass, "no_stop"))}</div>`;
+    } else if (!stop) {
+      body = `<div class="empty">${escape(text(hass, "no_entities"))}</div>`;
+    } else {
+      const departures = config.by_line ? this._lines(lines) : this._departures(stop, lines);
+      body = `${config.show_disruption ? this._disruptions(disruption) : ""}${departures}${this._feed(stop)}`;
+    }
+    const title = config.title ?? deviceName(hass, [stop]) ?? text(hass, "irigo");
+    this.shadowRoot.innerHTML = `
+      <style>${STYLE}</style>
+      <ha-card${title ? ` header="${escape(title)}"` : ""}>
+        <div class="content${title ? "" : " no-header"}">${body}</div>
+      </ha-card>`;
+  }
+
+  // "3 min" within the hour, else the time; delay or advance in real time.
+  _time(departure) {
+    const hass = this._hass;
+    const when = new Date(departure.time);
+    if (Number.isNaN(when.getTime())) return "";
+    const minutes = Math.floor((when.getTime() - Date.now()) / 60000);
+    let label;
+    if (minutes < 1) label = text(hass, "now");
+    else if (minutes < 60) label = text(hass, "minutes").replace("{n}", minutes);
+    else label = formatChange(hass, departure.time);
+    const live = departure.realtime
+      ? `<ha-icon class="live" icon="mdi:access-point" title="${escape(text(hass, "realtime"))}"></ha-icon>`
+      : "";
+    let delay = "";
+    if (departure.realtime && departure.delay > 0) {
+      delay = ` <span class="late">${escape(text(hass, "delay").replace("{n}", departure.delay))}</span>`;
+    } else if (departure.realtime && departure.delay < 0) {
+      delay = ` <span class="muted">${escape(text(hass, "early").replace("{n}", -departure.delay))}</span>`;
+    }
+    return `<span class="time${departure.realtime ? " realtime" : ""}">${live}${escape(label)}</span>${delay}`;
+  }
+
+  _badge(name, color, textColor) {
+    const background = color ? `#${String(color).replace("#", "")}` : "var(--primary-color)";
+    const foreground = textColor ? `#${String(textColor).replace("#", "")}` : "#fff";
+    return `<span class="line" style="background:${escape(background)};color:${escape(foreground)}">${escape(name)}</span>`;
+  }
+
+  // One row per line and direction: its next departures.
+  _lines(lines) {
+    const hass = this._hass;
+    const rows = lines
+      .filter((state) => (state.attributes.departures || []).length)
+      .sort((a, b) => String(a.state).localeCompare(String(b.state)))
+      .map((state) => {
+        const a = state.attributes;
+        const times = (a.departures || [])
+          .slice(0, Math.min(this._config.count, 3))
+          .map((d) => `<span class="slot">${this._time(d)}</span>`)
+          .join("");
+        return `
+          <div class="departure by-line">
+            ${this._badge(a.line, a.line_color, a.line_text_color)}
+            <div class="stack">
+              <span class="destination">${escape(a.destination || "")}</span>
+              <span class="times">${times}</span>
+            </div>
+          </div>`;
+      });
+    return rows.length ? rows.join("") : `<div class="empty">${escape(text(hass, "no_departure"))}</div>`;
+  }
+
+  // All followed lines together, in order.
+  _departures(stop, lines) {
+    const hass = this._hass;
+    const colors = {};
+    for (const state of lines) {
+      colors[state.attributes.line] = [state.attributes.line_color, state.attributes.line_text_color];
+    }
+    const rows = (stop.attributes.departures || []).slice(0, this._config.count).map((d) => {
+      const [color, textColor] = colors[d.line] || [];
+      return `
+        <div class="departure">
+          ${this._badge(d.line, color, textColor)}
+          <span class="destination">${escape(d.destination || "")}</span>
+          <span class="times"><span class="slot">${this._time(d)}</span></span>
+        </div>`;
+    });
+    return rows.length ? rows.join("") : `<div class="empty">${escape(text(hass, "no_departure"))}</div>`;
+  }
+
+  _disruptions(state) {
+    const hass = this._hass;
+    if (!state || state.state !== "on") return "";
+    return (state.attributes.alerts || [])
+      .map((alert) => {
+        const lines = (alert.lines || []).join(", ");
+        const until = alert.end ? text(hass, "until").replace("{when}", formatDate(hass, alert.end)) : "";
+        const link = alert.url
+          ? ` <a href="${escape(alert.url)}" target="_blank" rel="noopener noreferrer">${escape(text(hass, "more_info"))}</a>`
+          : "";
+        return `
+          <div class="alert">
+            <ha-icon icon="mdi:alert"></ha-icon>
+            <span><b>${escape(alert.title || text(hass, "disruption"))}</b>${lines ? ` (${escape(lines)})` : ""}${until ? ` · ${escape(until)}` : ""}${link}</span>
+          </div>`;
+      })
+      .join("");
+  }
+
+  _feed(stop) {
+    const hass = this._hass;
+    const live = stop.attributes.realtime_feed;
+    return `<div class="updated">${escape(text(hass, live ? "realtime" : "scheduled_only"))}</div>`;
+  }
+}
+
 const STYLE = `
   .content { padding: 0 16px 16px; }
   .content.no-header { padding-top: 16px; }
@@ -553,6 +774,19 @@ const STYLE = `
     background: var(--secondary-background-color, #eee); color: var(--secondary-text-color); font-weight: 400; }
   .tag.open { background: rgba(67, 160, 71, 0.15); color: #2e7d32; }
   .tag.closed { background: rgba(219, 68, 55, 0.12); color: var(--error-color); }
+  .departure { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 6px 0; }
+  .departure + .departure { border-top: 1px solid var(--divider-color); }
+  .line { min-width: 2em; padding: 2px 6px; border-radius: 6px; text-align: center; font-weight: 600; }
+  .destination { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .times { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
+  .departure.by-line { grid-template-columns: auto 1fr; align-items: start; }
+  .stack { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .stack .times { justify-content: flex-start; font-size: 0.95em; }
+  .slot { white-space: nowrap; }
+  .time.realtime { color: var(--success-color, #2e7d32); font-weight: 500; }
+  .live { --mdc-icon-size: 14px; margin-right: 2px; vertical-align: text-top; }
+  .late { color: var(--warning-color, #e65100); font-size: 0.85em; }
+  .alert a { color: inherit; }
 `;
 
 const CARDS = [
@@ -573,6 +807,12 @@ const CARDS = [
     element: DataAngersPollenCard,
     name: "Data Angers — Pollen",
     description: "Pollen index, pollen levels and concentrations, pollinarium of a Data Angers place.",
+  },
+  {
+    type: "data-angers-irigo-card",
+    element: DataAngersIrigoCard,
+    name: "Data Angers — Irigo stop",
+    description: "Next departures by line, real time and disruptions at an Irigo stop.",
   },
 ];
 
