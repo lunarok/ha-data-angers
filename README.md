@@ -9,7 +9,7 @@
 
 A Home Assistant integration that brings together the everyday public data of **Angers Loire Métropole** (29 communes), from the open data portal [data.angers.fr](https://data.angers.fr).
 
-**Status: under development.** 0.4.0 adds Irigo public transport: real-time next departures at your stops and disruptions.
+**Status: under development.** 0.4.1 fixes the Add Irigo stop button, which only appeared after a restart.
 
 
 ## Features
@@ -155,10 +155,9 @@ actions:
 
 The Irigo public transport module follows the stops you choose. Each stop is a **separate device** ("Irigo Ralliement"), independent from the location: it is not tied to the address and you can follow as many as you like.
 
-1. Tick **Irigo public transport** in the modules (when adding the integration, or in **Configure**).
-2. On the integration page, click **Add Irigo stop**.
-3. Type part of the stop name, or leave it empty to see the 15 stops closest to the address, with their lines and distance.
-4. Tick the lines and directions to follow. If all are ticked, new lines serving the stop will be followed too.
+1. On the integration page, open the ⋮ menu of the place and click **Add Irigo stop** (no module to tick).
+2. Type part of the stop name, or leave it empty to see the 15 stops closest to the address, with their lines and distance.
+3. Tick the lines and directions to follow. If all are ticked, new lines serving the stop will be followed too.
 
 Change the followed lines with the ⋮ button of the stop, then **Reconfigure**.
 

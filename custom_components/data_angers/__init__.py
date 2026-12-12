@@ -40,7 +40,7 @@ from .coordinator import (
     RecyclingCoordinator,
 )
 from .migration import async_rename_entities
-from .transport import TransportCoordinator
+from .transport import TransportCoordinator, stop_subentries
 
 MODULE_PLATFORMS: dict[str, list[Platform]] = {
     MODULE_WASTE: [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR],
@@ -145,10 +145,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) -
         await data.pollen.async_config_entry_first_refresh()
         await data.pollen_index.async_config_entry_first_refresh()
         _sync_pollen_entities(hass, entry)
-    if MODULE_TRANSPORT in data.modules:
+    # Irigo: on as soon as a stop is followed, whatever the modules ticked.
+    data.modules = [m for m in data.modules if m != MODULE_TRANSPORT]
+    if stop_subentries(entry):
+        data.modules.append(MODULE_TRANSPORT)
         data.transport = TransportCoordinator(hass, entry, client)
-        if data.transport.stops:
-            await data.transport.async_config_entry_first_refresh()
+        await data.transport.async_config_entry_first_refresh()
     entry.runtime_data = data
     if data.collections and data.recycling:
         data.collections.async_start_midnight_refresh()

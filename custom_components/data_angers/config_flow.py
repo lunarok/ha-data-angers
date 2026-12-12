@@ -60,7 +60,6 @@ from .const import (
     CONF_STREET,
     CONF_ZONE,
     DOMAIN,
-    MODULE_TRANSPORT,
     NEAREST_CENTRE,
     SOURCE_ADDRESS,
     SOURCE_MAP,
@@ -150,10 +149,12 @@ class DataAngersConfigFlow(ConfigFlow, domain=DOMAIN):
     def async_get_supported_subentry_types(
         cls, config_entry: ConfigEntry
     ) -> dict[str, type[ConfigSubentryFlow]]:
-        """Irigo stops can be added once the transport module is enabled."""
-        if MODULE_TRANSPORT in config_entry.options.get(CONF_MODULES, []):
-            return {SUBENTRY_STOP: IrigoStopFlow}
-        return {}
+        """Irigo stops can always be added.
+
+        Home Assistant reads this once per entry until it restarts, so it
+        must not depend on the options.
+        """
+        return {SUBENTRY_STOP: IrigoStopFlow}
 
     @property
     def _client(self) -> DataAngersClient:
@@ -473,7 +474,11 @@ class DataAngersOptionsFlow(OptionsFlow):
                 return await self.async_step_atmo_data()
             return self.async_create_entry(data=user_input)
         options = self.config_entry.options
-        current = list(options.get(CONF_MODULES, AVAILABLE_MODULES))
+        current = [
+            module
+            for module in options.get(CONF_MODULES, AVAILABLE_MODULES)
+            if module in AVAILABLE_MODULES
+        ]
         centre = options.get(CONF_RECYCLING_CENTRE, NEAREST_CENTRE)
         centres = [SelectOptionDict(value=NEAREST_CENTRE, label=NEAREST_CENTRE)]
         client = DataAngersClient(async_get_clientsession(self.hass))
