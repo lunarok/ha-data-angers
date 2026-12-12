@@ -13,6 +13,7 @@ from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
+    ConfigSubentryFlow,
     OptionsFlow,
 )
 from homeassistant.const import (
@@ -59,11 +60,14 @@ from .const import (
     CONF_STREET,
     CONF_ZONE,
     DOMAIN,
+    MODULE_TRANSPORT,
     NEAREST_CENTRE,
     SOURCE_ADDRESS,
     SOURCE_MAP,
     SOURCE_ZONE,
+    SUBENTRY_STOP,
 )
+from .stop_flow import IrigoStopFlow
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -140,6 +144,16 @@ class DataAngersConfigFlow(ConfigFlow, domain=DOMAIN):
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         """Return the options flow (module selection)."""
         return DataAngersOptionsFlow()
+
+    @classmethod
+    @callback
+    def async_get_supported_subentry_types(
+        cls, config_entry: ConfigEntry
+    ) -> dict[str, type[ConfigSubentryFlow]]:
+        """Irigo stops can be added once the transport module is enabled."""
+        if MODULE_TRANSPORT in config_entry.options.get(CONF_MODULES, []):
+            return {SUBENTRY_STOP: IrigoStopFlow}
+        return {}
 
     @property
     def _client(self) -> DataAngersClient:

@@ -9,7 +9,8 @@
 
 Une intégration Home Assistant qui rassemble les données publiques utiles au quotidien sur **Angers Loire Métropole** (29 communes), à partir du portail [data.angers.fr](https://data.angers.fr).
 
-> **État : en développement.** La 0.3.6 ajoute la carte de tableau de bord Déchets. Les transports Irigo arrivent en 0.4.0.
+**État : en développement.** La 0.4.0 ajoute les transports Irigo : prochains passages en temps réel à vos arrêts et perturbations.
+
 
 ## Fonctionnalités
 
@@ -20,13 +21,13 @@ Une intégration Home Assistant qui rassemble les données publiques utiles au q
 | Qualité de l'air | 0.3 | Indice de qualité de l'air et sous-indices de votre commune, aujourd'hui et demain. |
 | Épisodes de pollution | 0.3.4 | Procédures préfectorales d'information et d'alerte de votre département, aujourd'hui et demain (compte Atmo Data gratuit). |
 | Pollen | 0.3 | Indice pollen de votre commune et niveau de 6 pollens (compte Atmo Data gratuit), espèces en émission au pollinarium d'Angers. |
-| Transports Irigo | 0.4 | Prochains passages à vos arrêts (temps réel), perturbations. |
+| Transports Irigo | 0.4 | Prochains passages à vos arrêts (temps réel), perturbations sur vos lignes. |
 | Parkings, travaux, ZFE | 0.5 | Places libres, chantiers à proximité, présence dans la ZFE. |
 | Cartes Qualité de l'air et Pollen | 0.3.5 | Cartes Lovelace fournies avec l'intégration, une par appareil : qualité de l'air et épisodes de pollution ; pollen et pollinarium. |
 | Carte Déchets | 0.3.6 | Prochaine collecte de chaque bac, puis les suivantes, et la déchèterie (ouverte ou fermée, horaires du jour). |
 | Autres cartes du tableau de bord | à venir | Une carte pour les autres types d'appareil (Irigo…). |
 
-Déchets, Qualité de l'air et Pollen sont des appareils du même lieu. Les transports Irigo seront un autre type d'appareil, un par arrêt suivi.
+Déchets, Qualité de l'air et Pollen sont des appareils du même lieu. Les transports Irigo sont un autre type d'appareil, un par arrêt suivi.
 
 ## Installation
 
@@ -150,6 +151,46 @@ actions:
       message: "Début des pollens de bouleau à Angers."
 ```
 
+## Module Transports Irigo
+
+Le module Transports Irigo suit les arrêts de votre choix. Chaque arrêt est un **appareil à part** (« Irigo Ralliement »), indépendant du lieu : il n'est pas lié à l'adresse et vous pouvez en suivre autant que vous voulez.
+
+1. Cochez **Transports Irigo** dans les modules (à l'ajout ou dans **Configurer**).
+2. Sur la page de l'intégration, cliquez sur **Ajouter un arrêt Irigo**.
+3. Tapez une partie du nom de l'arrêt, ou laissez vide pour voir les 15 arrêts les plus proches de l'adresse, avec leurs lignes et la distance.
+4. Cochez les lignes et directions à suivre. Si tout est coché, les nouvelles lignes qui desserviront l'arrêt seront suivies aussi.
+
+Les lignes suivies se changent avec le bouton ⋮ de l'arrêt, puis **Reconfigurer**.
+
+Chaque appareil d'arrêt rassemble :
+
+| Entité | Ce qu'elle indique |
+|---|---|
+| Prochain départ | Heure du prochain départ, toutes lignes suivies confondues. Attributs : ligne, destination, heure théorique, retard (min), temps réel, et les 10 prochains départs. |
+| Ligne *8 → Beaucouzé Haute Roche* | Une par ligne et direction : heure du prochain départ. Attributs : retard, temps réel, les 3 prochains départs, nom et couleurs officielles de la ligne. |
+| Perturbation | « Problème » quand Irigo annonce une perturbation en cours sur une ligne suivie (déviation, service modifié…). Attributs : titre, texte, lien vers le plan de déviation, lignes, début et fin de chaque perturbation en cours, puis celles des 7 prochains jours. |
+
+- **Horaires** : les horaires théoriques (GTFS) sont téléchargés une fois (environ 5 Mo), gardés dans `.storage/data_angers/` et vérifiés une fois par jour : ils ne sont téléchargés à nouveau que s'ils ont changé. Seuls les horaires des arrêts suivis sont gardés en mémoire.
+- **Temps réel** : toutes les 60 secondes, et seulement si au moins un arrêt est suivi. Un passage est marqué « temps réel » quand le bus ou le tram est en ligne ou que son heure a changé ; sinon c'est l'heure théorique. Les arrêts non desservis (déviation, incident) disparaissent des prochains départs.
+- Si le flux temps réel tombe, les capteurs continuent avec les horaires théoriques (attribut `realtime_feed` à faux).
+- Si un arrêt disparaît des horaires (nouveau réseau), Home Assistant le signale dans **Réparations** : supprimez-le et ajoutez celui qui le remplace.
+
+Exemple, une notification à 7 h 30 si le bus a plus de 5 minutes de retard :
+
+```yaml
+triggers:
+  - trigger: time
+    at: "07:30:00"
+conditions:
+  - condition: template
+    value_template: "{{ state_attr('sensor.irigo_rouairie_ligne_8_les_ponts_de_ce_moulin_marcille', 'delay') | int(0) > 5 }}"
+actions:
+  - action: notify.notify
+    data:
+      message: >
+        Ligne 8 : {{ state_attr('sensor.irigo_rouairie_ligne_8_les_ponts_de_ce_moulin_marcille', 'delay') }} min de retard.
+```
+
 ## Cartes du tableau de bord
 
 L'intégration fournit une carte par type d'appareil, chargée automatiquement (rien à ajouter dans **Ressources**). Dans un tableau de bord : **Ajouter une carte**, cherchez **Data Angers**, puis choisissez le lieu. Chaque carte trouve seule les capteurs de son appareil ; son titre est le nom de l'appareil, sauf si vous en saisissez un.
@@ -170,7 +211,7 @@ Après une mise à jour, rechargez la page (Ctrl+F5) si une carte ne change pas.
 
 ## Données et licences
 
-- Données : Angers Loire Métropole et Ville d'Angers, publiées sur [data.angers.fr](https://data.angers.fr) sous [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Qualité de l'air : Air Pays de la Loire. Indice pollen : « Source : Atmo France / AASQA » (Air Pays de la Loire), via Atmo Data, sous [ODbL](https://opendatacommons.org/licenses/odbl/). Pollinarium sentinelle d'Angers : Air Pays de la Loire, sous ODbL.
+- Données : Angers Loire Métropole et Ville d'Angers, publiées sur [data.angers.fr](https://data.angers.fr) sous [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Qualité de l'air : Air Pays de la Loire. Indice pollen : « Source : Atmo France / AASQA » (Air Pays de la Loire), via Atmo Data, sous [ODbL](https://opendatacommons.org/licenses/odbl/). Pollinarium sentinelle d'Angers : Air Pays de la Loire, sous ODbL. Horaires et temps réel Irigo : Angers Loire Métropole / Irigo (RATP Dev), via le jeu `angers-loire-metropole-horaires-reseau-irigo-gtfs-rt`.
 - Cette intégration n'est **pas** un produit officiel d'Angers Loire Métropole.
 - Code : [GPL-3.0](LICENSE). Icône et logo : création originale du projet, sous la même licence (sources dans [`docs/brand`](docs/brand)).
 

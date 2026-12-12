@@ -26,7 +26,15 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 from yarl import URL
 
 from custom_components.data_angers.api import Address
-from custom_components.data_angers.const import API_BASE_URL, ATMO_DATA_URL
+from custom_components.data_angers.const import (
+    API_BASE_URL,
+    ATMO_DATA_URL,
+    FEED_ALERTS,
+    FEED_GTFS,
+    FEED_TRIP_UPDATES,
+    IRIGO_FEEDS,
+)
+from homeassistant.core import HomeAssistant
 
 FIXTURES = Path(__file__).parent / "fixtures"
 # Day the dated fixtures (calendar, opening hours) were recorded.
@@ -36,6 +44,11 @@ RECORDED_ON = date(2026, 12, 12)
 BEAUCOUZE = (47.47413785, -0.63732946)
 # Eiffel Tower, Paris: outside Angers Loire Métropole.
 OUTSIDE = (48.8584, 2.2945)
+# Timestamp of the recorded Irigo trip updates (Saturday 12/12/2026 15:37
+# in Angers), recorded with the timetable and the alerts by
+# scripts/record_irigo_fixtures.py.
+IRIGO_RECORDED_AT = 1797086220
+IRIGO_ETAG = 'W/"04003f252b2d61df42c2dfd21628a329"'
 
 
 def load_fixture(name: str) -> dict[str, Any]:
@@ -135,6 +148,63 @@ def portal(aioclient_mock: AiohttpClientMocker) -> Portal:
         re.compile(re.escape(f"{ATMO_DATA_URL}/v2/")), side_effect=respond_atmo
     )
     return settings
+
+
+def load_binary(name: str) -> bytes:
+    """Load a recorded binary feed (GTFS zip, GTFS-RT protobuf)."""
+    return (FIXTURES / name).read_bytes()
+
+
+class IrigoFeeds:
+    """Settings of the fake Irigo servers."""
+
+    def __init__(self) -> None:
+        """Serve the recorded feeds."""
+        self.gtfs = load_binary("irigo_gtfs.zip")
+        self.trip_updates: bytes | None = load_binary("irigo_trip_updates.pb")
+        self.alerts: bytes | None = load_binary("irigo_alerts.pb")
+        self.gtfs_requests: list[dict[str, str]] = []
+
+
+@pytest.fixture
+def irigo(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, tmp_path: Path
+) -> IrigoFeeds:
+    """Serve the recorded Irigo feeds (GTFS, trip updates, alerts).
+
+    The GTFS file is cached in a configuration folder of the test only.
+    """
+    hass.config.config_dir = str(tmp_path)
+    feeds = IrigoFeeds()
+
+    async def gtfs(method: str, url: URL, data: Any) -> AiohttpClientMockResponse:
+        # The mocker records the headers of the call it is answering.
+        headers = dict(aioclient_mock.mock_calls[-1][3] or {})
+        feeds.gtfs_requests.append(headers)
+        if headers.get("If-None-Match") == IRIGO_ETAG:
+            return AiohttpClientMockResponse(method, url, status=304)
+        return AiohttpClientMockResponse(
+            method,
+            url,
+            response=feeds.gtfs,
+            headers={"ETag": IRIGO_ETAG},
+        )
+
+    def feed(name: str):
+        async def respond(
+            method: str, url: URL, data: Any
+        ) -> AiohttpClientMockResponse:
+            payload = getattr(feeds, name)
+            if payload is None:
+                return AiohttpClientMockResponse(method, url, status=503)
+            return AiohttpClientMockResponse(method, url, response=payload)
+
+        return respond
+
+    aioclient_mock.get(IRIGO_FEEDS[FEED_GTFS], side_effect=gtfs)
+    aioclient_mock.get(IRIGO_FEEDS[FEED_TRIP_UPDATES], side_effect=feed("trip_updates"))
+    aioclient_mock.get(IRIGO_FEEDS[FEED_ALERTS], side_effect=feed("alerts"))
+    return feeds
 
 
 @pytest.fixture

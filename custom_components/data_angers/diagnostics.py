@@ -93,9 +93,52 @@ async def async_get_config_entry_diagnostics(
             if data.pollen and data.pollen.data
             else None
         ),
+        "transport": _transport(data),
         "recycling_centre": (
             data.recycling.data.centre.name
             if data.recycling and data.recycling.data
             else None
         ),
     }
+
+
+def _transport(data: Any) -> dict[str, Any] | None:
+    coordinator = data.transport
+    if coordinator is None:
+        return None
+    result: dict[str, Any] = {
+        "stops": {
+            subentry.title: dict(subentry.data)
+            for subentry in coordinator.stops.values()
+        },
+        "gtfs": coordinator.gtfs_meta,
+    }
+    if coordinator.data is None:
+        return result
+    timetable = coordinator.data.timetable
+    result.update(
+        feed_end=timetable.feed_end.isoformat() if timetable.feed_end else None,
+        realtime=coordinator.data.realtime,
+        realtime_updated=(
+            coordinator.data.realtime_updated.isoformat()
+            if coordinator.data.realtime_updated
+            else None
+        ),
+        departures={
+            coordinator.stops[subentry_id].title: [
+                {
+                    "line": d.line_key,
+                    "time": d.expected.isoformat(),
+                    "delay": d.delay,
+                    "realtime": d.realtime,
+                }
+                for d in stop.departures[:5]
+            ]
+            for subentry_id, stop in coordinator.data.stops.items()
+        },
+        alerts={
+            coordinator.stops[subentry_id].title: [a.header for a in stop.alerts]
+            for subentry_id, stop in coordinator.data.stops.items()
+        },
+    )
+    return result

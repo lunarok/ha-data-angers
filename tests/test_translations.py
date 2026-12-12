@@ -63,3 +63,19 @@ def test_same_keys() -> None:
         return out
 
     assert keys(_load("fr")) == keys(_load("en"))
+
+
+STOP_FLOW = (ROOT / "stop_flow.py").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("lang", ["fr", "en"])
+def test_stop_flow_labels(lang: str) -> None:
+    """Steps, errors and aborts of the Irigo stop flow are translated."""
+    strings = _load(lang)["config_subentries"]["stop"]
+    assert {"user", "reconfigure"} <= set(strings["initiate_flow"])
+    for step in set(re.findall(r'step_id="(\w+)"', STOP_FLOW)):
+        assert step in strings["step"], step
+    for error in set(re.findall(r'errors\[[^\]]+\] = "(\w+)"', STOP_FLOW)):
+        assert error in strings["error"], error
+    for reason in set(re.findall(r'reason="(\w+)"', STOP_FLOW)):
+        assert reason in strings["abort"], reason

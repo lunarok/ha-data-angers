@@ -66,7 +66,7 @@
           "modules": "Modules to enable"
         },
         "data_description": {
-          "modules": "Each module creates its own device. More modules will come in future versions."
+          "modules": "Each module creates its own device. For Irigo public transport, then add your stops with \"Add Irigo stop\" on the integration."
         }
       },
       "atmo_data": {
@@ -141,6 +141,53 @@
       "atmo_cannot_connect": "Cannot reach Atmo Data. Try again later."
     }
   },
+  "config_subentries": {
+    "stop": {
+      "initiate_flow": {
+        "user": "Add Irigo stop",
+        "reconfigure": "Change the followed lines"
+      },
+      "entry_type": "Irigo stop",
+      "step": {
+        "user": {
+          "title": "Irigo stop",
+          "description": "Type part of the stop name, or leave it empty to see the stops closest to {address}.",
+          "data": {
+            "search": "Stop name"
+          },
+          "data_description": {
+            "search": "For example \"Ralliement\". Accents and case are ignored."
+          }
+        },
+        "stop": {
+          "title": "Choose the stop",
+          "data": {
+            "stop": "Stop"
+          },
+          "data_description": {
+            "stop": "Each stop covers both directions. The lines serving it and the distance are shown."
+          }
+        },
+        "lines": {
+          "title": "Lines followed at {stop}",
+          "data": {
+            "lines": "Lines and directions"
+          },
+          "data_description": {
+            "lines": "A \"next departure\" sensor is created for each line and direction ticked. If all are ticked, new lines will be followed too."
+          }
+        }
+      },
+      "error": {
+        "stop_not_found": "No stop found (or it is already followed).",
+        "no_line": "Tick at least one line."
+      },
+      "abort": {
+        "cannot_connect": "Could not download the Irigo timetable. Try again later.",
+        "stop_gone": "This stop no longer exists in the Irigo timetable. Delete it, then add the new stop."
+      }
+    }
+  },
   "selector": {
     "modules": {
       "options": {
@@ -169,6 +216,9 @@
     },
     "pollen": {
       "name": "Pollen"
+    },
+    "irigo_stop": {
+      "name": "Irigo {stop}"
     }
   },
   "entity": {
@@ -295,6 +345,17 @@
         "state_attributes": {
           "date": {
             "name": "Day"
+          }
+        }
+      },
+      "disruption": {
+        "name": "Disruption",
+        "state_attributes": {
+          "alerts": {
+            "name": "Current disruptions"
+          },
+          "upcoming": {
+            "name": "Upcoming disruptions"
           }
         }
       }
@@ -1071,7 +1132,71 @@
             "name": "Concentration unit"
           }
         }
+      },
+      "next_departure": {
+        "name": "Next departure",
+        "state_attributes": {
+          "departures": {
+            "name": "Departures"
+          },
+          "line": {
+            "name": "Line"
+          },
+          "destination": {
+            "name": "Destination"
+          },
+          "scheduled": {
+            "name": "Scheduled time"
+          },
+          "delay": {
+            "name": "Delay (min)"
+          },
+          "realtime": {
+            "name": "Real time"
+          },
+          "realtime_feed": {
+            "name": "Real-time feed available"
+          }
+        }
+      },
+      "line_departure": {
+        "name": "Line {line} → {destination}",
+        "state_attributes": {
+          "departures": {
+            "name": "Departures"
+          },
+          "line": {
+            "name": "Line"
+          },
+          "destination": {
+            "name": "Destination"
+          },
+          "scheduled": {
+            "name": "Scheduled time"
+          },
+          "delay": {
+            "name": "Delay (min)"
+          },
+          "realtime": {
+            "name": "Real time"
+          },
+          "line_name": {
+            "name": "Line name"
+          },
+          "line_color": {
+            "name": "Line colour"
+          },
+          "line_text_color": {
+            "name": "Text colour"
+          }
+        }
       }
+    }
+  },
+  "issues": {
+    "stop_not_found": {
+      "title": "Irigo stop \"{stop}\" not found",
+      "description": "The stop \"{stop}\" no longer exists in the timetable published by Irigo (network or timetable change). Delete it in Data Angers, then add the stop that replaces it."
     }
   }
 }

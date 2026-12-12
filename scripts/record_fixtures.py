@@ -238,6 +238,12 @@ def fixtures(today: date) -> dict[str, tuple[str, dict[str, str] | None]]:
         # Metadata of the dataset (None: not a records query): last change.
         "pollinarium_dataset": ("pollinarium-sentinelle-angers", None),
         "air_dataset": ("dataairplqualiteairangers", None),
+        # Irigo public transport: addresses of the GTFS and GTFS-RT feeds.
+        # The feeds themselves are recorded by scripts/record_irigo_fixtures.py.
+        "irigo_feeds": (
+            "angers-loire-metropole-horaires-reseau-irigo-gtfs-rt",
+            {"select": "description,url", "limit": "20"},
+        ),
         # Later modules: record the formats checked in step 1 -------------
         "works_sample": ("info-travaux", {"order_by": "startat desc", "limit": "3"}),
     }

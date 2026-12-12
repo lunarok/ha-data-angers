@@ -116,6 +116,33 @@ answer the exact queries recorded there.
   AASQA (`Ozone` / `OZONE`, code 08 here and 7 elsewhere): the integration reads
   the slugified label. `date_maj` ends with `Z`.
 
+## Irigo public transport (GTFS and GTFS-RT)
+
+Checked on 12/12/2026 on the feeds listed by the dataset
+`angers-loire-metropole-horaires-reseau-irigo-gtfs-rt` (5 addresses, read at
+start-up with the known values as fallback; SIRI is not used). Recorded by
+[`scripts/record_irigo_fixtures.py`](../scripts/record_irigo_fixtures.py),
+reduced to lines 8 and C.
+
+- **GTFS** (`chouette.enroute.mobi`, 4.7 MB): answers with `ETag` and
+  `Last-Modified`, and `304` to a conditional request. Valid three months
+  (`feed_end_date`). 1,771 stop points without parent station
+  (`location_type` 0): one `stop_id` per direction (`1RALL`, `2RALL`), hence
+  the grouping by `stop_name` (875 names). 104 lines, 3 of them trams
+  (`route_type` 0: A, B, C), official colours in `route_color`.
+  `calendar.txt` + `calendar_dates.txt` (holidays). Times may go past 24:00.
+- **Trip updates** (`ara-api.enroute.mobi`): **absolute** times (`time`),
+  without `delay` or `start_date`, up to 5 days ahead for some trips. The delay
+  is computed against the scheduled time of the same trip on the same day.
+  Only trips with a `vehicle` are really tracked; the others repeat the
+  timetable. Stops not served are `SKIPPED` (seen during the tram incident of
+  12/12: Ralliement skipped).
+- **Alerts** (`notify.ratpdev.com`): protobuf, although the header says
+  `application/json`. Targeted by `route_id` (not by stop), French text
+  without a language code, link to the detour PDF. Some last for months
+  ("Ligne réservée", roadworks detours).
+- The three servers accept the `User-Agent` header of the integration.
+
 ## For later modules
 
 - **Works** (`info-travaux`): `location` is a GeoJSON Feature (a Point so far)
