@@ -9,7 +9,7 @@
 
 Une intégration Home Assistant qui rassemble les données publiques utiles au quotidien sur **Angers Loire Métropole** (29 communes), à partir du portail [data.angers.fr](https://data.angers.fr).
 
-> **État : en développement.** La 0.3.0 ajoute les modules Qualité de l'air et Pollens. Les transports Irigo arrivent en 0.4.0.
+> **État : en développement.** La 0.3.1 ajoute les niveaux de pollen (module Pollens). Les transports Irigo arrivent en 0.4.0.
 
 ## Fonctionnalités
 
