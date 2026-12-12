@@ -31,7 +31,9 @@ from .coordinator import (
     PollenIndexCoordinator,
     RecyclingCoordinator,
 )
-from .entity import AirEntity, PollenEntity, WasteEntity, category_name
+from .entity import AirEntity, PollenEntity, TransportEntity, WasteEntity, category_name
+from .irigo import Departure, Line, Timetable
+from .transport import TransportCoordinator
 
 PARALLEL_UPDATES = 0
 
@@ -68,6 +70,150 @@ async def async_setup_entry(
                 for taxon in POLLEN_TAXA
             )
     async_add_entities(entities)
+    if data.transport:
+        _add_transport_sensors(data.transport, entry, async_add_entities)
+
+
+def _add_transport_sensors(
+    coordinator: TransportCoordinator,
+    entry: DataAngersConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """One device per followed stop: next departure, then one sensor per line."""
+    for subentry_id in coordinator.stops:
+        stop = coordinator.data.stops.get(subentry_id)
+        entities: list[SensorEntity] = [
+            StopDepartureSensor(coordinator, entry, subentry_id)
+        ]
+        if stop is not None:
+            entities.extend(
+                LineDepartureSensor(coordinator, entry, subentry_id, line)
+                for line in stop.lines
+            )
+        async_add_entities(entities, config_subentry_id=subentry_id)
+
+
+def departure_attributes(
+    departure: Departure, timetable: Timetable, *, with_line: bool
+) -> dict[str, Any]:
+    """A departure, as shown in the attributes."""
+    delay = departure.delay
+    attributes: dict[str, Any] = {}
+    if with_line:
+        route = timetable.routes.get(departure.route_id)
+        attributes["line"] = route.short_name if route else departure.route_id
+    attributes.update(
+        destination=departure.headsign,
+        time=departure.expected.isoformat(),
+        scheduled=departure.scheduled.isoformat() if departure.scheduled else None,
+        delay=round(delay / 60) if delay is not None else None,
+        realtime=departure.realtime,
+    )
+    return attributes
+
+
+class StopDepartureSensor(TransportEntity, SensorEntity):
+    """Next departure from the stop, all followed lines together."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_translation_key = "next_departure"
+
+    def __init__(
+        self,
+        coordinator: TransportCoordinator,
+        entry: DataAngersConfigEntry,
+        subentry_id: str,
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, entry, subentry_id, "next_departure")
+
+    @property
+    def native_value(self) -> datetime | None:
+        """Time of the next departure."""
+        stop = self.stop
+        return stop.departures[0].expected if stop and stop.departures else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Next departures, lines, real time."""
+        stop = self.stop
+        if stop is None:
+            return {}
+        timetable = self.coordinator.data.timetable
+        first = stop.departures[0] if stop.departures else None
+        attributes = (
+            departure_attributes(first, timetable, with_line=True) if first else {}
+        )
+        attributes.pop("time", None)
+        return {
+            **attributes,
+            "departures": [
+                departure_attributes(d, timetable, with_line=True)
+                for d in stop.departures
+            ],
+            "stop_ids": list(stop.area.stop_ids) if stop.area else [],
+            "latitude": stop.area.latitude if stop.area else None,
+            "longitude": stop.area.longitude if stop.area else None,
+            "realtime_feed": self.coordinator.data.realtime,
+        }
+
+
+class LineDepartureSensor(TransportEntity, SensorEntity):
+    """Next departure of one line in one direction."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_translation_key = "line_departure"
+
+    def __init__(
+        self,
+        coordinator: TransportCoordinator,
+        entry: DataAngersConfigEntry,
+        subentry_id: str,
+        line: Line,
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, entry, subentry_id, f"line_{line.key}")
+        self._key = line.key
+        route = coordinator.data.timetable.routes.get(line.route_id)
+        self._route = route
+        self._attr_translation_placeholders = {
+            "line": route.short_name if route else line.route_id,
+            "destination": line.destination,
+        }
+        self._attr_icon = "mdi:tram" if route and route.is_tram else "mdi:bus"
+
+    @property
+    def _departures(self) -> list[Departure]:
+        stop = self.stop
+        return stop.by_line.get(self._key, []) if stop else []
+
+    @property
+    def native_value(self) -> datetime | None:
+        """Time of the next departure."""
+        departures = self._departures
+        return departures[0].expected if departures else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Next departures of the line, delay, real time, colours."""
+        timetable = self.coordinator.data.timetable
+        departures = self._departures
+        first = (
+            departure_attributes(departures[0], timetable, with_line=False)
+            if departures
+            else {}
+        )
+        first.pop("time", None)
+        return {
+            "line": self._attr_translation_placeholders["line"],
+            **first,
+            "departures": [
+                departure_attributes(d, timetable, with_line=False) for d in departures
+            ],
+            "line_name": self._route.long_name if self._route else None,
+            "line_color": self._route.color if self._route else None,
+            "line_text_color": self._route.text_color if self._route else None,
+        }
 
 
 class NextCollectionSensor(WasteEntity[CollectionCoordinator], SensorEntity):

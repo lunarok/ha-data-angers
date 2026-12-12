@@ -1,0 +1,25 @@
+{
+ "total_count": 5,
+ "results": [
+  {
+   "description": "Irigo Angers GTFS RT Trip updates",
+   "url": "https://ara-api.enroute.mobi/irigo/gtfs/trip-updates"
+  },
+  {
+   "description": "Irigo Angers GTFS",
+   "url": "https://chouette.enroute.mobi/api/v1/datas/Irigo/gtfs.zip"
+  },
+  {
+   "description": "Irigo Angers GTFS RT  Service Alerts",
+   "url": "https://notify.ratpdev.com/api/networks/RD%20ANGERS/alerts/gtfsrt"
+  },
+  {
+   "description": "Irigo Angers GTFS RT Vehicle Positions",
+   "url": "https://ara-api.enroute.mobi/irigo/gtfs/vehicle-positions"
+  },
+  {
+   "description": "Irigo Angers SIRI",
+   "url": "https://ara-api.enroute.mobi/irigo/siri"
+  }
+ ]
+}

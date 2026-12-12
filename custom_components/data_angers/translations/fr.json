@@ -66,7 +66,7 @@
           "modules": "Modules à activer"
         },
         "data_description": {
-          "modules": "Chaque module crée son propre appareil. D'autres modules arriveront dans les prochaines versions."
+          "modules": "Chaque module crée son propre appareil. Pour Transports Irigo, ajoutez ensuite vos arrêts avec « Ajouter un arrêt Irigo » sur l'intégration."
         }
       },
       "atmo_data": {
@@ -141,6 +141,53 @@
       "atmo_cannot_connect": "Impossible de joindre Atmo Data. Réessayez plus tard."
     }
   },
+  "config_subentries": {
+    "stop": {
+      "initiate_flow": {
+        "user": "Ajouter un arrêt Irigo",
+        "reconfigure": "Changer les lignes suivies"
+      },
+      "entry_type": "Arrêt Irigo",
+      "step": {
+        "user": {
+          "title": "Arrêt Irigo",
+          "description": "Tapez une partie du nom de l'arrêt, ou laissez vide pour voir les arrêts les plus proches de {address}.",
+          "data": {
+            "search": "Nom de l'arrêt"
+          },
+          "data_description": {
+            "search": "Par exemple « Ralliement ». Les accents et majuscules sont ignorés."
+          }
+        },
+        "stop": {
+          "title": "Choisir l'arrêt",
+          "data": {
+            "stop": "Arrêt"
+          },
+          "data_description": {
+            "stop": "Chaque arrêt regroupe ses deux sens. Les lignes qui le desservent et la distance sont indiquées."
+          }
+        },
+        "lines": {
+          "title": "Lignes suivies à {stop}",
+          "data": {
+            "lines": "Lignes et directions"
+          },
+          "data_description": {
+            "lines": "Un capteur « prochain passage » est créé pour chaque ligne et direction cochée. Si tout est coché, les nouvelles lignes seront suivies aussi."
+          }
+        }
+      },
+      "error": {
+        "stop_not_found": "Aucun arrêt trouvé (ou il est déjà suivi).",
+        "no_line": "Cochez au moins une ligne."
+      },
+      "abort": {
+        "cannot_connect": "Impossible de télécharger les horaires Irigo. Réessayez plus tard.",
+        "stop_gone": "Cet arrêt n'existe plus dans les horaires Irigo. Supprimez-le puis ajoutez le nouvel arrêt."
+      }
+    }
+  },
   "selector": {
     "modules": {
       "options": {
@@ -168,6 +215,9 @@
     },
     "pollen": {
       "name": "Pollen"
+    },
+    "irigo_stop": {
+      "name": "Irigo {stop}"
     }
   },
   "entity": {
@@ -222,6 +272,17 @@
           },
           "status": {
             "name": "État"
+          }
+        }
+      },
+      "disruption": {
+        "name": "Perturbation",
+        "state_attributes": {
+          "alerts": {
+            "name": "Perturbations en cours"
+          },
+          "upcoming": {
+            "name": "Perturbations à venir"
           }
         }
       }
@@ -901,7 +962,71 @@
             "name": "Concentration (grains/m³)"
           }
         }
+      },
+      "next_departure": {
+        "name": "Prochain départ",
+        "state_attributes": {
+          "departures": {
+            "name": "Départs"
+          },
+          "line": {
+            "name": "Ligne"
+          },
+          "destination": {
+            "name": "Destination"
+          },
+          "scheduled": {
+            "name": "Heure théorique"
+          },
+          "delay": {
+            "name": "Retard (min)"
+          },
+          "realtime": {
+            "name": "Temps réel"
+          },
+          "realtime_feed": {
+            "name": "Flux temps réel disponible"
+          }
+        }
+      },
+      "line_departure": {
+        "name": "Ligne {line} → {destination}",
+        "state_attributes": {
+          "departures": {
+            "name": "Départs"
+          },
+          "line": {
+            "name": "Ligne"
+          },
+          "destination": {
+            "name": "Destination"
+          },
+          "scheduled": {
+            "name": "Heure théorique"
+          },
+          "delay": {
+            "name": "Retard (min)"
+          },
+          "realtime": {
+            "name": "Temps réel"
+          },
+          "line_name": {
+            "name": "Nom de la ligne"
+          },
+          "line_color": {
+            "name": "Couleur de la ligne"
+          },
+          "line_text_color": {
+            "name": "Couleur du texte"
+          }
+        }
       }
+    }
+  },
+  "issues": {
+    "stop_not_found": {
+      "title": "Arrêt Irigo « {stop} » introuvable",
+      "description": "L'arrêt « {stop} » n'existe plus dans les horaires publiés par Irigo (changement de réseau ou d'horaires). Supprimez-le dans Data Angers puis ajoutez l'arrêt qui le remplace."
     }
   }
 }

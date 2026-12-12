@@ -17,7 +17,9 @@ from . import DataAngersConfigEntry
 from .api import PollenSpecies
 from .const import CATEGORY_ICONS, CONF_POLLEN_SPECIES
 from .coordinator import CollectionCoordinator, PollenCoordinator, RecyclingCoordinator
-from .entity import PollenEntity, WasteEntity, category_name
+from .entity import PollenEntity, TransportEntity, WasteEntity, category_name
+from .irigo import Alert, Timetable
+from .transport import TransportCoordinator
 
 PARALLEL_UPDATES = 0
 
@@ -44,6 +46,73 @@ async def async_setup_entry(
             if species.key in chosen
         )
     async_add_entities(entities)
+    if data.transport:
+        for subentry_id in data.transport.stops:
+            async_add_entities(
+                [DisruptionSensor(data.transport, entry, subentry_id)],
+                config_subentry_id=subentry_id,
+            )
+
+
+def alert_attributes(alert: Alert, timetable: Timetable) -> dict[str, Any]:
+    """A disruption, as shown in the attributes."""
+    starts = [start for start, _ in alert.periods if start]
+    ends = [end for _, end in alert.periods if end]
+    return {
+        "title": alert.header,
+        "description": alert.description,
+        "url": alert.url,
+        "effect": alert.effect,
+        "cause": alert.cause,
+        "lines": sorted(
+            (
+                timetable.routes[r].short_name
+                for r in alert.route_ids
+                if r in timetable.routes
+            ),
+            key=lambda name: (
+                not name.isdigit(),
+                int(name) if name.isdigit() else 0,
+                name,
+            ),
+        ),
+        "start": min(starts).isoformat() if starts else None,
+        "end": max(ends).isoformat() if ends else None,
+    }
+
+
+class DisruptionSensor(TransportEntity, BinarySensorEntity):
+    """Whether a disruption announced by Irigo concerns the followed lines."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_translation_key = "disruption"
+
+    def __init__(
+        self,
+        coordinator: TransportCoordinator,
+        entry: DataAngersConfigEntry,
+        subentry_id: str,
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, entry, subentry_id, "disruption")
+
+    @property
+    def is_on(self) -> bool | None:
+        """Whether a disruption is in force now."""
+        stop = self.stop
+        return bool(stop.alerts) if stop else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Disruptions in force, then the ones of the next days."""
+        stop = self.stop
+        if stop is None:
+            return {}
+        timetable = self.coordinator.data.timetable
+        return {
+            "alerts": [alert_attributes(a, timetable) for a in stop.alerts],
+            "upcoming": [alert_attributes(a, timetable) for a in stop.upcoming_alerts],
+        }
 
 
 class CollectionDaySensor(WasteEntity[CollectionCoordinator], BinarySensorEntity):

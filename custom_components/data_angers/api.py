@@ -21,10 +21,14 @@ from .const import (
     DATASET_ADDRESSES,
     DATASET_AIR_QUALITY,
     DATASET_CALENDAR,
+    DATASET_IRIGO_FEEDS,
     DATASET_POLLINARIUM,
     DATASET_RECYCLING_CENTRES,
     DATASET_RECYCLING_HOURS,
     DATASET_SECTORS,
+    FEED_GTFS,
+    IRIGO_FEED_WORDS,
+    IRIGO_FEEDS,
     MAX_ADDRESS_CANDIDATES,
     NEAREST_ADDRESS_RADIUS,
     POLLEN_LEVELS,
@@ -685,6 +689,54 @@ class DataAngersClient:
             return datetime.fromisoformat(modified)
         except (KeyError, TypeError, ValueError):
             return None
+
+    async def async_irigo_feeds(self) -> dict[str, str]:
+        """Addresses of the Irigo feeds, as listed by the portal.
+
+        A feed missing from the dataset keeps its known address.
+        """
+        records = await self.async_records(
+            DATASET_IRIGO_FEEDS, select="description,url", limit=20
+        )
+        return irigo_feeds(records)
+
+    async def async_download(
+        self,
+        url: str,
+        *,
+        timeout: int = REQUEST_TIMEOUT,
+        headers: dict[str, str] | None = None,
+    ) -> tuple[int, bytes, dict[str, str]]:
+        """GET a file: status, body (empty on 304) and response headers."""
+        try:
+            async with asyncio.timeout(timeout):
+                response = await self._session.get(
+                    url, headers={"User-Agent": USER_AGENT, **(headers or {})}
+                )
+                if response.status == 304:
+                    return 304, b"", dict(response.headers)
+                response.raise_for_status()
+                return response.status, await response.read(), dict(response.headers)
+        except (aiohttp.ClientError, TimeoutError) as err:
+            raise DataAngersConnectionError(f"Error downloading {url}: {err}") from err
+
+
+def irigo_feeds(records: list[dict[str, Any]]) -> dict[str, str]:
+    """Feed addresses from the records of the Irigo dataset."""
+    feeds = dict(IRIGO_FEEDS)
+    for record in records:
+        description = " ".join(str(record.get("description") or "").casefold().split())
+        url = str(record.get("url") or "").strip()
+        if not url.startswith("https://"):
+            continue
+        for feed, words in IRIGO_FEED_WORDS.items():
+            if words in description:
+                feeds[feed] = url
+                break
+        else:
+            if url.endswith(".zip"):
+                feeds[FEED_GTFS] = url
+    return feeds
 
 
 def parse_pollen_index(payload: Any) -> list[PollenForecast]:

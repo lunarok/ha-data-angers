@@ -20,6 +20,7 @@ DATASET_RECYCLING_CENTRES: Final = "decheterie-angers-loire-metropole"
 DATASET_RECYCLING_HOURS: Final = "decheterie_horaires"
 DATASET_AIR_QUALITY: Final = "dataairplqualiteairangers"
 DATASET_POLLINARIUM: Final = "pollinarium-sentinelle-angers"
+DATASET_IRIGO_FEEDS: Final = "angers-loire-metropole-horaires-reseau-irigo-gtfs-rt"
 
 # Distance (in metres) used to find the address closest to a point.
 NEAREST_ADDRESS_RADIUS: Final = 100
@@ -51,7 +52,7 @@ MODULE_LEZ: Final = "lez"
 
 MODULE_POLLEN: Final = "pollen"
 
-AVAILABLE_MODULES: Final = [MODULE_WASTE, MODULE_AIR, MODULE_POLLEN]
+AVAILABLE_MODULES: Final = [MODULE_WASTE, MODULE_AIR, MODULE_POLLEN, MODULE_TRANSPORT]
 # Modules that need an Atmo Data account.
 ATMO_DATA_MODULES: Final = [MODULE_POLLEN]
 
@@ -146,3 +147,40 @@ AIR_LABELS: Final = {
 POLLUTANTS: Final = ["pm25", "pm10", "o3", "no2", "so2"]
 # Number of days of forecast kept (today and tomorrow).
 AIR_DAYS: Final = 2
+
+# Irigo public transport ------------------------------------------------------
+# Feeds of the Irigo network. Their addresses are read from the dataset
+# DATASET_IRIGO_FEEDS (key: words of its "description" field); these are the
+# fallbacks.
+FEED_GTFS: Final = "gtfs"
+FEED_TRIP_UPDATES: Final = "trip_updates"
+FEED_ALERTS: Final = "alerts"
+FEED_VEHICLES: Final = "vehicle_positions"
+IRIGO_FEEDS: Final = {
+    FEED_GTFS: "https://chouette.enroute.mobi/api/v1/datas/Irigo/gtfs.zip",
+    FEED_TRIP_UPDATES: "https://ara-api.enroute.mobi/irigo/gtfs/trip-updates",
+    FEED_ALERTS: "https://notify.ratpdev.com/api/networks/RD%20ANGERS/alerts/gtfsrt",
+    FEED_VEHICLES: "https://ara-api.enroute.mobi/irigo/gtfs/vehicle-positions",
+}
+# Words of the dataset description identifying each feed.
+IRIGO_FEED_WORDS: Final = {
+    FEED_TRIP_UPDATES: "trip updates",
+    FEED_ALERTS: "alerts",
+    FEED_VEHICLES: "vehicle positions",
+}
+# Download of the GTFS zip file (a few MB).
+GTFS_TIMEOUT: Final = 120
+# Subentry type of a followed stop, and its data.
+SUBENTRY_STOP: Final = "stop"
+CONF_STOP_NAME: Final = "stop_name"
+CONF_STOP_IDS: Final = "stop_ids"
+CONF_LINES: Final = "lines"
+CONF_SEARCH: Final = "search"
+CONF_STOP: Final = "stop"
+# Stops offered around the location when no name is typed.
+NEAREST_STOPS: Final = 15
+# Departures kept in the attributes: per line, and for the whole stop.
+LINE_DEPARTURES: Final = 3
+STOP_DEPARTURES: Final = 10
+# Alerts starting within this many days are listed as upcoming.
+UPCOMING_ALERT_DAYS: Final = 7
