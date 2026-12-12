@@ -1,0 +1,35 @@
+{
+ "total_count": 3,
+ "results": [
+  {
+   "typvoie": "SQUARE",
+   "libvoie": "DU MARECHAL JUIN",
+   "cat_secteur": "OM",
+   "id_secteur": "20241231142554607297",
+   "icote": null,
+   "num_debut": "0",
+   "num_fin": "9999",
+   "libsecteur": "ANGERS 5 - OM EXCEPTION : SAMEDI - MATIN"
+  },
+  {
+   "typvoie": "SQUARE",
+   "libvoie": "DU MARECHAL JUIN",
+   "cat_secteur": "TRI",
+   "id_secteur": "20160211112654566512",
+   "icote": "T",
+   "num_debut": "0",
+   "num_fin": "9999",
+   "libsecteur": "ANGERS 5 - TRI : JEUDI SEM IMPAIRE - APREM"
+  },
+  {
+   "typvoie": "SQUARE",
+   "libvoie": "DU MARECHAL JUIN",
+   "cat_secteur": "OM",
+   "id_secteur": "20160211112614566486",
+   "icote": "T",
+   "num_debut": "0",
+   "num_fin": "9999",
+   "libsecteur": "ANGERS 5 - OM : VENDREDI - APREM"
+  }
+ ]
+}

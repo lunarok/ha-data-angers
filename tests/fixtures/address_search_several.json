@@ -1,0 +1,29 @@
+{
+ "total_count": 2,
+ "results": [
+  {
+   "numero_adresse": 2,
+   "nom_complet_voie": "RUE DU GRAND MAILLET",
+   "nom_commune": "ANGERS",
+   "code_insee_commune": 49007,
+   "id_voie_sig": 868,
+   "id_voie_fantoir": "3617",
+   "coordo_geo": {
+    "lon": -0.56957838,
+    "lat": 47.44927622
+   }
+  },
+  {
+   "numero_adresse": 2,
+   "nom_complet_voie": "RUE MAILLE",
+   "nom_commune": "ANGERS",
+   "code_insee_commune": 49007,
+   "id_voie_sig": 867,
+   "id_voie_fantoir": "5070",
+   "coordo_geo": {
+    "lon": -0.55054331,
+    "lat": 47.47581022
+   }
+  }
+ ]
+}

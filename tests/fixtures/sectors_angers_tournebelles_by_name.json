@@ -1,0 +1,35 @@
+{
+ "total_count": 3,
+ "results": [
+  {
+   "typvoie": "IMPASSE",
+   "libvoie": "DES TOURNEBELLES",
+   "cat_secteur": "OM",
+   "id_secteur": "20231207113629263273",
+   "icote": "T",
+   "num_debut": "0",
+   "num_fin": "9999",
+   "libsecteur": "ANGERS 5 BIS - OM : VENDREDI - APREM"
+  },
+  {
+   "typvoie": "IMPASSE",
+   "libvoie": "DES TOURNEBELLES",
+   "cat_secteur": "OM",
+   "id_secteur": "20241219095237389740",
+   "icote": "T",
+   "num_debut": "0",
+   "num_fin": "9999",
+   "libsecteur": "ANGERS 5 BIS - OM EXCEPTION : SAMEDI - MATIN"
+  },
+  {
+   "typvoie": "IMPASSE",
+   "libvoie": "DES TOURNEBELLES",
+   "cat_secteur": "TRI",
+   "id_secteur": "20231207113538263218",
+   "icote": "T",
+   "num_debut": "0",
+   "num_fin": "9999",
+   "libsecteur": "ANGERS 5 BIS - TRI : JEUDI SEM PAIRE - APREM"
+  }
+ ]
+}

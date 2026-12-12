@@ -1,0 +1,25 @@
+{
+ "total_count": 2,
+ "results": [
+  {
+   "typvoie": "SQUARE",
+   "libvoie": "DES CAMELIAS",
+   "cat_secteur": "OM",
+   "id_secteur": "20160303164515287294",
+   "icote": "T",
+   "num_debut": "0",
+   "num_fin": "9999",
+   "libsecteur": "BEAUCOUZE - OM : JEUDI - JOURNEE"
+  },
+  {
+   "typvoie": "SQUARE",
+   "libvoie": "DES CAMELIAS",
+   "cat_secteur": "TRI",
+   "id_secteur": "20160303164534287319",
+   "icote": "T",
+   "num_debut": "0",
+   "num_fin": "9999",
+   "libsecteur": "BEAUCOUZE - TRI : MERCREDI SEM IMPAIRE - JOURNEE"
+  }
+ ]
+}

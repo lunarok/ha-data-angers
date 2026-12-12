@@ -1,0 +1,17 @@
+{
+ "total_count": 1,
+ "results": [
+  {
+   "numero_adresse": 2,
+   "nom_complet_voie": "SQUARE DES CAMELIAS",
+   "nom_commune": "BEAUCOUZE",
+   "code_insee_commune": 49020,
+   "id_voie_sig": 2323,
+   "id_voie_fantoir": "0005",
+   "coordo_geo": {
+    "lon": -0.63732946,
+    "lat": 47.47413785
+   }
+  }
+ ]
+}
