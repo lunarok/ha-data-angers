@@ -1,0 +1,47 @@
+# Assist sentences for Data Angers (without an LLM).
+# Copy to config/custom_sentences/en/data_angers.yaml, then restart Home
+# Assistant (or Developer tools → YAML → Reload conversation intents).
+# The sorting guide is in French: say the waste in French ("where to throw
+# pile").
+language: "en"
+intents:
+  DataAngersWhereToDispose:
+    data:
+      - sentences:
+          - "where (do I|to|should I) (throw|put|dispose of) [a|an|the|my] {waste}"
+          - "(which bin|where) (does|do) [a|an|the] {waste} go"
+  DataAngersNextCollection:
+    data:
+      - sentences:
+          - "when is [the] [next] (bin|waste|rubbish|garbage) collection"
+          - "when (are|is) the bins collected"
+          - "when is the [next] {waste} collection"
+          - "which bin (do I put out|to put out) [tonight|tomorrow]"
+  DataAngersNextDeparture:
+    data:
+      - sentences:
+          - "[when is the] next (bus|tram|departure) (at|from|to) {name}"
+          - "(when is the) next (bus|tram)"
+          - "next (buses|trams|departures)"
+  DataAngersParking:
+    data:
+      - sentences:
+          - "how many (spaces|places) [are left|are free] (at|in) [the] {name} [car park]"
+          - "(free spaces|how many spaces) [in the car parks]"
+  DataAngersWorks:
+    data:
+      - sentences:
+          - "(are there|any) (roadworks|works) [near me|nearby|around]"
+          - "is [the] traffic disrupted"
+  DataAngersAirPollen:
+    data:
+      - sentences:
+          - "(what is|how is) the air quality [today]"
+          - "air quality [today]"
+          - "(what is|how is) the pollen [level] [today]"
+          - "is there [a lot of] pollen [today]"
+lists:
+  waste:
+    wildcard: true
+  name:
+    wildcard: true

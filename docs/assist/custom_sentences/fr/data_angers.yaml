@@ -1,0 +1,48 @@
+# Phrases d'Assist pour Data Angers (sans LLM).
+# À copier dans config/custom_sentences/fr/data_angers.yaml, puis redémarrer
+# Home Assistant (ou Outils de développement → YAML → Recharger les intentions).
+language: "fr"
+intents:
+  DataAngersWhereToDispose:
+    data:
+      - sentences:
+          - "où (jeter|mettre|déposer) [un|une|des|le|la|les|mon|ma|mes] {waste}"
+          - "(dans quelle poubelle|où) (va|vont) [le|la|les|l'|un|une|des] {waste}"
+          - "comment (jeter|trier|recycler) [un|une|des|le|la|les] {waste}"
+  DataAngersNextCollection:
+    data:
+      - sentences:
+          - "quand (passe|passent) (les poubelles|le camion [poubelle]|les éboueurs)"
+          - "(quand|c'est quand) [est] la [prochaine] collecte"
+          - "quand (est|passe) la [prochaine] collecte (des|du|de la|de l') {waste}"
+          - "quelle poubelle (sortir|je sors) [ce soir|demain]"
+  DataAngersNextDeparture:
+    data:
+      - sentences:
+          - "[quand passe] [le] prochain (bus|tram|passage) [à|a|au|pour] {name}"
+          - "[quand passent] les prochains (bus|trams|passages) [à|a|au|pour] {name}"
+          - "(quand passe|c'est quand) le prochain (bus|tram)"
+          - "prochains (bus|trams|passages)"
+  DataAngersParking:
+    data:
+      - sentences:
+          - "combien [de|reste-t-il de|il reste de] places (au|à|a|dans le) [parking] {name}"
+          - "(places libres|combien de places) [dans les parkings|aux parkings]"
+          - "y a-t-il de la place (au|à|a|dans le) [parking] {name}"
+  DataAngersWorks:
+    data:
+      - sentences:
+          - "(quels|y a-t-il des|il y a des) travaux [près de chez moi|autour de chez moi|dans le quartier|à proximité]"
+          - "(est-ce que la|la) circulation est perturbée"
+  DataAngersAirPollen:
+    data:
+      - sentences:
+          - "(quelle est la|comment est la) qualité de l'air [aujourd'hui]"
+          - "qualité de l'air [aujourd'hui]"
+          - "(quel est le|comment est le) [niveau de] pollen [aujourd'hui]"
+          - "(y a-t-il|il y a) [beaucoup] de pollen [aujourd'hui]"
+lists:
+  waste:
+    wildcard: true
+  name:
+    wildcard: true
