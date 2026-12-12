@@ -168,9 +168,19 @@ réduits aux lignes 8 et C.
 - Non rapprochés à coup sûr : Berges De Maine, Chateau, Mitterrand Rennes
   (pas de description, ou deux candidats).
 
-## Pour les modules suivants
+## Travaux (0.7)
 
-- **Travaux** (`info-travaux`) : `location` est une Feature GeoJSON (un Point
-  pour l'instant) et `geo_point_2d` un point ; `startat`/`endat` sont en UTC ;
-  `traffic` est un code (`slow`, `deviated`…). Les chantiers passés restent
-  (5 419 lignes) : filtrer sur `endat`.
+- **Jeu** `info-travaux` (Ville d'Angers, ODbL) : chantiers et événements du
+  service Info Travaux, pour la seule Ville d'Angers (les autres communes ne
+  publient pas les leurs). Les chantiers passés restent (5 419 lignes) :
+  l'intégration demande `endat >= now()` dans le rayon, avec
+  `within_distance(geo_point_2d, geom'POINT(lon lat)', <rayon>m)`.
+- `geo_point_2d` est un point (aucune ligne sans point le 12/12/2026) ;
+  `startat`/`endat` sont en UTC ; `traffic` vaut `normal`, `slow` ou
+  `deviated` (une quarantaine de lignes pour chacun des deux derniers, 3
+  `normal`) ; `type` vaut `other` ou `event` ; `istramway` vaut 0 ou 1
+  (rarement 1).
+- Le 12/12/2026 : 80 chantiers pas encore terminés, 23 à moins de 1 km de la
+  place du Ralliement, aucun à moins de 2 km du square des Camélias à
+  Beaucouzé (d'où la possibilité de suivre une zone Home Assistant).
+- Le jeu change dans la journée : l'intégration le relit toutes les heures.

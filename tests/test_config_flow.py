@@ -201,6 +201,8 @@ async def test_reconfigure(hass: HomeAssistant, portal: Portal) -> None:
     assert entry.title == CAMELIAS.label
     assert entry.data[CONF_ADDRESS] == CAMELIAS.as_dict()
     assert entry.data[CONF_LOCATION_SOURCE] == "map"
+    # Let the reload started by the flow end inside the test.
+    await hass.async_block_till_done()
 
 
 ACCOUNT = {CONF_USERNAME: "test@example.com", CONF_PASSWORD: "test-password"}
@@ -323,7 +325,7 @@ async def test_device_menu(hass: HomeAssistant, portal: Portal) -> None:
         (entry.entry_id, "device"), context={"source": "user"}
     )
     assert result["type"] is FlowResultType.MENU
-    assert result["menu_options"] == ["air", "pollen", "stop", "parking"]
+    assert result["menu_options"] == ["air", "pollen", "stop", "parking", "works"]
     assert result["description_placeholders"] == {"address": CAMELIAS.label}
 
 

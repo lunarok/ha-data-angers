@@ -39,12 +39,14 @@ from .entity import (
     PollenEntity,
     TransportEntity,
     WasteEntity,
+    WorksEntity,
     add_module_entities,
     category_name,
 )
 from .irigo import Departure, Line, Timetable
 from .parking import CarPark, ParkingCoordinator
 from .transport import TransportCoordinator
+from .works import WorksCoordinator
 
 PARALLEL_UPDATES = 0
 
@@ -90,6 +92,15 @@ async def async_setup_entry(
     add_module_entities(entry, async_add_entities, entities)
     if data.transport:
         _add_transport_sensors(data.transport, entry, async_add_entities)
+    if data.works:
+        for subentry_id in data.works.devices:
+            async_add_entities(
+                [
+                    WorksInProgressSensor(data.works, entry, subentry_id),
+                    WorksUpcomingSensor(data.works, entry, subentry_id),
+                ],
+                config_subentry_id=subentry_id,
+            )
     if data.parking:
         for subentry_id in data.parking.parkings:
             async_add_entities(
@@ -625,3 +636,71 @@ class ParkingOccupancySensor(ParkingEntity, SensorEntity):
         """Percentage of the spaces taken."""
         park = self.park
         return park.occupancy if park else None
+
+
+class WorksInProgressSensor(WorksEntity, SensorEntity):
+    """Works in progress within the radius."""
+
+    _attr_translation_key = "works_in_progress"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(
+        self,
+        coordinator: WorksCoordinator,
+        entry: DataAngersConfigEntry,
+        subentry_id: str,
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, entry, subentry_id, "in_progress")
+
+    def _found(self) -> list[Any]:
+        now = dt_util.utcnow()
+        return [w for w in self.works or [] if w.in_progress(now)]
+
+    @property
+    def native_value(self) -> int | None:
+        """Number of works in progress."""
+        return len(self._found()) if self.works is not None else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """The works, closest first, and the area followed."""
+        subentry = self.coordinator.devices[self._subentry_id]
+        centre = self.coordinator.centre(self._subentry_id)
+        return {
+            "works": [w.as_dict() for w in self._found()],
+            "radius": subentry.data.get("radius"),
+            "latitude": centre[0] if centre else None,
+            "longitude": centre[1] if centre else None,
+        }
+
+
+class WorksUpcomingSensor(WorksEntity, SensorEntity):
+    """Works starting within the next 7 days."""
+
+    _attr_translation_key = "works_upcoming"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(
+        self,
+        coordinator: WorksCoordinator,
+        entry: DataAngersConfigEntry,
+        subentry_id: str,
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, entry, subentry_id, "upcoming")
+
+    def _found(self) -> list[Any]:
+        now = dt_util.utcnow()
+        found = [w for w in self.works or [] if w.upcoming(now)]
+        return sorted(found, key=lambda w: (w.start, w.distance))
+
+    @property
+    def native_value(self) -> int | None:
+        """Number of works starting soon."""
+        return len(self._found()) if self.works is not None else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """The works, soonest first."""
+        return {"works": [w.as_dict() for w in self._found()]}

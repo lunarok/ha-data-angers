@@ -18,11 +18,13 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .const import (
     CONF_AIR_INDEX,
+    CONF_CENTRE,
     CONF_EPISODES,
     CONF_KIND,
     CONF_MODULES,
     CONF_PARKING,
     CONF_POLLEN_SPECIES,
+    CONF_RADIUS,
     CONF_RECYCLING_CENTRE,
     CONF_STOP_NAME,
     CONF_UID,
@@ -33,12 +35,14 @@ from .const import (
     KIND_STOP,
     KIND_TITLES,
     KIND_WASTE,
+    KIND_WORKS,
     MODULE_AIR,
     MODULE_EPISODES,
     MODULE_PARKING,
     MODULE_POLLEN,
     MODULE_TRANSPORT,
     MODULE_WASTE,
+    MODULE_WORKS,
     NEAREST_CENTRE,
     SUBENTRY_DEVICE,
     SUBENTRY_STOP,
@@ -163,6 +167,8 @@ def entry_modules(entry: ConfigEntry) -> tuple[list[str], dict[str, str]]:
             found = [MODULE_TRANSPORT]
         elif kind == KIND_PARKING:
             found = [MODULE_PARKING]
+        elif kind == KIND_WORKS:
+            found = [MODULE_WORKS]
         else:
             continue
         for module in found:
@@ -283,4 +289,22 @@ def parking_subentry_data(name: str, title: str) -> ConfigSubentryData:
         subentry_type=SUBENTRY_DEVICE,
         title=title,
         unique_id=f"{KIND_PARKING}_{name}",
+    )
+
+
+def works_subentry_data(
+    hass: HomeAssistant, zone: str | None, zone_name: str | None, radius: int
+) -> ConfigSubentryData:
+    """A Works subentry: around the place, or around a zone."""
+    title = kind_title(hass, KIND_WORKS)
+    if zone:
+        title = f"{title} ({zone_name or zone})"
+    data: dict[str, Any] = {CONF_KIND: KIND_WORKS, CONF_RADIUS: radius}
+    if zone:
+        data[CONF_CENTRE] = zone
+    return ConfigSubentryData(
+        data=data,
+        subentry_type=SUBENTRY_DEVICE,
+        title=title,
+        unique_id=f"{KIND_WORKS}_{zone or 'place'}",
     )

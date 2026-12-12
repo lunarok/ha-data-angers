@@ -31,6 +31,7 @@ from .const import (
     MODULE_POLLEN,
     MODULE_TRANSPORT,
     MODULE_WASTE,
+    MODULE_WORKS,
     NEAREST_CENTRE,
 )
 from .coordinator import (
@@ -49,6 +50,7 @@ from .devices import (
 from .migration import async_rename_entities
 from .parking import ParkingCoordinator
 from .transport import TransportCoordinator
+from .works import WorksCoordinator
 
 MODULE_PLATFORMS: dict[str, list[Platform]] = {
     MODULE_WASTE: [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR],
@@ -57,6 +59,7 @@ MODULE_PLATFORMS: dict[str, list[Platform]] = {
     MODULE_EPISODES: [Platform.BINARY_SENSOR],
     MODULE_TRANSPORT: [Platform.BINARY_SENSOR, Platform.SENSOR],
     MODULE_PARKING: [Platform.BINARY_SENSOR, Platform.SENSOR],
+    MODULE_WORKS: [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR],
 }
 
 
@@ -77,6 +80,7 @@ class DataAngersData:
     episodes: EpisodeCoordinator | None = None
     transport: TransportCoordinator | None = None
     parking: ParkingCoordinator | None = None
+    works: WorksCoordinator | None = None
 
 
 type DataAngersConfigEntry = ConfigEntry[DataAngersData]
@@ -161,6 +165,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) -
     if MODULE_TRANSPORT in data.modules:
         data.transport = TransportCoordinator(hass, entry, client)
         await data.transport.async_config_entry_first_refresh()
+    if MODULE_WORKS in data.modules:
+        data.works = WorksCoordinator(
+            hass, entry, client, address.latitude, address.longitude
+        )
+        await data.works.async_config_entry_first_refresh()
     if MODULE_PARKING in data.modules:
         data.parking = ParkingCoordinator(hass, entry, client)
         await data.parking.async_config_entry_first_refresh()

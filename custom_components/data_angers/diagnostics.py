@@ -103,6 +103,7 @@ async def async_get_config_entry_diagnostics(
         ),
         "transport": _transport(data),
         "parking": _parking(data),
+        "works": _works(data),
         "recycling_centre": (
             data.recycling.data.centre.name
             if data.recycling and data.recycling.data
@@ -123,6 +124,22 @@ def _parking(data: Any) -> dict[str, Any] | None:
         }
         for park in coordinator.data.parks.values()
     } | {"_updated": str(coordinator.data.updated)}
+
+
+def _works(data: Any) -> dict[str, Any] | None:
+    # No coordinates: the place is often the home.
+    coordinator = data.works
+    if coordinator is None or coordinator.data is None:
+        return None
+    result: dict[str, Any] = {}
+    for subentry_id, works in coordinator.data.works.items():
+        subentry = coordinator.devices[subentry_id]
+        result[subentry.title] = {
+            "zone": subentry.data.get("centre"),
+            "radius": subentry.data.get("radius"),
+            "works": None if works is None else [w.works_id for w in works],
+        }
+    return result
 
 
 def _transport(data: Any) -> dict[str, Any] | None:

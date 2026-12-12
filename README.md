@@ -9,7 +9,7 @@
 
 A Home Assistant integration that brings together the everyday public data of **Angers Loire Métropole** (29 communes), from the open data portal [data.angers.fr](https://data.angers.fr).
 
-**Status: under development.** 0.6.0 adds the car parks (free spaces in real time) and their card. 0.5.1 added the Irigo stop card. 0.5.0 replaced the module checkboxes with a single **Add device** button: waste, air quality, pollen or Irigo stop. Existing places are converted automatically, entities keep their IDs.
+**Status: under development.** 0.7.0 adds the roadworks of the City of Angers near a place or a zone, and their card. 0.6.0 added the car parks (free spaces in real time) and their card. 0.5.1 added the Irigo stop card. 0.5.0 replaced the module checkboxes with a single **Add device** button: waste, air quality, pollen or Irigo stop. Existing places are converted automatically, entities keep their IDs.
 
 
 ## Features
@@ -24,13 +24,13 @@ A Home Assistant integration that brings together the everyday public data of **
 | Irigo public transport | 0.4 | Next departures at your stops (real time), disruptions on your lines. |
 | Add device button | 0.5 | One button per place to add waste, air quality, pollen or as many Irigo stops as you like; each device has its own settings. |
 | Car parks | 0.6 | Free spaces in real time, occupancy and "full" for the car parks you choose, with their dashboard card. |
-| Roadworks | 0.7 | Works near the place, with their dates and impact on traffic. |
+| Roadworks | 0.7 | Works and events of the City of Angers near the place or a zone (work, school…): in progress, upcoming, impact on traffic, a calendar and an event for each new work, with their dashboard card. |
 | Air quality and Pollen cards | 0.3.5 | Lovelace cards shipped with the integration, one per device: air quality and pollution episodes; pollen and pollinarium. |
 | Waste card | 0.3.6 | Next collection of each bin, then the following ones, and the recycling centre (open or closed, today's hours). |
 | Irigo card | 0.5.1 | Next departures of a stop by line, in the line colours, real time and disruptions. |
 | Other dashboard cards | later | Each new type of device comes with its card. |
 
-Waste, Air quality and Pollen are devices of the same place. Irigo public transport is another type of device, one per stop you follow.
+Waste, Air quality and Pollen are devices of the same place. Irigo stops, car parks and roadworks are other types of devices, as many as you like.
 
 ## Installation
 
@@ -67,7 +67,7 @@ The address is stored once and is never recalculated on its own: moving the zone
 
 ### Devices of a place
 
-On the integration page, the **Add device** button of the place opens a menu: **Waste**, **Air quality**, **Pollen** (once per place), **Irigo stop** and **Car park** (as many as you like). The settings of a device (recycling centre, pollution episodes, pollen species, lines of a stop) are changed with its ⋮ button, then **Reconfigure**. Deleting a device removes its entities.
+On the integration page, the **Add device** button of the place opens a menu: **Waste**, **Air quality**, **Pollen** (once per place), **Irigo stop**, **Car park** and **Roadworks** (as many as you like). The settings of a device (recycling centre, pollution episodes, pollen species, lines of a stop, zone and radius of roadworks) are changed with its ⋮ button, then **Reconfigure**. Deleting a device removes its entities.
 
 Places created before 0.5.0 are converted when Home Assistant starts: each ticked module becomes a device with the same settings, and entities keep their IDs and history.
 
@@ -229,6 +229,41 @@ actions:
       message: "Ralliement: {{ states('sensor.parking_du_ralliement_free_spaces') }} spaces left."
 ```
 
+## Roadworks
+
+A **Roadworks** device follows the works and events announced by the City of Angers ([Info Travaux](https://data.angers.fr/explore/dataset/info-travaux/)) within a radius of the place, or of a Home Assistant **zone** (work, school, a relative…). A place can follow several zones.
+
+1. On the integration page, click **Add device** on the place, then **Roadworks nearby**.
+2. Leave **Zone** empty to follow the place, or choose a zone. Set the **Radius** (1,000 m by default, from 100 m to 10 km).
+
+| Entity | What it shows |
+|---|---|
+| Works in progress | Number of works in progress within the radius. Attributes: the list of works (title, description, address, start, end, impact on traffic `normal`/`slow`/`deviated`, tramway, event, distance in m, position), closest first, the radius and the point followed. |
+| Upcoming works (7 days) | Works starting within 7 days, soonest first, same attributes. |
+| Traffic disrupted | On when a work in progress slows down or diverts the traffic. Attribute `traffic`: the worst impact. |
+| Calendar | Each work from its start to its end, with its address and description. |
+
+- **Only the City of Angers** publishes its works: around Beaucouzé, Avrillé or Trélazé, only the works inside Angers within the radius are found. Choose a zone or a larger radius if the place is outside Angers.
+- **Refresh**: every hour. If the zone is deleted, the entities become unavailable.
+- **Event** `data_angers_new_works`, fired for each work that appears within the radius (not for those already known at startup). Data: `device`, `config_entry_id`, `id`, `title`, `description`, `address`, `start`, `end`, `traffic`, `tramway`, `event`, `distance`, `latitude`, `longitude`.
+
+Example, a notification for each new work that diverts the traffic:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: data_angers_new_works
+    event_data:
+      traffic: deviated
+actions:
+  - action: notify.notify
+    data:
+      message: >-
+        New works ({{ trigger.event.data.device }}): {{ trigger.event.data.title }},
+        {{ trigger.event.data.distance }} m away, from
+        {{ as_timestamp(trigger.event.data.start) | timestamp_custom('%d/%m %H:%M') }}.
+```
+
 ## Dashboard cards
 
 The integration ships one dashboard card per type of device, loaded automatically (nothing to add in **Resources**). In a dashboard: **Add card**, search for **Data Angers**, then pick the place. Each card finds the sensors of its device by itself; its title is the device name unless you set one.
@@ -237,6 +272,7 @@ The integration ships one dashboard card per type of device, loaded automaticall
 - **Data Angers — Air quality**: index today and tomorrow in its official colour, each pollutant on a 6-level bar, and a banner when a pollution episode (information or alert) is announced.
 - **Data Angers — Pollen**: index today and tomorrow, each pollen on a 6-level bar with its concentration, the pollen alert, and the species emitting at the Angers pollinarium.
 - **Data Angers — Car parks** (choose one or more car parks): free spaces in large type, coloured by occupancy (green, orange from 70 %, red from 90 % or when full), with a bar of the occupancy and the capacity.
+- **Data Angers — Roadworks** (choose the Roadworks device): the works in progress, closest first, with an icon and colour for their impact on traffic (grey normal, orange slow, red closed or diverted), their address, end date and distance, a tag for the tramway and events; then the works of the next 7 days.
 - **Data Angers — Irigo stop** (choose the stop rather than the place): one row per line and direction in the line colours, with its next 3 departures ("3 min" within the hour, else the time), the delay or advance and a real-time mark; or, unticking **Group by line and direction**, the next departures of all lines in order. A banner shows each disruption in force (lines, end, link to the detour map).
 
 ```yaml
@@ -262,11 +298,18 @@ devices:               # the car parks, chosen in the visual editor
 show_capacity: true    # occupancy bar and capacity
 ```
 
+```yaml
+type: custom:data-angers-works-card
+device: <the Roadworks device, chosen in the visual editor>
+show_upcoming: true    # works of the next 7 days
+limit: 5               # works shown per list
+```
+
 After an update, reload the page (Ctrl+F5) if a card does not change.
 
 ## Data and licences
 
-- Data: Angers Loire Métropole and the City of Angers, published on [data.angers.fr](https://data.angers.fr) under the [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Air quality: Air Pays de la Loire. Pollen index: "Source : Atmo France / AASQA" (Air Pays de la Loire), via Atmo Data, under the [ODbL](https://opendatacommons.org/licenses/odbl/). Pollinarium sentinelle of Angers: Air Pays de la Loire, under the ODbL. Irigo timetable and real time: Angers Loire Métropole / Irigo (RATP Dev), through the dataset `angers-loire-metropole-horaires-reseau-irigo-gtfs-rt`. Car parks: free spaces by ALTER (`parking-angers`, under the ODbL), descriptions by the City of Angers (`angers_stationnement`).
+- Data: Angers Loire Métropole and the City of Angers, published on [data.angers.fr](https://data.angers.fr) under the [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Air quality: Air Pays de la Loire. Pollen index: "Source : Atmo France / AASQA" (Air Pays de la Loire), via Atmo Data, under the [ODbL](https://opendatacommons.org/licenses/odbl/). Pollinarium sentinelle of Angers: Air Pays de la Loire, under the ODbL. Irigo timetable and real time: Angers Loire Métropole / Irigo (RATP Dev), through the dataset `angers-loire-metropole-horaires-reseau-irigo-gtfs-rt`. Car parks: free spaces by ALTER (`parking-angers`, under the ODbL), descriptions by the City of Angers (`angers_stationnement`). Roadworks: City of Angers, Info Travaux (`info-travaux`, under the ODbL).
 - This integration is **not** an official product of Angers Loire Métropole.
 - Code: [GPL-3.0](LICENSE). Icon and logo: original artwork of this project, under the same licence (sources in [`docs/brand`](docs/brand)).
 

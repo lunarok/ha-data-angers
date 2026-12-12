@@ -21,6 +21,11 @@ from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     BooleanSelector,
+    EntitySelector,
+    EntitySelectorConfig,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -33,20 +38,25 @@ from .api import Address, DataAngersClient, DataAngersError
 from .const import (
     CONF_ADDRESS,
     CONF_AIR_INDEX,
+    CONF_CENTRE,
     CONF_EPISODES,
+    CONF_KIND,
     CONF_LINES,
     CONF_PARKING,
     CONF_POLLEN_SPECIES,
+    CONF_RADIUS,
     CONF_RECYCLING_CENTRE,
     CONF_SEARCH,
     CONF_STOP,
     CONF_STOP_IDS,
     CONF_STOP_NAME,
+    DEFAULT_WORKS_RADIUS,
     KIND_AIR,
     KIND_PARKING,
     KIND_POLLEN,
     KIND_STOP,
     KIND_WASTE,
+    KIND_WORKS,
     NEAREST_CENTRE,
     NEAREST_STOPS,
     SINGLE_KINDS,
@@ -56,6 +66,7 @@ from .devices import (
     kind_of,
     parking_subentry_data,
     stop_subentry_data,
+    works_subentry_data,
 )
 from .flow_common import ATMO_DATA_SCHEMA, ATMO_DATA_SIGNUP, async_check_atmo_data
 from .irigo import Line, StopArea, Timetable
@@ -116,7 +127,7 @@ class DeviceFlow(ConfigSubentryFlow):
         address = Address.from_dict(self._get_entry().data[CONF_ADDRESS])
         return self.async_show_menu(
             step_id="user",
-            menu_options=[*options, KIND_STOP, KIND_PARKING],
+            menu_options=[*options, KIND_STOP, KIND_PARKING, KIND_WORKS],
             description_placeholders={"address": address.label},
         )
 
@@ -133,6 +144,8 @@ class DeviceFlow(ConfigSubentryFlow):
             return await self.async_step_pollen()
         if kind == KIND_PARKING:
             return self.async_abort(reason="no_settings")
+        if kind == KIND_WORKS:
+            return await self.async_step_works()
         return await self.async_step_stop_lines()
 
     def _current(self) -> dict[str, Any]:
@@ -512,5 +525,80 @@ class DeviceFlow(ConfigSubentryFlow):
                     )
                 }
             ),
+            description_placeholders={"address": address.label},
+        )
+
+    # Works -------------------------------------------------------------------
+
+    async def async_step_works(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Works within a radius of the place, or of a zone."""
+        errors: dict[str, str] = {}
+        current = self._current()
+        if user_input is not None:
+            zone = user_input.get(CONF_CENTRE) or None
+            state = self.hass.states.get(zone) if zone else None
+            if zone and (state is None or "latitude" not in state.attributes):
+                errors[CONF_CENTRE] = "invalid_zone"
+            else:
+                name = state.name if state else None
+                created = works_subentry_data(
+                    self.hass, zone, name, int(user_input[CONF_RADIUS])
+                )
+                editing = (
+                    self._get_reconfigure_subentry().subentry_id
+                    if self.source == SOURCE_RECONFIGURE
+                    else None
+                )
+                followed = {
+                    s.data.get(CONF_CENTRE)
+                    for s in self._get_entry().subentries.values()
+                    if s.data.get(CONF_KIND) == KIND_WORKS and s.subentry_id != editing
+                }
+                if zone in followed:
+                    errors[CONF_CENTRE] = "works_already_followed"
+                elif editing:
+                    return self.async_update_and_abort(
+                        self._get_entry(),
+                        self._get_reconfigure_subentry(),
+                        unique_id=created["unique_id"],
+                        title=created["title"],
+                        data=created["data"],
+                    )
+                else:
+                    return self.async_create_entry(
+                        title=created["title"],
+                        data=created["data"],
+                        unique_id=created["unique_id"],
+                    )
+        address = Address.from_dict(self._get_entry().data[CONF_ADDRESS])
+        suggested = {
+            CONF_CENTRE: current.get(CONF_CENTRE),
+            CONF_RADIUS: current.get(CONF_RADIUS, DEFAULT_WORKS_RADIUS),
+            **(user_input or {}),
+        }
+        return self.async_show_form(
+            step_id="works",
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema(
+                    {
+                        vol.Optional(CONF_CENTRE): EntitySelector(
+                            EntitySelectorConfig(domain="zone")
+                        ),
+                        vol.Required(CONF_RADIUS): NumberSelector(
+                            NumberSelectorConfig(
+                                min=100,
+                                max=10000,
+                                step=100,
+                                unit_of_measurement="m",
+                                mode=NumberSelectorMode.BOX,
+                            )
+                        ),
+                    }
+                ),
+                suggested,
+            ),
+            errors=errors,
             description_placeholders={"address": address.label},
         )

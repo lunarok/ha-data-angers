@@ -24,6 +24,7 @@ from .const import (
 )
 from .parking import CarPark, ParkingCoordinator
 from .transport import StopData, TransportCoordinator, stop_uid
+from .works import Works, WorksCoordinator
 
 # Publisher of each module's data, shown as the device manufacturer.
 _PUBLISHERS = {
@@ -184,6 +185,44 @@ class ParkingEntity(CoordinatorEntity[ParkingCoordinator]):
         """Unavailable while the car park is missing from the live data."""
         park = self.park
         return super().available and park is not None and park.free is not None
+
+
+class WorksEntity(CoordinatorEntity[WorksCoordinator]):
+    """An entity of a Works device: one device per place or zone followed."""
+
+    _attr_has_entity_name = True
+
+    def __init__(
+        self,
+        coordinator: WorksCoordinator,
+        entry: DataAngersConfigEntry,
+        subentry_id: str,
+        key: str,
+    ) -> None:
+        """Initialise the entity; key is unique within the device."""
+        super().__init__(coordinator)
+        self._subentry_id = subentry_id
+        subentry = coordinator.devices[subentry_id]
+        self._attr_unique_id = f"{entry.unique_id}_works_{subentry_id}_{key}"
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, f"{entry.entry_id}_works_{subentry_id}")},
+            name=subentry.title,
+            manufacturer="Ville d'Angers",
+            model="Info Travaux",
+            entry_type=DeviceEntryType.SERVICE,
+            configuration_url="https://data.angers.fr/explore/dataset/info-travaux",
+        )
+
+    @property
+    def works(self) -> list[Works] | None:
+        """Works not over yet, closest first (None: the zone is missing)."""
+        data = self.coordinator.data
+        return data.works.get(self._subentry_id) if data else None
+
+    @property
+    def available(self) -> bool:
+        """Unavailable while the zone followed is missing."""
+        return super().available and self.works is not None
 
 
 def parking_device_name(title: str) -> str:

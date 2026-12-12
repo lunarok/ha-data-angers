@@ -9,7 +9,7 @@
 
 Une intégration Home Assistant qui rassemble les données publiques utiles au quotidien sur **Angers Loire Métropole** (29 communes), à partir du portail [data.angers.fr](https://data.angers.fr).
 
-**État : en développement.** La 0.6.0 ajoute les parkings (places libres en temps réel) et leur carte. La 0.5.1 a ajouté la carte des arrêts Irigo. La 0.5.0 a remplacé les cases à cocher des modules par un seul bouton **Ajouter un équipement** : déchets, qualité de l'air, pollen ou arrêt Irigo. Les lieux existants sont convertis tout seuls, les entités gardent leurs identifiants.
+**État : en développement.** La 0.7.0 ajoute les travaux de la Ville d'Angers près d'un lieu ou d'une zone, et leur carte. La 0.6.0 a ajouté les parkings (places libres en temps réel) et leur carte. La 0.5.1 a ajouté la carte des arrêts Irigo. La 0.5.0 a remplacé les cases à cocher des modules par un seul bouton **Ajouter un équipement** : déchets, qualité de l'air, pollen ou arrêt Irigo. Les lieux existants sont convertis tout seuls, les entités gardent leurs identifiants.
 
 
 ## Fonctionnalités
@@ -24,13 +24,13 @@ Une intégration Home Assistant qui rassemble les données publiques utiles au q
 | Transports Irigo | 0.4 | Prochains passages à vos arrêts (temps réel), perturbations sur vos lignes. |
 | Bouton Ajouter un équipement | 0.5 | Un bouton par lieu pour ajouter déchets, qualité de l'air, pollen ou autant d'arrêts Irigo que voulu ; chaque équipement a ses propres réglages. |
 | Parkings | 0.6 | Places libres en temps réel, taux d'occupation et « complet » pour les parkings choisis, avec leur carte. |
-| Travaux | 0.7 | Chantiers près du lieu, avec leurs dates et la gêne pour la circulation. |
+| Travaux | 0.7 | Chantiers et événements de la Ville d'Angers près du lieu ou d'une zone (travail, école…) : en cours, à venir, gêne pour la circulation, un calendrier et un événement pour chaque nouveau chantier, avec leur carte. |
 | Cartes Qualité de l'air et Pollen | 0.3.5 | Cartes Lovelace fournies avec l'intégration, une par appareil : qualité de l'air et épisodes de pollution ; pollen et pollinarium. |
 | Carte Déchets | 0.3.6 | Prochaine collecte de chaque bac, puis les suivantes, et la déchèterie (ouverte ou fermée, horaires du jour). |
 | Carte Irigo | 0.5.1 | Prochains passages d'un arrêt par ligne, aux couleurs du réseau, temps réel et perturbations. |
 | Autres cartes du tableau de bord | à venir | Chaque nouveau type d'appareil arrive avec sa carte. |
 
-Déchets, Qualité de l'air et Pollen sont des appareils du même lieu. Les transports Irigo sont un autre type d'appareil, un par arrêt suivi.
+Déchets, Qualité de l'air et Pollen sont des appareils du même lieu. Arrêts Irigo, parkings et travaux sont d'autres types d'appareils, autant que voulu.
 
 ## Installation
 
@@ -67,7 +67,7 @@ L'adresse est enregistrée une fois pour toutes et n'est jamais recalculée d'el
 
 ### Équipements d'un lieu
 
-Sur la page de l'intégration, le bouton **Ajouter un équipement** du lieu ouvre un menu : **Déchets**, **Qualité de l'air**, **Pollen** (une fois par lieu), **Arrêt Irigo** et **Parking** (autant que voulu). Les réglages d'un équipement (déchèterie, épisodes de pollution, espèces de pollen, lignes d'un arrêt) se changent avec son bouton ⋮, puis **Reconfigurer**. Supprimer un équipement retire ses entités.
+Sur la page de l'intégration, le bouton **Ajouter un équipement** du lieu ouvre un menu : **Déchets**, **Qualité de l'air**, **Pollen** (une fois par lieu), **Arrêt Irigo**, **Parking** et **Travaux** (autant que voulu). Les réglages d'un équipement (déchèterie, épisodes de pollution, espèces de pollen, lignes d'un arrêt, zone et rayon des travaux) se changent avec son bouton ⋮, puis **Reconfigurer**. Supprimer un équipement retire ses entités.
 
 Les lieux créés avant la 0.5.0 sont convertis au démarrage de Home Assistant : chaque module coché devient un équipement avec les mêmes réglages, et les entités gardent leurs identifiants et leur historique.
 
@@ -229,6 +229,41 @@ actions:
       message: "Ralliement : plus que {{ states('sensor.parking_du_ralliement_places_libres') }} places."
 ```
 
+## Travaux
+
+Un appareil **Travaux** suit les chantiers et événements annoncés par la Ville d'Angers ([Info Travaux](https://data.angers.fr/explore/dataset/info-travaux/)) dans un rayon autour du lieu, ou d'une **zone** Home Assistant (travail, école, un proche…). Un même lieu peut suivre plusieurs zones.
+
+1. Sur la page de l'intégration, cliquez sur **Ajouter un équipement** du lieu, puis **Travaux à proximité**.
+2. Laissez **Zone** vide pour suivre le lieu, ou choisissez une zone. Réglez le **Rayon** (1 000 m par défaut, de 100 m à 10 km).
+
+| Entité | Ce qu'elle indique |
+|---|---|
+| Chantiers en cours | Nombre de chantiers en cours dans le rayon. Attributs : la liste des chantiers (titre, description, adresse, début, fin, gêne pour la circulation `normal`/`slow`/`deviated`, tramway, événement, distance en m, position), du plus proche au plus loin, le rayon et le point suivi. |
+| Chantiers à venir (7 jours) | Chantiers qui commencent dans les 7 jours, du plus proche dans le temps au plus lointain, mêmes attributs. |
+| Circulation perturbée | Allumé quand un chantier en cours ralentit ou dévie la circulation. Attribut `traffic` : la gêne la plus forte. |
+| Calendrier | Chaque chantier de son début à sa fin, avec son adresse et sa description. |
+
+- **Seule la Ville d'Angers** publie ses chantiers : autour de Beaucouzé, Avrillé ou Trélazé, seuls les chantiers situés dans Angers et dans le rayon sont trouvés. Choisissez une zone ou un rayon plus grand si le lieu est hors d'Angers.
+- **Rafraîchissement** : toutes les heures. Si la zone est supprimée, les entités deviennent indisponibles.
+- **Événement** `data_angers_new_works`, déclenché pour chaque chantier qui apparaît dans le rayon (pas pour ceux déjà connus au démarrage). Données : `device`, `config_entry_id`, `id`, `title`, `description`, `address`, `start`, `end`, `traffic`, `tramway`, `event`, `distance`, `latitude`, `longitude`.
+
+Exemple, une notification pour chaque nouveau chantier qui dévie la circulation :
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: data_angers_new_works
+    event_data:
+      traffic: deviated
+actions:
+  - action: notify.notify
+    data:
+      message: >-
+        Nouveau chantier ({{ trigger.event.data.device }}) : {{ trigger.event.data.title }},
+        à {{ trigger.event.data.distance }} m, à partir du
+        {{ as_timestamp(trigger.event.data.start) | timestamp_custom('%d/%m %H:%M') }}.
+```
+
 ## Cartes du tableau de bord
 
 L'intégration fournit une carte par type d'appareil, chargée automatiquement (rien à ajouter dans **Ressources**). Dans un tableau de bord : **Ajouter une carte**, cherchez **Data Angers**, puis choisissez le lieu. Chaque carte trouve seule les capteurs de son appareil ; son titre est le nom de l'appareil, sauf si vous en saisissez un.
@@ -237,6 +272,7 @@ L'intégration fournit une carte par type d'appareil, chargée automatiquement (
 - **Data Angers — Air quality** : indice aujourd'hui et demain dans sa couleur officielle, chaque polluant sur une barre à 6 niveaux, et un bandeau quand un épisode de pollution (information ou alerte) est annoncé.
 - **Data Angers — Pollen** : indice aujourd'hui et demain, chaque pollen sur une barre à 6 niveaux avec sa concentration, l'alerte pollen et les espèces en émission au pollinarium d'Angers.
 - **Data Angers — Car parks** (on choisit un ou plusieurs parkings) : places libres en grand, colorées selon l'occupation (vert, orange dès 70 %, rouge dès 90 % ou si complet), avec une barre du taux d'occupation et la capacité.
+- **Data Angers — Roadworks** (on choisit l'appareil Travaux) : les chantiers en cours, du plus proche au plus loin, avec une icône et une couleur selon la gêne pour la circulation (gris normale, orange ralentie, rouge interdite ou déviée), leur adresse, leur date de fin et leur distance, une étiquette pour le tramway et les événements ; puis les chantiers des 7 prochains jours.
 - **Data Angers — Irigo stop** (on choisit l'arrêt plutôt que le lieu) : une ligne par ligne et direction aux couleurs du réseau, avec ses 3 prochains passages (« 3 min » dans l'heure, sinon l'heure), le retard ou l'avance et un repère temps réel ; ou, en décochant **Regrouper par ligne et direction**, les prochains passages de toutes les lignes dans l'ordre. Un bandeau affiche chaque perturbation en cours (lignes, fin, lien vers le plan de déviation).
 
 ```yaml
@@ -262,11 +298,18 @@ devices:               # les parkings, choisis dans l'éditeur visuel
 show_capacity: true    # barre d'occupation et capacité
 ```
 
+```yaml
+type: custom:data-angers-works-card
+device: <l'appareil Travaux, choisi dans l'éditeur visuel>
+show_upcoming: true    # chantiers des 7 prochains jours
+limit: 5               # chantiers affichés par liste
+```
+
 Après une mise à jour, rechargez la page (Ctrl+F5) si une carte ne change pas.
 
 ## Données et licences
 
-- Données : Angers Loire Métropole et Ville d'Angers, publiées sur [data.angers.fr](https://data.angers.fr) sous [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Qualité de l'air : Air Pays de la Loire. Indice pollen : « Source : Atmo France / AASQA » (Air Pays de la Loire), via Atmo Data, sous [ODbL](https://opendatacommons.org/licenses/odbl/). Pollinarium sentinelle d'Angers : Air Pays de la Loire, sous ODbL. Horaires et temps réel Irigo : Angers Loire Métropole / Irigo (RATP Dev), via le jeu `angers-loire-metropole-horaires-reseau-irigo-gtfs-rt`. Parkings : places libres par ALTER (`parking-angers`, sous ODbL), descriptions par la Ville d'Angers (`angers_stationnement`).
+- Données : Angers Loire Métropole et Ville d'Angers, publiées sur [data.angers.fr](https://data.angers.fr) sous [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Qualité de l'air : Air Pays de la Loire. Indice pollen : « Source : Atmo France / AASQA » (Air Pays de la Loire), via Atmo Data, sous [ODbL](https://opendatacommons.org/licenses/odbl/). Pollinarium sentinelle d'Angers : Air Pays de la Loire, sous ODbL. Horaires et temps réel Irigo : Angers Loire Métropole / Irigo (RATP Dev), via le jeu `angers-loire-metropole-horaires-reseau-irigo-gtfs-rt`. Parkings : places libres par ALTER (`parking-angers`, sous ODbL), descriptions par la Ville d'Angers (`angers_stationnement`). Travaux : Ville d'Angers, Info Travaux (`info-travaux`, sous ODbL).
 - Cette intégration n'est **pas** un produit officiel d'Angers Loire Métropole.
 - Code : [GPL-3.0](LICENSE). Icône et logo : création originale du projet, sous la même licence (sources dans [`docs/brand`](docs/brand)).
 

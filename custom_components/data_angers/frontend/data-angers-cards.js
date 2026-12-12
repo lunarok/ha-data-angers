@@ -88,6 +88,21 @@ const TEXT = {
     full: "Complet",
     of_capacity: "sur {n}",
     show_capacity: "Afficher la capacité et le taux d'occupation",
+    works: "Travaux",
+    works_device: "Équipement Travaux",
+    no_works_device: "Choisissez un équipement Travaux dans l'éditeur de la carte.",
+    no_works: "Aucun chantier en cours.",
+    works_in_progress: "En cours",
+    works_upcoming: "Dans les 7 jours",
+    show_upcoming: "Afficher les travaux des 7 prochains jours",
+    limit: "Nombre de chantiers affichés par liste",
+    from: "à partir du {when}",
+    traffic_normal: "Circulation normale",
+    traffic_slow: "Circulation ralentie",
+    traffic_deviated: "Circulation interdite ou déviée",
+    tram: "Tram",
+    event: "Événement",
+    more: "et {n} autres",
   },
   en: {
     air: "Air quality",
@@ -152,6 +167,21 @@ const TEXT = {
     full: "Full",
     of_capacity: "of {n}",
     show_capacity: "Show capacity and occupancy",
+    works: "Roadworks",
+    works_device: "Roadworks device",
+    no_works_device: "Choose a Roadworks device in the card editor.",
+    no_works: "No works in progress.",
+    works_in_progress: "In progress",
+    works_upcoming: "Within 7 days",
+    show_upcoming: "Show the works of the next 7 days",
+    limit: "Number of works shown per list",
+    from: "from {when}",
+    traffic_normal: "Normal traffic",
+    traffic_slow: "Slow traffic",
+    traffic_deviated: "Road closed or diverted",
+    tram: "Tram",
+    event: "Event",
+    more: "and {n} more",
   },
 };
 
@@ -852,6 +882,125 @@ class DataAngersParkingCard extends DataAngersCard {
   }
 }
 
+// Roadworks devices: the ones holding a "works in progress" sensor.
+function worksDevices(hass) {
+  const found = [];
+  for (const entity of Object.values((hass && hass.entities) || {})) {
+    if (entity.platform === DOMAIN && entity.translation_key === "works_in_progress" && entity.device_id) {
+      found.push(entity.device_id);
+    }
+  }
+  return found;
+}
+
+const TRAFFIC = {
+  normal: { icon: "mdi:traffic-cone", color: "var(--secondary-text-color)" },
+  slow: { icon: "mdi:car-clock", color: "var(--warning-color, #e65100)" },
+  deviated: { icon: "mdi:sign-direction-remove", color: "var(--error-color, #db4437)" },
+};
+
+// Roadworks: works in progress around the place or a zone, then upcoming.
+class DataAngersWorksCard extends DataAngersCard {
+  static titleKey = "works";
+
+  static defaults = { show_upcoming: true, limit: 5 };
+
+  static getStubConfig(hass) {
+    return { device: worksDevices(hass)[0] };
+  }
+
+  static getConfigForm() {
+    return {
+      schema: [
+        {
+          name: "device",
+          required: true,
+          selector: { device: { integration: DOMAIN, manufacturer: "Ville d'Angers", model: "Info Travaux" } },
+        },
+        { name: "title", selector: { text: {} } },
+        { name: "show_upcoming", selector: { boolean: {} } },
+        { name: "limit", selector: { number: { min: 1, max: 20, mode: "box" } } },
+      ],
+      computeLabel: (schema, hass) => {
+        if (schema.name === "title") return hass.localize("ui.panel.lovelace.editor.card.generic.title");
+        if (schema.name === "device") return text(hass, "works_device");
+        return text(hass, schema.name);
+      },
+    };
+  }
+
+  getCardSize() {
+    return 2 + Number((this._config && this._config.limit) || 5);
+  }
+
+  _render() {
+    if (!this._config || !this._hass) return;
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    const hass = this._hass;
+    const config = this._config;
+    const list = deviceEntities(hass, config.device);
+    const current = (list.find(([key]) => key === "works_in_progress") || [])[1];
+    const upcoming = (list.find(([key]) => key === "works_upcoming") || [])[1];
+    let body;
+    if (!config.device) {
+      body = `<div class="empty">${escape(text(hass, "no_works_device"))}</div>`;
+    } else if (!current || ["unavailable", "unknown"].includes(current.state)) {
+      body = `<div class="empty">${escape(text(hass, "no_entities"))}</div>`;
+    } else {
+      const works = current.attributes.works || [];
+      body = works.length
+        ? this._list(works, false)
+        : `<div class="empty">${escape(text(hass, "no_works"))}</div>`;
+      const soon = (upcoming && upcoming.attributes.works) || [];
+      if (config.show_upcoming && soon.length) {
+        body += `<div class="section">${escape(text(hass, "works_upcoming"))}</div>${this._list(soon, true)}`;
+      }
+    }
+    const title = config.title ?? deviceName(hass, [current]) ?? text(hass, "works");
+    this.shadowRoot.innerHTML = `
+      <style>${STYLE}</style>
+      <ha-card${title ? ` header="${escape(title)}"` : ""}>
+        <div class="content${title ? "" : " no-header"}">${body}</div>
+      </ha-card>`;
+  }
+
+  _list(works, upcoming) {
+    const hass = this._hass;
+    const limit = Math.max(1, Number(this._config.limit) || 5);
+    const rows = works.slice(0, limit).map((w) => this._work(w, upcoming));
+    if (works.length > limit) {
+      rows.push(`<div class="muted small more">${escape(text(hass, "more").replace("{n}", works.length - limit))}</div>`);
+    }
+    return rows.join("");
+  }
+
+  _work(w, upcoming) {
+    const hass = this._hass;
+    const traffic = TRAFFIC[w.traffic] || TRAFFIC.normal;
+    const label = text(hass, { normal: "traffic_normal", slow: "traffic_slow", deviated: "traffic_deviated" }[w.traffic] || "traffic_normal");
+    const when = upcoming
+      ? text(hass, "from").replace("{when}", formatDate(hass, w.start))
+      : w.end
+        ? text(hass, "until").replace("{when}", formatDate(hass, w.end))
+        : "";
+    const distance = Number.isFinite(w.distance)
+      ? w.distance >= 1000
+        ? `${(w.distance / 1000).toLocaleString((hass.locale && hass.locale.language) || "en", { maximumFractionDigits: 1 })} km`
+        : `${w.distance} m`
+      : "";
+    const tags = `${w.tramway ? `<span class="tag">${escape(text(hass, "tram"))}</span>` : ""}${w.event ? `<span class="tag">${escape(text(hass, "event"))}</span>` : ""}`;
+    const details = [w.address, when, distance].filter(Boolean).map(escape).join(" · ");
+    return `
+      <div class="work">
+        <ha-icon icon="${traffic.icon}" style="color:${traffic.color}" title="${escape(label)}"></ha-icon>
+        <div class="park-text">
+          <div class="bin-name">${escape(w.title)}${tags}</div>
+          <div class="muted small">${escape(label)}${details ? ` · ${details}` : ""}</div>
+        </div>
+      </div>`;
+  }
+}
+
 const STYLE = `
   .content { padding: 0 16px 16px; }
   .content.no-header { padding-top: 16px; }
@@ -906,6 +1055,12 @@ const STYLE = `
   .free { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
   .free .count { font-size: 1.5em; font-weight: 500; line-height: 1.1; }
   .small { font-size: 0.8em; }
+  .work { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; }
+  .work + .work { border-top: 1px solid var(--divider-color); }
+  .work ha-icon { flex: none; margin-top: 2px; }
+  .section { margin-top: 12px; padding-bottom: 2px; font-weight: 500; color: var(--secondary-text-color);
+    border-bottom: 1px solid var(--divider-color); }
+  .more { padding-top: 4px; }
 `;
 
 const CARDS = [
@@ -938,6 +1093,12 @@ const CARDS = [
     element: DataAngersParkingCard,
     name: "Data Angers — Car parks",
     description: "Free spaces and occupancy of Angers car parks, in real time.",
+  },
+  {
+    type: "data-angers-works-card",
+    element: DataAngersWorksCard,
+    name: "Data Angers — Roadworks",
+    description: "Roadworks and their impact on traffic around a place or a zone, in Angers.",
   },
 ];
 
