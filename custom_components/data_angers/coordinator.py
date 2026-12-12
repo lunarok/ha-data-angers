@@ -9,6 +9,7 @@ import math
 from typing import TYPE_CHECKING
 
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.event import (
     async_track_time_change,
     async_track_time_interval,
@@ -19,10 +20,13 @@ from homeassistant.util import dt as dt_util
 from .api import (
     Address,
     AirForecast,
+    AtmoDataAuthError,
+    AtmoDataClient,
     Collection,
     DataAngersClient,
     DataAngersError,
     OpeningSlot,
+    PollenForecast,
     PollenSpecies,
     RecyclingCentre,
     Sector,
@@ -355,3 +359,59 @@ class PollenCoordinator(DataUpdateCoordinator[PollenData]):
         except DataAngersError as err:
             raise UpdateFailed(f"Error fetching the pollinarium: {err}") from err
         return PollenData(species=species, updated=updated)
+
+
+class PollenIndexCoordinator(DataUpdateCoordinator[dict[date, PollenForecast]]):
+    """Fetch the pollen index of the commune (Atmo Data), today and tomorrow."""
+
+    config_entry: DataAngersConfigEntry
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: DataAngersConfigEntry,
+        client: AtmoDataClient,
+        address: Address,
+    ) -> None:
+        """Initialise the coordinator."""
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=f"{DOMAIN} pollen index",
+            update_interval=AIR_INTERVAL,
+        )
+        self._client = client
+        self._address = address
+
+    async def _async_update_data(self) -> dict[date, PollenForecast]:
+        today = dt_util.now().date()
+        try:
+            forecasts = await self._client.async_pollen_index(
+                self._address.insee, today
+            )
+        except AtmoDataAuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
+        except DataAngersError as err:
+            raise UpdateFailed(f"Error fetching the pollen index: {err}") from err
+        # Today, tomorrow and the day after: at midnight, the new tomorrow is
+        # already known.
+        return {f.day: f for f in forecasts if 0 <= (f.day - today).days <= AIR_DAYS}
+
+    def forecast(self, offset: int) -> PollenForecast | None:
+        """The index of today (offset 0) or tomorrow (offset 1)."""
+        day = dt_util.now().date() + timedelta(days=offset)
+        return self.data.get(day)
+
+    @callback
+    def async_start_midnight_refresh(self) -> None:
+        """Switch to the next day at midnight; tomorrow's index is known."""
+        self.config_entry.async_on_unload(
+            async_track_time_change(
+                self.hass, self._async_tick, hour=0, minute=0, second=1
+            )
+        )
+
+    @callback
+    def _async_tick(self, _now: datetime) -> None:
+        self.async_update_listeners()

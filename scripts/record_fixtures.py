@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 import json
+import os
 from pathlib import Path
 import sys
 import time
@@ -23,6 +24,9 @@ import urllib.parse
 import urllib.request
 
 API = "https://data.angers.fr/api/explore/v2.1/catalog/datasets"
+# Atmo Data (account needed): set ATMO_DATA_USERNAME and ATMO_DATA_PASSWORD
+# to record its answers; they are skipped otherwise.
+ATMO_DATA = "https://admindata.atmo-france.org/api"
 USER_AGENT = (
     "HomeAssistant-DataAngers-fixtures (+https://github.com/lunarok/ha-data-angers)"
 )
@@ -213,6 +217,20 @@ def fixtures(today: date) -> dict[str, tuple[str, dict[str, str] | None]]:
                 "limit": "100",
             },
         ),
+        # Pollen index of Beaucouzé (Atmo Data): today and the next 2 days.
+        # The first version of this fixture was taken from the open WFS layer
+        # ind_pol of Atmo France (same data and fields), before an account
+        # was available.
+        "atmo_pollens_beaucouze": (
+            "atmo:/v2/data/indices/pollens",
+            {
+                "format": "geojson",
+                "code_zone": "49020",
+                "date_historique": str(today),
+                "date": str(today + timedelta(days=2)),
+                "with_geom": "false",
+            },
+        ),
         # Metadata of the dataset (None: not a records query): last change.
         "pollinarium_dataset": ("pollinarium-sentinelle-angers", None),
         # Later modules: record the formats checked in step 1 -------------
@@ -222,6 +240,8 @@ def fixtures(today: date) -> dict[str, tuple[str, dict[str, str] | None]]:
 
 def fetch(dataset: str, params: dict[str, str] | None) -> dict:
     """Return the answer of the portal, retrying on network errors."""
+    if dataset.startswith("atmo:"):
+        return _fetch_atmo(dataset.removeprefix("atmo:"), params or {})
     if params is None:
         url = f"{API}/{dataset}"
     else:
@@ -238,12 +258,37 @@ def fetch(dataset: str, params: dict[str, str] | None) -> dict:
     raise RuntimeError("unreachable")
 
 
+def _fetch_atmo(path: str, params: dict[str, str]) -> dict:
+    """GET a route of Atmo Data, logging in with the account of the env."""
+    login = urllib.request.Request(
+        f"{ATMO_DATA}/login",
+        data=json.dumps(
+            {
+                "username": os.environ["ATMO_DATA_USERNAME"],
+                "password": os.environ["ATMO_DATA_PASSWORD"],
+            }
+        ).encode(),
+        headers={"User-Agent": USER_AGENT, "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(login, timeout=30) as response:
+        token = json.load(response)["token"]
+    request = urllib.request.Request(
+        f"{ATMO_DATA}{path}?{urllib.parse.urlencode(params)}",
+        headers={"User-Agent": USER_AGENT, "Authorization": f"Bearer {token}"},
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.load(response)
+
+
 def main() -> None:
     """Record the fixtures whose name contains the optional argument."""
     wanted = sys.argv[1] if len(sys.argv) > 1 else ""
     FIXTURES.mkdir(parents=True, exist_ok=True)
     for name, (dataset, params) in fixtures(date.today()).items():
         if wanted not in name:
+            continue
+        if dataset.startswith("atmo:") and "ATMO_DATA_USERNAME" not in os.environ:
+            print(f"{name}: skipped (no Atmo Data account in the environment)")
             continue
         payload = fetch(dataset, params)
         path = FIXTURES / f"{name}.json"

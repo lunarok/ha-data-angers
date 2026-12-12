@@ -15,15 +15,23 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import DataAngersConfigEntry
-from .api import AirIndex
-from .const import AIR_LEVELS, CATEGORY_ICONS, POLLUTANTS, UPCOMING_DATES
+from .api import AirIndex, PollenLevel
+from .const import (
+    AIR_LEVELS,
+    CATEGORY_ICONS,
+    POLLEN_LEVELS,
+    POLLEN_TAXA,
+    POLLUTANTS,
+    UPCOMING_DATES,
+)
 from .coordinator import (
     AirQualityCoordinator,
     CollectionCoordinator,
     PollenCoordinator,
+    PollenIndexCoordinator,
     RecyclingCoordinator,
 )
-from .entity import AirEntity, WasteEntity, category_name
+from .entity import AirEntity, PollenEntity, WasteEntity, category_name
 
 PARALLEL_UPDATES = 0
 
@@ -52,6 +60,13 @@ async def async_setup_entry(
             )
     if data.pollen:
         entities.append(PollenEmittingSensor(data.pollen, entry))
+    if data.pollen_index:
+        for offset in (0, 1):
+            entities.append(PollenIndexSensor(data.pollen_index, entry, offset, None))
+            entities.extend(
+                PollenIndexSensor(data.pollen_index, entry, offset, taxon)
+                for taxon in POLLEN_TAXA
+            )
     async_add_entities(entities)
 
 
@@ -172,7 +187,7 @@ class AirQualitySensor(AirEntity[AirQualityCoordinator], SensorEntity):
         return attributes
 
 
-class PollenEmittingSensor(AirEntity[PollenCoordinator], SensorEntity):
+class PollenEmittingSensor(PollenEntity[PollenCoordinator], SensorEntity):
     """Number of species of the pollinarium emitting pollen now."""
 
     _attr_translation_key = "pollen_emitting"
@@ -199,3 +214,65 @@ class PollenEmittingSensor(AirEntity[PollenCoordinator], SensorEntity):
             "groups": sorted({s.group for s in data.emitting if s.group}),
             "updated": data.updated.isoformat() if data.updated else None,
         }
+
+
+_TAXON_ICONS = {"alder": "mdi:tree", "birch": "mdi:tree", "olive": "mdi:tree"}
+
+
+class PollenIndexSensor(PollenEntity[PollenIndexCoordinator], SensorEntity):
+    """Pollen index of the commune, or of one taxon, today or tomorrow."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+
+    def __init__(
+        self,
+        coordinator: PollenIndexCoordinator,
+        entry: DataAngersConfigEntry,
+        offset: int,
+        taxon: str | None,
+    ) -> None:
+        """Initialise the sensor; taxon None is the overall index."""
+        key = "pollen_index" + (f"_{taxon}" if taxon else "")
+        if offset:
+            key += "_tomorrow"
+        super().__init__(coordinator, entry, key)
+        self._attr_translation_key = key
+        self._attr_options = list(POLLEN_LEVELS.values())
+        self._offset = offset
+        self._taxon = taxon
+        self._attr_icon = _TAXON_ICONS.get(taxon or "", "mdi:flower-pollen")
+        # Tomorrow's taxa are there for those who want them.
+        self._attr_entity_registry_enabled_default = not (taxon and offset)
+
+    def _level(self) -> PollenLevel | None:
+        forecast = self.coordinator.forecast(self._offset)
+        if forecast is None:
+            return None
+        if self._taxon is None:
+            return forecast.index
+        return forecast.taxa.get(self._taxon)
+
+    @property
+    def native_value(self) -> str | None:
+        """The level: very_low, low, moderate..."""
+        level = self._level()
+        return level.level if level else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Numeric value (1 to 6), and more for the overall index."""
+        level = self._level()
+        forecast = self.coordinator.forecast(self._offset)
+        attributes: dict[str, Any] = {
+            "value": level.value if level else None,
+            "date": forecast.day.isoformat() if forecast else None,
+        }
+        if self._taxon is not None:
+            attributes["concentration"] = level.concentration if level else None
+        elif forecast is not None:
+            attributes["responsible"] = forecast.responsible
+            attributes["alert"] = forecast.alert
+            attributes["updated"] = (
+                forecast.updated.isoformat() if forecast.updated else None
+            )
+        return attributes

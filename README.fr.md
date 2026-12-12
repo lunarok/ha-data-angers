@@ -9,7 +9,7 @@
 
 Une intégration Home Assistant qui rassemble les données publiques utiles au quotidien sur **Angers Loire Métropole** (29 communes), à partir du portail [data.angers.fr](https://data.angers.fr).
 
-> **État : en développement.** La 0.3.0 ajoute le module Air et pollens. Les transports Irigo arrivent en 0.4.0.
+> **État : en développement.** La 0.3.1 ajoute les niveaux de pollen (module Pollens). Les transports Irigo arrivent en 0.4.0.
 
 ## Fonctionnalités
 
@@ -17,9 +17,13 @@ Une intégration Home Assistant qui rassemble les données publiques utiles au q
 |---|---|---|
 | Lieu | 0.1 | Votre adresse, à partir d'une zone Home Assistant, d'une adresse saisie ou d'un point sur la carte. Un lieu hors d'Angers Loire Métropole est refusé. |
 | Déchets | 0.2 | Prochaine collecte par catégorie, capteurs « aujourd'hui » et « demain », calendrier des collectes, déchèterie la plus proche (ouverte ou fermée). |
-| Air et pollens | 0.3 | Indice de qualité de l'air et sous-indices (jour et lendemain), espèces de pollen en émission à Angers. |
+| Qualité de l'air | 0.3 | Indice de qualité de l'air et sous-indices de votre commune, aujourd'hui et demain. |
+| Pollens | 0.3 | Indice pollen de votre commune et niveau de 6 pollens (compte Atmo Data gratuit), espèces en émission au pollinarium d'Angers. |
 | Transports Irigo | 0.4 | Prochains passages à vos arrêts (temps réel), perturbations. |
 | Parkings, travaux, ZFE | 0.5 | Places libres, chantiers à proximité, présence dans la ZFE. |
+| Cartes du tableau de bord | à venir | Une carte Lovelace fournie avec l'intégration pour chaque type d'appareil (déchets, qualité de l'air, pollens…). |
+
+Déchets, Qualité de l'air et Pollens sont des appareils du même lieu. Les transports Irigo seront un autre type d'appareil, un par arrêt suivi.
 
 ## Installation
 
@@ -87,27 +91,40 @@ actions:
       message: "Sortir la poubelle de tri ce soir."
 ```
 
-## Module Air et pollens
+## Module Qualité de l'air
 
-L'appareil **Air et pollens** rassemble :
+L'appareil **Qualité de l'air** rassemble :
 
 | Entité | Ce qu'elle indique |
 |---|---|
-| Qualité de l'air / Qualité de l'air demain | Indice de votre commune, par Air Pays de la Loire : bon, moyen, dégradé, mauvais, très mauvais, extrêmement mauvais (ou événement). Attributs : valeur numérique (1 à 6), couleur officielle, jour, dernière mise à jour. |
+| Indice / Indice demain | Indice de votre commune, par Air Pays de la Loire : bon, moyen, dégradé, mauvais, très mauvais, extrêmement mauvais (ou événement). Attributs : valeur numérique (1 à 6), couleur officielle, jour, dernière mise à jour. |
 | Indice PM2,5, PM10, O₃, NO₂, SO₂ | Sous-indice de chaque polluant aujourd'hui ; l'indice est le plus mauvais d'entre eux. Les mêmes pour demain, désactivés par défaut. |
-| Pollens en émission | Nombre d'espèces qui émettent du pollen en ce moment au pollinarium sentinelle d'Angers. Attributs : leurs noms, leurs groupes (arbre, graminée, herbacée) et la dernière mise à jour du pollinarium. |
-| Pollen *espèce* | Activé quand l'espèce émet du pollen. Seulement pour les espèces cochées dans **Configurer** (16 espèces : aulne, noisetier, bouleau, chêne, cyprès, frêne, saule, graminées, plantain, armoise…). |
 
-- L'indice porte sur la commune de l'adresse, pour aujourd'hui et demain ; les capteurs du jour prennent les valeurs du lendemain à minuit. Les données sont rafraîchies toutes les heures (air) et toutes les 3 heures (pollens).
-- Le **pollinarium** est un jardin du parc de Bellefontaine où les jardiniers observent les principales plantes allergisantes de la région et notent quand chacune commence et cesse d'émettre du pollen. Il dit **quelles espèces émettent maintenant à Angers** : ce n'est ni un niveau de risque, ni une concentration mesurée ou modélisée, et il n'a ni ambroisie ni olivier. Pour des niveaux de pollen, l'intégration [Atmo France](https://github.com/sebcaps/atmofrance) reste utile.
-- À partir du **5 janvier 2027**, l'indice national de qualité de l'air change (seuils abaissés, valeurs horaires) : attendez-vous à plus de jours « dégradé », sans que l'air soit pour autant plus pollué.
+- L'indice porte sur la commune de l'adresse ; les capteurs du jour prennent les valeurs du lendemain à minuit. Rafraîchi toutes les heures, sans compte.
+- À partir du **5 janvier 2027**, l'indice national change (seuils abaissés, valeurs horaires) : attendez-vous à plus de jours « dégradé », sans que l'air soit pour autant plus pollué.
+
+## Module Pollens
+
+Le module Pollens demande un **compte Atmo Data**, gratuit : [demande de compte](https://admindata.atmo-france.org/inscription-api) (Atmo France le valide sous quelques jours). L'e-mail et le mot de passe sont demandés quand vous activez le module ; s'ils ne marchent plus, Home Assistant vous propose de les saisir à nouveau.
+
+L'appareil **Pollens** rassemble :
+
+| Entité | Ce qu'elle indique |
+|---|---|
+| Indice / Indice demain | Indice pollen de votre commune (Atmo France, calculé par Air Pays de la Loire) : très faible, faible, modéré, élevé, très élevé, extrêmement élevé. Attributs : valeur (1 à 6), pollens responsables, alerte, jour, mise à jour. |
+| Indice aulne, bouleau, graminées, armoise, ambroisie, olivier | Niveau de chaque pollen aujourd'hui, avec la concentration modélisée (grains/m³) en attribut. Les mêmes pour demain, désactivés par défaut. |
+| Espèces en émission | Nombre d'espèces qui émettent du pollen en ce moment au pollinarium sentinelle d'Angers (parc de Bellefontaine). Attributs : leurs noms, leurs groupes et la dernière mise à jour du pollinarium. |
+| *Espèce* en émission | Activé quand l'espèce émet du pollen. Seulement pour les espèces cochées dans **Configurer** (16 espèces : aulne, noisetier, bouleau, chêne, cyprès, frêne, saule, graminées, plantain, armoise…). |
+
+- Les deux sources se complètent : l'**indice** est une prévision modélisée par commune (aujourd'hui, demain) ; le **pollinarium** dit quelles espèces les jardiniers voient émettre maintenant à Angers, souvent avant que l'indice ne monte.
+- Rafraîchi toutes les heures (indice) et toutes les 3 heures (pollinarium).
 
 Exemple, une notification quand le bouleau commence à émettre :
 
 ```yaml
 triggers:
   - trigger: state
-    entity_id: binary_sensor.air_et_pollens_pollen_bouleau
+    entity_id: binary_sensor.pollens_bouleau_en_emission
     to: "on"
 actions:
   - action: notify.notify
@@ -117,7 +134,7 @@ actions:
 
 ## Données et licences
 
-- Données : Angers Loire Métropole et Ville d'Angers, publiées sur [data.angers.fr](https://data.angers.fr) sous [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Qualité de l'air : Air Pays de la Loire. Pollens : pollinarium sentinelle d'Angers, Air Pays de la Loire, sous [ODbL](https://opendatacommons.org/licenses/odbl/).
+- Données : Angers Loire Métropole et Ville d'Angers, publiées sur [data.angers.fr](https://data.angers.fr) sous [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Qualité de l'air : Air Pays de la Loire. Indice pollen : « Source : Atmo France / AASQA » (Air Pays de la Loire), via Atmo Data, sous [ODbL](https://opendatacommons.org/licenses/odbl/). Pollinarium sentinelle d'Angers : Air Pays de la Loire, sous ODbL.
 - Cette intégration n'est **pas** un produit officiel d'Angers Loire Métropole.
 - Code : [GPL-3.0](LICENSE). Icône et logo : création originale du projet, sous la même licence (sources dans [`docs/brand`](docs/brand)).
 

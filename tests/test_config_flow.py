@@ -10,12 +10,14 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 
 from custom_components.data_angers.const import (
     API_BASE_URL,
+    ATMO_DATA_URL,
     CONF_ADDRESS,
     CONF_LOCATION_SOURCE,
     CONF_MODULES,
     DOMAIN,
 )
 from homeassistant.config_entries import SOURCE_USER
+from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.setup import async_setup_component
@@ -252,3 +254,107 @@ async def test_options_offline(
     selector = result["data_schema"].schema["recycling_centre"]
     assert [o["value"] for o in selector.config["options"]] == ["nearest"]
     assert result["data_schema"].schema["pollen_species"].config["options"] == []
+
+
+ACCOUNT = {CONF_USERNAME: "test@example.com", CONF_PASSWORD: "test-password"}
+
+
+async def test_pollen_asks_account(
+    hass: HomeAssistant, portal: Portal, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Enabling pollen asks for the Atmo Data account, checked by logging in."""
+    result = await _start(hass, "map")
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], _point(*BEAUCOUZE)
+    )
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_MODULES: ["air", "pollen"]}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "atmo_data"
+    assert "inscription-api" in result["description_placeholders"]["url"]
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_USERNAME: " test@example.com ", CONF_PASSWORD: "test-password"},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_USERNAME] == "test@example.com"
+    assert result["data"][CONF_PASSWORD] == "test-password"
+    assert result["options"] == {CONF_MODULES: ["air", "pollen"]}
+
+
+async def test_pollen_refused_account(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    request: pytest.FixtureRequest,
+) -> None:
+    """A refused account shows an error and can be typed again."""
+    aioclient_mock.post(f"{ATMO_DATA_URL}/login", status=401)
+    request.getfixturevalue("portal")
+    result = await _start(hass, "map")
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], _point(*BEAUCOUZE)
+    )
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_MODULES: ["pollen"]}
+    )
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], ACCOUNT)
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "invalid_auth"}
+
+
+async def test_options_pollen_asks_account(hass: HomeAssistant, portal: Portal) -> None:
+    """Enabling pollen in the options asks for the account once."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=CAMELIAS.unique_id,
+        data={CONF_ADDRESS: CAMELIAS.as_dict(), CONF_LOCATION_SOURCE: "map"},
+        options={CONF_MODULES: ["waste"]},
+    )
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {CONF_MODULES: ["waste", "pollen"], "recycling_centre": "nearest"},
+    )
+    assert result["step_id"] == "atmo_data"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], ACCOUNT
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.data[CONF_USERNAME] == "test@example.com"
+    assert entry.options[CONF_MODULES] == ["waste", "pollen"]
+
+    # The account is known: no second question.
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {CONF_MODULES: ["pollen"], "recycling_centre": "nearest"},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_reauth(hass: HomeAssistant, portal: Portal) -> None:
+    """The Atmo Data account can be typed again."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=CAMELIAS.unique_id,
+        data={
+            CONF_ADDRESS: CAMELIAS.as_dict(),
+            CONF_LOCATION_SOURCE: "map",
+            CONF_USERNAME: "old@example.com",
+            CONF_PASSWORD: "old",
+        },
+        options={CONF_MODULES: ["pollen"]},
+    )
+    entry.add_to_hass(hass)
+    result = await entry.start_reauth_flow(hass)
+    assert result["step_id"] == "reauth_confirm"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], ACCOUNT)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reauth_successful"
+    assert entry.data[CONF_USERNAME] == "test@example.com"
+    assert entry.data[CONF_PASSWORD] == "test-password"

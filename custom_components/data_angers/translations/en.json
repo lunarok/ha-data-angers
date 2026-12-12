@@ -68,17 +68,44 @@
         "data_description": {
           "modules": "Each module creates its own device. More modules will come in future versions."
         }
+      },
+      "atmo_data": {
+        "title": "Atmo Data account",
+        "description": "The pollen module reads the pollen index from Atmo Data, the API of Atmo France. The account is free: [request it here]({url}). Atmo France may take a few days to validate it.",
+        "data": {
+          "username": "E-mail",
+          "password": "Password"
+        },
+        "data_description": {
+          "username": "The e-mail address of the Atmo Data account.",
+          "password": "The password of the Atmo Data account."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconnect Atmo Data",
+        "description": "Atmo Data refused the account, or none is stored. Enter the e-mail and password again.",
+        "data": {
+          "username": "E-mail",
+          "password": "Password"
+        },
+        "data_description": {
+          "username": "The e-mail address of the Atmo Data account.",
+          "password": "The password of the Atmo Data account."
+        }
       }
     },
     "error": {
       "cannot_connect": "Could not reach data.angers.fr. Try again later.",
       "outside_area": "No address of Angers Loire Métropole within 100 m. Data Angers only covers the 29 communes of the metropolis.",
       "address_not_found": "No matching address in Angers Loire Métropole. Check the spelling or leave the number empty.",
-      "invalid_zone": "This zone has no position."
+      "invalid_zone": "This zone has no position.",
+      "invalid_auth": "Atmo Data refuses this e-mail or password. Check them, or wait for the account to be validated.",
+      "atmo_cannot_connect": "Cannot reach Atmo Data. Try again later."
     },
     "abort": {
       "already_configured": "This address is already configured.",
-      "reconfigure_successful": "The location has been updated."
+      "reconfigure_successful": "The location has been updated.",
+      "reauth_successful": "The Atmo Data account was updated."
     }
   },
   "options": {
@@ -95,15 +122,32 @@
           "recycling_centre": "The one closest to the address, or a given recycling centre of Angers Loire Métropole.",
           "pollen_species": "A binary sensor \"in emission\" is created for each species ticked from the pollinarium sentinelle of Angers. The \"Pollen species in emission\" sensor covers all species."
         }
+      },
+      "atmo_data": {
+        "title": "Atmo Data account",
+        "description": "The pollen module reads the pollen index from Atmo Data, the API of Atmo France. The account is free: [request it here]({url}). Atmo France may take a few days to validate it.",
+        "data": {
+          "username": "E-mail",
+          "password": "Password"
+        },
+        "data_description": {
+          "username": "The e-mail address of the Atmo Data account.",
+          "password": "The password of the Atmo Data account."
+        }
       }
+    },
+    "error": {
+      "invalid_auth": "Atmo Data refuses this e-mail or password. Check them, or wait for the account to be validated.",
+      "atmo_cannot_connect": "Cannot reach Atmo Data. Try again later."
     }
   },
   "selector": {
     "modules": {
       "options": {
         "waste": "Waste collection and recycling centres",
+        "air": "Air quality (Air Pays de la Loire)",
+        "pollen": "Pollen: index by commune and Angers pollinarium (free Atmo Data account)",
         "transport": "Irigo public transport",
-        "air": "Air quality and pollen",
         "parking": "Car parks",
         "works": "Roadworks",
         "lez": "Low emission zone (ZFE)"
@@ -120,7 +164,10 @@
       "name": "Waste"
     },
     "air": {
-      "name": "Air and pollen"
+      "name": "Air quality"
+    },
+    "pollen": {
+      "name": "Pollen"
     }
   },
   "entity": {
@@ -161,7 +208,7 @@
         }
       },
       "pollen_species": {
-        "name": "{species} pollen",
+        "name": "{species} emitting",
         "state_attributes": {
           "latin_name": {
             "name": "Latin name"
@@ -236,7 +283,7 @@
         "name": "Recycling centre next change"
       },
       "air_quality": {
-        "name": "Air quality",
+        "name": "Index",
         "state": {
           "good": "Good",
           "medium": "Medium",
@@ -262,7 +309,7 @@
         }
       },
       "air_quality_tomorrow": {
-        "name": "Air quality tomorrow",
+        "name": "Index tomorrow",
         "state": {
           "good": "Good",
           "medium": "Medium",
@@ -518,7 +565,7 @@
         }
       },
       "pollen_emitting": {
-        "name": "Pollen species in emission",
+        "name": "Species emitting",
         "state_attributes": {
           "species": {
             "name": "Species"
@@ -528,6 +575,326 @@
           },
           "updated": {
             "name": "Updated"
+          }
+        }
+      },
+      "pollen_index": {
+        "name": "Index",
+        "state": {
+          "very_low": "Very low",
+          "low": "Low",
+          "moderate": "Moderate",
+          "high": "High",
+          "very_high": "Very high",
+          "extremely_high": "Extremely high"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "responsible": {
+            "name": "Responsible pollen"
+          },
+          "alert": {
+            "name": "Alert"
+          },
+          "updated": {
+            "name": "Updated"
+          }
+        }
+      },
+      "pollen_index_tomorrow": {
+        "name": "Index tomorrow",
+        "state": {
+          "very_low": "Very low",
+          "low": "Low",
+          "moderate": "Moderate",
+          "high": "High",
+          "very_high": "Very high",
+          "extremely_high": "Extremely high"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "responsible": {
+            "name": "Responsible pollen"
+          },
+          "alert": {
+            "name": "Alert"
+          },
+          "updated": {
+            "name": "Updated"
+          }
+        }
+      },
+      "pollen_index_alder": {
+        "name": "Alder index",
+        "state": {
+          "very_low": "Very low",
+          "low": "Low",
+          "moderate": "Moderate",
+          "high": "High",
+          "very_high": "Very high",
+          "extremely_high": "Extremely high"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "concentration": {
+            "name": "Concentration (grains/m³)"
+          }
+        }
+      },
+      "pollen_index_alder_tomorrow": {
+        "name": "Alder index tomorrow",
+        "state": {
+          "very_low": "Very low",
+          "low": "Low",
+          "moderate": "Moderate",
+          "high": "High",
+          "very_high": "Very high",
+          "extremely_high": "Extremely high"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "concentration": {
+            "name": "Concentration (grains/m³)"
+          }
+        }
+      },
+      "pollen_index_birch": {
+        "name": "Birch index",
+        "state": {
+          "very_low": "Very low",
+          "low": "Low",
+          "moderate": "Moderate",
+          "high": "High",
+          "very_high": "Very high",
+          "extremely_high": "Extremely high"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "concentration": {
+            "name": "Concentration (grains/m³)"
+          }
+        }
+      },
+      "pollen_index_birch_tomorrow": {
+        "name": "Birch index tomorrow",
+        "state": {
+          "very_low": "Very low",
+          "low": "Low",
+          "moderate": "Moderate",
+          "high": "High",
+          "very_high": "Very high",
+          "extremely_high": "Extremely high"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "concentration": {
+            "name": "Concentration (grains/m³)"
+          }
+        }
+      },
+      "pollen_index_grass": {
+        "name": "Grass index",
+        "state": {
+          "very_low": "Very low",
+          "low": "Low",
+          "moderate": "Moderate",
+          "high": "High",
+          "very_high": "Very high",
+          "extremely_high": "Extremely high"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "concentration": {
+            "name": "Concentration (grains/m³)"
+          }
+        }
+      },
+      "pollen_index_grass_tomorrow": {
+        "name": "Grass index tomorrow",
+        "state": {
+          "very_low": "Very low",
+          "low": "Low",
+          "moderate": "Moderate",
+          "high": "High",
+          "very_high": "Very high",
+          "extremely_high": "Extremely high"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "concentration": {
+            "name": "Concentration (grains/m³)"
+          }
+        }
+      },
+      "pollen_index_mugwort": {
+        "name": "Mugwort index",
+        "state": {
+          "very_low": "Very low",
+          "low": "Low",
+          "moderate": "Moderate",
+          "high": "High",
+          "very_high": "Very high",
+          "extremely_high": "Extremely high"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "concentration": {
+            "name": "Concentration (grains/m³)"
+          }
+        }
+      },
+      "pollen_index_mugwort_tomorrow": {
+        "name": "Mugwort index tomorrow",
+        "state": {
+          "very_low": "Very low",
+          "low": "Low",
+          "moderate": "Moderate",
+          "high": "High",
+          "very_high": "Very high",
+          "extremely_high": "Extremely high"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "concentration": {
+            "name": "Concentration (grains/m³)"
+          }
+        }
+      },
+      "pollen_index_ragweed": {
+        "name": "Ragweed index",
+        "state": {
+          "very_low": "Very low",
+          "low": "Low",
+          "moderate": "Moderate",
+          "high": "High",
+          "very_high": "Very high",
+          "extremely_high": "Extremely high"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "concentration": {
+            "name": "Concentration (grains/m³)"
+          }
+        }
+      },
+      "pollen_index_ragweed_tomorrow": {
+        "name": "Ragweed index tomorrow",
+        "state": {
+          "very_low": "Very low",
+          "low": "Low",
+          "moderate": "Moderate",
+          "high": "High",
+          "very_high": "Very high",
+          "extremely_high": "Extremely high"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "concentration": {
+            "name": "Concentration (grains/m³)"
+          }
+        }
+      },
+      "pollen_index_olive": {
+        "name": "Olive index",
+        "state": {
+          "very_low": "Very low",
+          "low": "Low",
+          "moderate": "Moderate",
+          "high": "High",
+          "very_high": "Very high",
+          "extremely_high": "Extremely high"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "concentration": {
+            "name": "Concentration (grains/m³)"
+          }
+        }
+      },
+      "pollen_index_olive_tomorrow": {
+        "name": "Olive index tomorrow",
+        "state": {
+          "very_low": "Very low",
+          "low": "Low",
+          "moderate": "Moderate",
+          "high": "High",
+          "very_high": "Very high",
+          "extremely_high": "Extremely high"
+        },
+        "state_attributes": {
+          "value": {
+            "name": "Value"
+          },
+          "date": {
+            "name": "Day"
+          },
+          "concentration": {
+            "name": "Concentration (grains/m³)"
           }
         }
       }
