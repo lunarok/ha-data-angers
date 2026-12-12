@@ -8,7 +8,6 @@ from freezegun.api import FrozenDateTimeFactory
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
-    async_fire_time_changed,
 )
 
 from custom_components.data_angers.const import (
@@ -27,7 +26,7 @@ from custom_components.data_angers.diagnostics import (
 from homeassistant.config_entries import ConfigSubentryData
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResultType, UnknownHandler
+from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import (
     device_registry as dr,
     entity_registry as er,
@@ -71,7 +70,7 @@ async def _setup(
         unique_id=CAMELIAS.unique_id,
         title=CAMELIAS.label,
         data={CONF_ADDRESS: CAMELIAS.as_dict(), CONF_LOCATION_SOURCE: "map"},
-        options={CONF_MODULES: modules or ["transport"]},
+        options={CONF_MODULES: modules or []},
         subentries_data=[
             ConfigSubentryData(
                 data=stop,
@@ -206,13 +205,16 @@ async def test_reconfigure_lines(
     assert entry.subentries[subentry_id].data[CONF_LINES] == ["08_1"]
 
 
-async def test_no_stop_without_module(hass: HomeAssistant, portal: Portal) -> None:
-    """Stops can only be added once the transport module is enabled."""
+async def test_stop_without_module(
+    hass: HomeAssistant, portal: Portal, irigo: IrigoFeeds
+) -> None:
+    """Stops can be added whatever the modules ticked (no restart needed)."""
     entry = await _setup(hass, modules=["air"])
-    with pytest.raises(UnknownHandler):
-        await hass.config_entries.subentries.async_init(
-            (entry.entry_id, SUBENTRY_STOP), context={"source": "user"}
-        )
+    assert SUBENTRY_STOP in entry.supported_subentry_types
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_STOP), context={"source": "user"}
+    )
+    assert result["step_id"] == "user"
 
 
 # Entities ------------------------------------------------------------------
@@ -284,7 +286,7 @@ async def test_without_realtime(
     entry = await _setup(hass, ROUAIRIE)
     irigo.trip_updates = None
     freezer.tick(timedelta(seconds=61))
-    async_fire_time_changed(hass)
+    await entry.runtime_data.transport.async_refresh()
     await hass.async_block_till_done()
     stop = _state(hass, entry, "sensor", "Rouairie", "next_departure")
     assert stop.state != STATE_UNAVAILABLE
@@ -303,15 +305,14 @@ async def test_gtfs_cache(
     freezer: FrozenDateTimeFactory,
 ) -> None:
     """The GTFS file is downloaded once, then checked once a day."""
-    await _setup(hass, ROUAIRIE)
+    entry = await _setup(hass, ROUAIRIE)
+    coordinator = entry.runtime_data.transport
     assert irigo.gtfs_requests == [{"User-Agent": irigo.gtfs_requests[0]["User-Agent"]}]
     freezer.tick(timedelta(minutes=10))
-    async_fire_time_changed(hass)
-    await hass.async_block_till_done()
+    await coordinator.async_refresh()
     assert len(irigo.gtfs_requests) == 1
     freezer.tick(timedelta(hours=24))
-    async_fire_time_changed(hass)
-    await hass.async_block_till_done()
+    await coordinator.async_refresh()
     assert len(irigo.gtfs_requests) == 2
     assert irigo.gtfs_requests[1]["If-None-Match"] == IRIGO_ETAG
 

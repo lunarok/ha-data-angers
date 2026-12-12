@@ -66,7 +66,7 @@
           "modules": "Modules à activer"
         },
         "data_description": {
-          "modules": "Chaque module crée son propre appareil. Pour Transports Irigo, ajoutez ensuite vos arrêts avec « Ajouter un arrêt Irigo » sur l'intégration."
+          "modules": "Chaque module crée son propre appareil. Les arrêts Irigo s'ajoutent à part, avec « Ajouter un arrêt Irigo » dans le menu ⋮ du lieu."
         }
       },
       "atmo_data": {

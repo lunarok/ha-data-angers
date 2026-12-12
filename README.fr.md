@@ -9,7 +9,7 @@
 
 Une intégration Home Assistant qui rassemble les données publiques utiles au quotidien sur **Angers Loire Métropole** (29 communes), à partir du portail [data.angers.fr](https://data.angers.fr).
 
-**État : en développement.** La 0.4.0 ajoute les transports Irigo : prochains passages en temps réel à vos arrêts et perturbations.
+**État : en développement.** La 0.4.1 corrige le bouton Ajouter un arrêt Irigo, qui n'apparaissait qu'après un redémarrage.
 
 
 ## Fonctionnalités
@@ -155,10 +155,9 @@ actions:
 
 Le module Transports Irigo suit les arrêts de votre choix. Chaque arrêt est un **appareil à part** (« Irigo Ralliement »), indépendant du lieu : il n'est pas lié à l'adresse et vous pouvez en suivre autant que vous voulez.
 
-1. Cochez **Transports Irigo** dans les modules (à l'ajout ou dans **Configurer**).
-2. Sur la page de l'intégration, cliquez sur **Ajouter un arrêt Irigo**.
-3. Tapez une partie du nom de l'arrêt, ou laissez vide pour voir les 15 arrêts les plus proches de l'adresse, avec leurs lignes et la distance.
-4. Cochez les lignes et directions à suivre. Si tout est coché, les nouvelles lignes qui desserviront l'arrêt seront suivies aussi.
+1. Sur la page de l'intégration, ouvrez le menu ⋮ du lieu et cliquez sur **Ajouter un arrêt Irigo** (aucun module à cocher).
+2. Tapez une partie du nom de l'arrêt, ou laissez vide pour voir les 15 arrêts les plus proches de l'adresse, avec leurs lignes et la distance.
+3. Cochez les lignes et directions à suivre. Si tout est coché, les nouvelles lignes qui desserviront l'arrêt seront suivies aussi.
 
 Les lignes suivies se changent avec le bouton ⋮ de l'arrêt, puis **Reconfigurer**.
 

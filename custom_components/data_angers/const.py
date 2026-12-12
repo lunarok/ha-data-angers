@@ -44,6 +44,8 @@ SOURCE_MAP: Final = "map"
 
 # Modules. Only the ones already implemented are offered in the config flow.
 MODULE_WASTE: Final = "waste"
+# Irigo stops are subentries, added with their own button: no checkbox.
+# The value stays for entries created with 0.4.0.
 MODULE_TRANSPORT: Final = "transport"
 MODULE_AIR: Final = "air"
 MODULE_PARKING: Final = "parking"
@@ -59,7 +61,6 @@ AVAILABLE_MODULES: Final = [
     MODULE_AIR,
     MODULE_EPISODES,
     MODULE_POLLEN,
-    MODULE_TRANSPORT,
 ]
 # Modules that need an Atmo Data account.
 ATMO_DATA_MODULES: Final = [MODULE_EPISODES, MODULE_POLLEN]
