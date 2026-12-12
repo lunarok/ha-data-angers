@@ -118,9 +118,10 @@
       "step": {
         "user": {
           "title": "Ajouter un équipement",
-          "description": "Que voulez-vous suivre à {address} ? Déchets, qualité de l'air et pollen n'existent qu'une fois par lieu ; on peut suivre autant d'arrêts Irigo et de parkings que voulu.",
+          "description": "Que voulez-vous suivre à {address} ? Déchets, points d'apport, qualité de l'air et pollen existent une fois par lieu ; vous pouvez suivre autant d'arrêts Irigo, de parkings et de zones de travaux que voulu.",
           "menu_options": {
             "waste": "Déchets : collectes et déchèterie",
+            "dropoff": "Points d'apport : verre, tri, textile… et où jeter un déchet",
             "air": "Qualité de l'air et épisodes de pollution",
             "pollen": "Pollen : indice et pollinarium d'Angers",
             "stop": "Arrêt Irigo (bus, tram)",
@@ -136,6 +137,10 @@
           "data_description": {
             "recycling_centre": "La plus proche de l'adresse, ou une déchèterie précise d'Angers Loire Métropole."
           }
+        },
+        "dropoff": {
+          "title": "Points d'apport",
+          "description": "Bornes les plus proches de {address} : verre, emballages, ordures ménagères, biodéchets et textile (Angers Loire Métropole). Les distances sont à vol d'oiseau. L'appareil donne aussi la borne la plus proche dans les réponses de l'action « Où jeter un déchet ? »."
         },
         "air": {
           "title": "Qualité de l'air",
@@ -243,6 +248,7 @@
     "modules": {
       "options": {
         "waste": "Collecte des déchets et déchèteries",
+        "dropoff": "Points d'apport (verre, tri, textile…)",
         "air": "Qualité de l'air (Air Pays de la Loire)",
         "episodes": "Épisodes de pollution : procédures d'information et d'alerte du préfet (compte Atmo Data gratuit)",
         "pollen": "Pollen : indice par commune et pollinarium d'Angers (compte Atmo Data gratuit)",
@@ -261,6 +267,9 @@
   "device": {
     "waste": {
       "name": "Déchets"
+    },
+    "dropoff": {
+      "name": "Points d'apport"
     },
     "air": {
       "name": "Qualité de l'air"
@@ -1271,6 +1280,21 @@
       },
       "works_upcoming": {
         "name": "Chantiers à venir (7 jours)"
+      },
+      "dropoff_glass": {
+        "name": "Borne à verre la plus proche"
+      },
+      "dropoff_recycling": {
+        "name": "Borne de tri la plus proche"
+      },
+      "dropoff_household": {
+        "name": "Borne à ordures ménagères la plus proche"
+      },
+      "dropoff_biowaste": {
+        "name": "Borne à biodéchets la plus proche"
+      },
+      "dropoff_textile": {
+        "name": "Borne textile la plus proche"
       }
     }
   },
@@ -1278,6 +1302,34 @@
     "stop_not_found": {
       "title": "Arrêt Irigo « {stop} » introuvable",
       "description": "L'arrêt « {stop} » n'existe plus dans les horaires publiés par Irigo (changement de réseau ou d'horaires). Supprimez-le dans Data Angers puis ajoutez l'arrêt qui le remplace."
+    }
+  },
+  "services": {
+    "where_to_dispose": {
+      "name": "Où jeter un déchet ?",
+      "description": "Cherche dans le guide du tri d'Angers Loire Métropole : où va un déchet, ce qu'il devient et comment l'éviter. Avec un lieu, la réponse ajoute le point d'apport le plus proche et la déchèterie.",
+      "fields": {
+        "query": {
+          "name": "Déchet",
+          "description": "Mot(s) du déchet (« bouteille », « pile », « carton pizza »)."
+        },
+        "config_entry_id": {
+          "name": "Lieu",
+          "description": "Lieu Data Angers dont les points d'apport et la déchèterie sont ajoutés."
+        },
+        "limit": {
+          "name": "Résultats",
+          "description": "Nombre maximal de déchets renvoyés."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_place": {
+      "message": "Le lieu {entry} n'est pas un lieu Data Angers."
+    },
+    "sorting_guide_error": {
+      "message": "Le guide du tri de data.angers.fr n'a pas pu être lu. Réessayez plus tard."
     }
   }
 }

@@ -9,7 +9,7 @@
 
 A Home Assistant integration that brings together the everyday public data of **Angers Loire Métropole** (29 communes), from the open data portal [data.angers.fr](https://data.angers.fr).
 
-**Status: under development.** 0.7.0 adds the roadworks of the City of Angers near a place or a zone, and their card. 0.6.0 added the car parks (free spaces in real time) and their card. 0.5.1 added the Irigo stop card. 0.5.0 replaced the module checkboxes with a single **Add device** button: waste, air quality, pollen or Irigo stop. Existing places are converted automatically, entities keep their IDs.
+**Status: stable (1.0).** Waste, drop-off points and "where to dispose of it?", air quality, pollution episodes, pollen, Irigo stops, car parks and roadworks, each with its dashboard card, in French and English. See the [release notes](https://github.com/lunarok/ha-data-angers/releases) for what changed since 0.1.
 
 
 ## Features
@@ -18,6 +18,8 @@ A Home Assistant integration that brings together the everyday public data of **
 |---|---|---|
 | Location | 0.1 | Your address, from a Home Assistant zone, a typed address or a point on the map. Places outside Angers Loire Métropole are refused. |
 | Waste | 0.2 | Next collection per category, "today" and "tomorrow" sensors, a collection calendar, the nearest recycling centre (open or closed). |
+| Drop-off points | 1.0 | Closest glass, recycling, household waste, food waste and textile bins in the street, with their distance. |
+| Where to dispose of it? | 1.0 | An action that searches the sorting guide of the metropolis (where a waste goes, what it becomes), with the closest bin; a search box in the drop-off card. |
 | Air quality | 0.3 | Air quality index and sub-indices of your commune, today and tomorrow. |
 | Pollution episodes | 0.3.4 | Prefectoral information and alert procedures of your department, today and tomorrow (free Atmo Data account). |
 | Pollen | 0.3 | Pollen index of your commune and level of 6 pollens (free Atmo Data account), species emitting at the Angers pollinarium. |
@@ -28,9 +30,9 @@ A Home Assistant integration that brings together the everyday public data of **
 | Air quality and Pollen cards | 0.3.5 | Lovelace cards shipped with the integration, one per device: air quality and pollution episodes; pollen and pollinarium. |
 | Waste card | 0.3.6 | Next collection of each bin, then the following ones, and the recycling centre (open or closed, today's hours). |
 | Irigo card | 0.5.1 | Next departures of a stop by line, in the line colours, real time and disruptions. |
-| Other dashboard cards | later | Each new type of device comes with its card. |
+| Drop-off points card | 1.0 | Closest bin of each type, and the "Where to dispose of it?" search. |
 
-Waste, Air quality and Pollen are devices of the same place. Irigo stops, car parks and roadworks are other types of devices, as many as you like.
+Waste, Drop-off points, Air quality and Pollen are devices of the same place. Irigo stops, car parks and roadworks are other types of devices, as many as you like.
 
 ## Installation
 
@@ -61,13 +63,13 @@ Requires Home Assistant **2026.3** or later.
 
    For a zone or a point, the closest address (within 100 m) of the metropolitan address register is used.
 2. **Confirm** the address found.
-3. **Choose the first devices** of the place (waste, air quality, pollution episodes, pollen). Each one makes no request when it is not there.
+3. **Choose the first devices** of the place (waste, drop-off points, air quality, pollution episodes, pollen). Each one makes no request when it is not there.
 
 The address is stored once and is never recalculated on its own: moving the zone later changes nothing. To change it, use **Reconfigure** on the integration.
 
 ### Devices of a place
 
-On the integration page, the **Add device** button of the place opens a menu: **Waste**, **Air quality**, **Pollen** (once per place), **Irigo stop**, **Car park** and **Roadworks** (as many as you like). The settings of a device (recycling centre, pollution episodes, pollen species, lines of a stop, zone and radius of roadworks) are changed with its ⋮ button, then **Reconfigure**. Deleting a device removes its entities.
+On the integration page, the **Add device** button of the place opens a menu: **Waste**, **Drop-off points**, **Air quality**, **Pollen** (once per place), **Irigo stop**, **Car park** and **Roadworks** (as many as you like). The settings of a device (recycling centre, pollution episodes, pollen species, lines of a stop, zone and radius of roadworks) are changed with its ⋮ button, then **Reconfigure**. Deleting a device removes its entities.
 
 Places created before 0.5.0 are converted when Home Assistant starts: each ticked module becomes a device with the same settings, and entities keep their IDs and history.
 
@@ -103,6 +105,29 @@ actions:
     data:
       message: "Put the recycling bin out tonight."
 ```
+
+## Drop-off points and "Where to dispose of it?"
+
+The **Drop-off points** device (once per place, nothing to set) gives the closest bins in the street, from the data of Angers Loire Métropole:
+
+| Entity | What it shows |
+|---|---|
+| Nearest glass bin, Nearest recycling bin, Nearest household waste bin, Nearest food waste bin, Nearest textile bin | Distance to the closest bin of that type, in metres, as the crow flies. Attributes: address, commune, position, and the 5 closest bins (address, commune, distance, position), to show them on a map. |
+
+- 1,025 sites for glass, recycling, household waste and food waste (updated every day by the metropolis), and 122 textile bins. Refreshed once a day.
+- Addresses are published in capitals without accents ("RUE DU PRIEURE"): they are shown as "Rue du Prieure".
+
+**Action `data_angers.where_to_dispose`** ("Où jeter un déchet ?"): it searches the sorting guide of the metropolis (173 kinds of waste) and returns, for each match, where it goes, what it becomes and how to avoid it. The words are in French; accents and plurals do not matter ("bouteilles", "oeuf", "carton pizza"). With a place (`config_entry_id`), each answer adds the closest drop-off bin where it can go and, when it goes to the recycling centre, the one of the Waste device.
+
+```yaml
+action: data_angers.where_to_dispose
+data:
+  query: bouteille en verre
+  config_entry_id: <the place>
+response_variable: answer
+```
+
+Answer: `items`, each with `product`, `category`, `destination` (text of the guide, in French), `destinations` (keys: `recycling`, `glass`, `biowaste`, `compost`, `household`, `recycling_centre`, `shops`, `associations`, `pharmacy`, `optician`, `firewood`, `garage`, `specialist`, `textile`), `future`, `tip`, `nearest` (type, address, commune, distance, position) and `recycling_centre`. The guide is read once a day.
 
 ## Air quality module
 
@@ -272,6 +297,7 @@ The integration ships one dashboard card per type of device, loaded automaticall
 - **Data Angers — Air quality**: index today and tomorrow in its official colour, each pollutant on a 6-level bar, and a banner when a pollution episode (information or alert) is announced.
 - **Data Angers — Pollen**: index today and tomorrow, each pollen on a 6-level bar with its concentration, the pollen alert, and the species emitting at the Angers pollinarium.
 - **Data Angers — Car parks** (choose one or more car parks): free spaces in large type, coloured by occupancy (green, orange from 70 %, red from 90 % or when full), with a bar of the occupancy and the capacity.
+- **Data Angers — Drop-off points**: the closest bin of each type with its address and distance, and a **Where to dispose of it?** search box that calls the action above and shows where each waste goes and the closest bin.
 - **Data Angers — Roadworks** (choose the Roadworks device): the works in progress, closest first, with an icon and colour for their impact on traffic (grey normal, orange slow, red closed or diverted), their address, end date and distance, a tag for the tramway and events; then the works of the next 7 days.
 - **Data Angers — Irigo stop** (choose the stop rather than the place): one row per line and direction in the line colours, with its next 3 departures ("3 min" within the hour, else the time), the delay or advance and a real-time mark; or, unticking **Group by line and direction**, the next departures of all lines in order. A banner shows each disruption in force (lines, end, link to the detour map).
 
@@ -299,6 +325,12 @@ show_capacity: true    # occupancy bar and capacity
 ```
 
 ```yaml
+type: custom:data-angers-dropoff-card
+entry: <the place, chosen in the visual editor>
+show_search: true      # the "Where to dispose of it?" search box
+```
+
+```yaml
 type: custom:data-angers-works-card
 device: <the Roadworks device, chosen in the visual editor>
 show_upcoming: true    # works of the next 7 days
@@ -309,7 +341,7 @@ After an update, reload the page (Ctrl+F5) if a card does not change.
 
 ## Data and licences
 
-- Data: Angers Loire Métropole and the City of Angers, published on [data.angers.fr](https://data.angers.fr) under the [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Air quality: Air Pays de la Loire. Pollen index: "Source : Atmo France / AASQA" (Air Pays de la Loire), via Atmo Data, under the [ODbL](https://opendatacommons.org/licenses/odbl/). Pollinarium sentinelle of Angers: Air Pays de la Loire, under the ODbL. Irigo timetable and real time: Angers Loire Métropole / Irigo (RATP Dev), through the dataset `angers-loire-metropole-horaires-reseau-irigo-gtfs-rt`. Car parks: free spaces by ALTER (`parking-angers`, under the ODbL), descriptions by the City of Angers (`angers_stationnement`). Roadworks: City of Angers, Info Travaux (`info-travaux`, under the ODbL).
+- Data: Angers Loire Métropole and the City of Angers, published on [data.angers.fr](https://data.angers.fr) under the [Licence Ouverte / Etalab](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Air quality: Air Pays de la Loire. Pollen index: "Source : Atmo France / AASQA" (Air Pays de la Loire), via Atmo Data, under the [ODbL](https://opendatacommons.org/licenses/odbl/). Pollinarium sentinelle of Angers: Air Pays de la Loire, under the ODbL. Irigo timetable and real time: Angers Loire Métropole / Irigo (RATP Dev), through the dataset `angers-loire-metropole-horaires-reseau-irigo-gtfs-rt`. Car parks: free spaces by ALTER (`parking-angers`, under the ODbL), descriptions by the City of Angers (`angers_stationnement`). Roadworks: City of Angers, Info Travaux (`info-travaux`, under the ODbL). Drop-off points and sorting guide: Angers Loire Métropole (`point-apport-volontaire-dechets`, `points-dapport-volontaire-textile`, `nomenclature-des-dechets`, under the ODbL).
 - This integration is **not** an official product of Angers Loire Métropole.
 - Code: [GPL-3.0](LICENSE). Icon and logo: original artwork of this project, under the same licence (sources in [`docs/brand`](docs/brand)).
 

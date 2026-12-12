@@ -26,6 +26,7 @@ from .const import (
     KIND_POLLEN,
     KIND_WASTE,
     MODULE_AIR,
+    MODULE_DROPOFF,
     MODULE_EPISODES,
     MODULE_PARKING,
     MODULE_POLLEN,
@@ -47,8 +48,10 @@ from .devices import (
     entry_modules,
     subentry_settings,
 )
+from .dropoff import DropoffCoordinator
 from .migration import async_rename_entities
 from .parking import ParkingCoordinator
+from .services import async_setup_services
 from .transport import TransportCoordinator
 from .works import WorksCoordinator
 
@@ -60,6 +63,7 @@ MODULE_PLATFORMS: dict[str, list[Platform]] = {
     MODULE_TRANSPORT: [Platform.BINARY_SENSOR, Platform.SENSOR],
     MODULE_PARKING: [Platform.BINARY_SENSOR, Platform.SENSOR],
     MODULE_WORKS: [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR],
+    MODULE_DROPOFF: [Platform.SENSOR],
 }
 
 
@@ -81,6 +85,7 @@ class DataAngersData:
     transport: TransportCoordinator | None = None
     parking: ParkingCoordinator | None = None
     works: WorksCoordinator | None = None
+    dropoff: DropoffCoordinator | None = None
 
 
 type DataAngersConfigEntry = ConfigEntry[DataAngersData]
@@ -106,6 +111,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         for card in CARDS:
             # The version makes browsers load the card again after an update.
             add_extra_js_url(hass, f"{CARDS_URL}/{card}?v={integration.version}")
+    async_setup_services(hass)
     return True
 
 
@@ -170,6 +176,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: DataAngersConfigEntry) -
             hass, entry, client, address.latitude, address.longitude
         )
         await data.works.async_config_entry_first_refresh()
+    if MODULE_DROPOFF in data.modules:
+        data.dropoff = DropoffCoordinator(
+            hass, entry, client, address.latitude, address.longitude
+        )
+        await data.dropoff.async_config_entry_first_refresh()
     if MODULE_PARKING in data.modules:
         data.parking = ParkingCoordinator(hass, entry, client)
         await data.parking.async_config_entry_first_refresh()

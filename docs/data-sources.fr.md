@@ -184,3 +184,28 @@ réduits aux lignes 8 et C.
   place du Ralliement, aucun à moins de 2 km du square des Camélias à
   Beaucouzé (d'où la possibilité de suivre une zone Home Assistant).
 - Le jeu change dans la journée : l'intégration le relit toutes les heures.
+
+## Points d'apport et guide du tri (1.0)
+
+- `point-apport-volontaire-dechets` (Angers Loire Métropole, ODbL, mis à jour
+  chaque jour) : 1 025 sites dans 29 communes (614 à Angers). Une ligne par
+  site avec `adresse`, `nom_commune`, `point_geo_pav` et une colonne de code
+  par flux : `verre` (683 sites), `tri` (493), `ordures_menageres` (458) et
+  `bio_dechets` (313). Un flux absent est la **chaîne** `"<null>"`, pas un
+  null : l'intégration filtre sur `<colonne> is not null and <colonne> !=
+  "<null>"`. Adresses en majuscules sans accents. `order_by=distance(
+  point_geo_pav, geom'POINT(lon lat)')` renvoie les plus proches d'abord.
+- `points-dapport-volontaire-textile` (ODbL) : 122 bornes textile, `adresse`,
+  `nom_com`, `collecteur`, `geo_point_2d` ; le `date_maj` des lignes est de
+  2023, le jeu lui-même a été modifié le 9/12/2026.
+- `nomenclature-des-dechets` (ODbL) : 199 lignes, 173 sans les doublons.
+  `produits`, `typologie_des_dechets` (13 catégories),
+  `qu_est_ce_que_j_en_fais` (texte libre des destinations, séparées par des
+  virgules, par ex. `composteur , tri (sac , bac , point d'apport
+  volontaire)`), `qu_est_ce_que_j_en_fais_tri_a_proximite` (codes `TAP01` tri,
+  `TAP02` ordures ménagères, `TAP03` verre, `TAP04` déchèterie, `TAP07`
+  pharmacie, `TAP08` grande distribution, `TAP09` composteur, `TAP10`
+  associations, `TAP11` bois de chauffage, `TAP12` garagiste, `TAP14`
+  entreprise spécialisée ; les bornes à biodéchets n'ont pas de code, seulement
+  le texte), `que_va_t_il_devenir`, `comment_eviter_de_le_produire`.
+  L'intégration lit les destinations dans le texte, qui est complet.

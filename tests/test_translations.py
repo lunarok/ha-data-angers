@@ -82,6 +82,7 @@ def test_device_flow_labels(lang: str) -> None:
         assert error in strings["error"], error
     assert set(strings["step"]["user"]["menu_options"]) == {
         "waste",
+        "dropoff",
         "air",
         "pollen",
         "stop",

@@ -104,6 +104,12 @@ async def async_get_config_entry_diagnostics(
         "transport": _transport(data),
         "parking": _parking(data),
         "works": _works(data),
+        # Number of points found per type (no position: the place is a home).
+        "dropoff": (
+            {kind: len(points) for kind, points in data.dropoff.data.items()}
+            if data.dropoff and data.dropoff.data
+            else None
+        ),
         "recycling_centre": (
             data.recycling.data.centre.name
             if data.recycling and data.recycling.data

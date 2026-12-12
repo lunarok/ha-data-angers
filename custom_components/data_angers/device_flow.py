@@ -52,6 +52,7 @@ from .const import (
     CONF_STOP_NAME,
     DEFAULT_WORKS_RADIUS,
     KIND_AIR,
+    KIND_DROPOFF,
     KIND_PARKING,
     KIND_POLLEN,
     KIND_STOP,
@@ -142,7 +143,7 @@ class DeviceFlow(ConfigSubentryFlow):
             return await self.async_step_air()
         if kind == KIND_POLLEN:
             return await self.async_step_pollen()
-        if kind == KIND_PARKING:
+        if kind in (KIND_PARKING, KIND_DROPOFF):
             return self.async_abort(reason="no_settings")
         if kind == KIND_WORKS:
             return await self.async_step_works()
@@ -247,6 +248,19 @@ class DeviceFlow(ConfigSubentryFlow):
         )
 
     # Air quality -------------------------------------------------------------
+
+    async def async_step_dropoff(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Drop-off points near the address: nothing to set."""
+        if user_input is not None:
+            return self._finish(KIND_DROPOFF, {})
+        address = Address.from_dict(self._get_entry().data[CONF_ADDRESS])
+        return self.async_show_form(
+            step_id="dropoff",
+            data_schema=vol.Schema({}),
+            description_placeholders={"address": address.label},
+        )
 
     async def async_step_air(
         self, user_input: dict[str, Any] | None = None

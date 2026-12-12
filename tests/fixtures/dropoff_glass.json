@@ -1,0 +1,50 @@
+{
+ "total_count": 683,
+ "results": [
+  {
+   "adresse": "RUE DU PRIEURE",
+   "nom_commune": "BEAUCOUZE",
+   "verre": "3001 | 3004",
+   "point_geo_pav": {
+    "lon": -0.634171,
+    "lat": 47.473525
+   }
+  },
+  {
+   "adresse": "CHEMIN DE LA HOUSSAYE",
+   "nom_commune": "BEAUCOUZE",
+   "verre": "3006",
+   "point_geo_pav": {
+    "lon": -0.640457,
+    "lat": 47.475731
+   }
+  },
+  {
+   "adresse": "RUE DU GRAND PIN",
+   "nom_commune": "BEAUCOUZE",
+   "verre": "3003",
+   "point_geo_pav": {
+    "lon": -0.633457,
+    "lat": 47.472348
+   }
+  },
+  {
+   "adresse": "73 RUE RENE DUMONT",
+   "nom_commune": "BEAUCOUZE",
+   "verre": "3015",
+   "point_geo_pav": {
+    "lon": -0.639267,
+    "lat": 47.47837
+   }
+  },
+  {
+   "adresse": "RUE DU BOURG DE PAILLE",
+   "nom_commune": "BEAUCOUZE",
+   "verre": "3005",
+   "point_geo_pav": {
+    "lon": -0.630057,
+    "lat": 47.474487
+   }
+  }
+ ]
+}

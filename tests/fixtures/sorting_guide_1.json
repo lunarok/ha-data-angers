@@ -1,0 +1,805 @@
+{
+ "total_count": 199,
+ "results": [
+  {
+   "typologie_des_dechets": "Bois",
+   "produits": "Boîte de camembert en bois",
+   "qu_est_ce_que_j_en_fais": "ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre déchet ne peut pas être recyclé, ni réemployé. Il sera néanmoins valorisé sous forme d’énergie.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Bois",
+   "produits": "Palette",
+   "qu_est_ce_que_j_en_fais": "bois de chauffage , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP11, TAP04",
+   "que_va_t_il_devenir": "Le bois brut peut encore vous faire passer de bons moments devant la cheminée ou se rendre utile en alimentant votre poêle à bois. Si vous n’avez pas l’équipement nécessaire, la déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "Privilégiez le réemploi et le don"
+  },
+  {
+   "typologie_des_dechets": "Bois",
+   "produits": "Cagette, cageot",
+   "qu_est_ce_que_j_en_fais": "bois de chauffage , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP11, TAP04",
+   "que_va_t_il_devenir": "Le bois brut peut encore vous faire passer de bons moments devant la cheminée ou se rendre utile en alimentant votre poêle à bois. Si vous n’avez pas l’équipement nécessaire, la déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "Privilégiez le réemploi et le don"
+  },
+  {
+   "typologie_des_dechets": "Déchets Dangereux",
+   "produits": "Peinture, vernis",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "Achetez ce produit seulement si vous en avez vraiment l'usage et vérifiez qu'il n'existe pas un produit équivalent moins nocif. Veillez à choisir des produits portant un logo environnemental. Certains vous garantissent une gestion optimisée des déchets générés lors de la production. Privilégiez les peintures acryliques ou des peintures minérales ne contenant pas de solvants organiques, leur impact sur l'environnement est moindre. N'achetez que la quantité nécessaire. Lisez bien la notice d'utilisation et utilisez le produit sans dépasser la dose préconisée. Veuillez à bien l'utiliser jusqu'au bout."
+  },
+  {
+   "typologie_des_dechets": "Déchets de cuisine",
+   "produits": "Sachet de thé",
+   "qu_est_ce_que_j_en_fais": "ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre déchet ne peut pas être recyclé, ni réemployé. Il sera néanmoins valorisé sous forme d’énergie.",
+   "comment_eviter_de_le_produire": "Privilégiez l'achat en vrac, les sachets réutilisables et pensez à composter. Beaucoup de résidus alimentaires peuvent être valorisés par compostage : épluchures, coquilles d'oeufs, marc de café, filtres en papier, pain, laitages, croûtes de fromages, fanes de légumes, fruits et légumes abîmés, etc. Faire votre compost vous permettra d'obtenir un amendement naturel pour votre jardin ou vos plantes en pots."
+  },
+  {
+   "typologie_des_dechets": "Déchets de cuisine",
+   "produits": "Filtre à café",
+   "qu_est_ce_que_j_en_fais": "composteur , ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP09, TAP02",
+   "que_va_t_il_devenir": "Votre déchet est biodégradable : sa décomposition peut servir à produire un amendement très utile pour le jardin. Si vous ne le mettez pas dans votre composteur, vous pouvez le déposer dans le bac/sac noir avec vos ordures ménagères.",
+   "comment_eviter_de_le_produire": "Privilégiez l'achat en vrac et pensez à composter. Beaucoup de résidus alimentaires peuvent être valorisés par compostage : épluchures, coquilles d'oeufs, marc de café, filtres en papier, pain, laitages, croûtes de fromages, fanes de légumes, fruits et légumes abîmés, etc. Faire votre compost vous permettra d'obtenir un amendement naturel pour votre jardin ou vos plantes en pots."
+  },
+  {
+   "typologie_des_dechets": "Déchets du Bâtiment",
+   "produits": "Tuile, Ardoise",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "S'il reste  des surplus, penser à les donner. En amont, bien estimer les quantités nécessaires."
+  },
+  {
+   "typologie_des_dechets": "Déchets du Bâtiment",
+   "produits": "Papier peint - tapisserie",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "S'il reste  des surplus, penser à les donner. En amont, bien estimer les quantités nécessaires."
+  },
+  {
+   "typologie_des_dechets": "Déchets du Bâtiment",
+   "produits": "Amiante",
+   "qu_est_ce_que_j_en_fais": "RV avec une entreprise spécialisée",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP14",
+   "que_va_t_il_devenir": "Une fois prise en charge par des sociétés agréées,  l'amiante sera conditionnée puis stockée dans des centres règlementés. \nPlus d'informations sur la page déchèteries du site internet d'Angers Loire Métropole.",
+   "comment_eviter_de_le_produire": "L'utilisation d'amiante est interdite en France depuis le 1er janvier 1997. Toutefois, un nombre important de produits anciens sont encore en place. Les interventions sur ces produits, leur dépose, leur transport et leur traitement peuvent être source d'exposition aux fibres d'amiante."
+  },
+  {
+   "typologie_des_dechets": "Déchets Electriques et électroniques",
+   "produits": "Barbecue électrique",
+   "qu_est_ce_que_j_en_fais": "associations , magasins de la grande distribution , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP10, TAP08, TAP04",
+   "que_va_t_il_devenir": "Votre équipement peut encore faire des heureux… Certaines associations, comme Emmaüs, Envie, seraient ravies de l’accueillir. Sinon, beaucoup d’éléments sont recyclables ; n’hésitez pas à le rapporter au magasin ou à la déchèterie.",
+   "comment_eviter_de_le_produire": "Assurez-vous à l'achat de votre équipement qu'il bénéficie d'une bonne garantie réparation et entretenez-le régulièrement afin de prolonger sa vie. Enfin, s'il peut encore servir, donnez-lui une deuxième vie en le donnant aux associations et structures de réemploi."
+  },
+  {
+   "typologie_des_dechets": "Déchets Electriques et électroniques",
+   "produits": "Téléphone fixe, mobile, smartphone ou tablette",
+   "qu_est_ce_que_j_en_fais": "associations , magasins de la grande distribution , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP10, TAP08, TAP04",
+   "que_va_t_il_devenir": "Votre équipement peut encore faire des heureux… Certaines associations, comme Emmaüs, Envie, seraient ravies de l’accueillir. Sinon, beaucoup d’éléments sont recyclables ; n’hésitez pas à le rapporter au magasin ou à la déchèterie.",
+   "comment_eviter_de_le_produire": "Assurez-vous à l'achat de votre équipement qu'il bénéficie d'une bonne garantie réparation et entretenez-le régulièrement afin de prolonger sa vie. Enfin, s'il peut encore servir, donnez-lui une deuxième vie en le donnant aux associations et structures de réemploi."
+  },
+  {
+   "typologie_des_dechets": "Déchets Electriques et électroniques",
+   "produits": "Jouet électrique ou électronique (Voiture télécommandée, peluche interactive,…)",
+   "qu_est_ce_que_j_en_fais": "associations , magasins de la grande distribution , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP10, TAP08, TAP04",
+   "que_va_t_il_devenir": "Votre équipement peut encore faire des heureux… Certaines associations, comme Emmaüs, Envie, seraient ravies de l’accueillir. Sinon, beaucoup d’éléments sont recyclables ; n’hésitez pas à le rapporter au magasin ou à la déchèterie.",
+   "comment_eviter_de_le_produire": "Assurez-vous à l'achat de votre équipement qu'il bénéficie d'une bonne garantie réparation et entretenez-le régulièrement afin de prolonger sa vie. Enfin, s'il peut encore servir, donnez-lui une deuxième vie en le donnant aux associations et structures de réemploi."
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Ampoule de médicament",
+   "qu_est_ce_que_j_en_fais": "tri (conteneur verre)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP03",
+   "que_va_t_il_devenir": "Bonne nouvelle, le verre est recyclable à 100% et à l’infini ! Une fois trié, votre déchet pourra être fondu et servira à fabriquer de nouvelles bouteilles ou pots en verre.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Panneau photovoltaïque",
+   "qu_est_ce_que_j_en_fais": "RV avec une entreprise spécialisée",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP14",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. \nPlus d'informations sur la page déchèteries du site internet d'Angers Loire métropole.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Pneu de voiture / moto / scooter",
+   "qu_est_ce_que_j_en_fais": "garagiste , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP12, TAP04",
+   "que_va_t_il_devenir": "Votre déchet contient certaines substances polluantes qui doivent être maniées avec précaution, afin de ne pas nuire à l’environnement. Le point de vente ou la déchèterie pourront l'orienter vers la filière appropriée.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Vaisselle cassée",
+   "qu_est_ce_que_j_en_fais": "ordures ménagères , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02, TAP04",
+   "que_va_t_il_devenir": "Votre déchet ne peut pas être recyclé, ni réemployé. Il sera néanmoins valorisé sous forme d’énergie.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Jouet",
+   "qu_est_ce_que_j_en_fais": "associations , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP10, TAP04",
+   "que_va_t_il_devenir": "Plusieurs associations locales (Emmaüs, Ressourceries les Biscottes…) peuvent le récupérer pour le transmettre à ceux qui en ont besoin. S’il est vraiment inutilisable, apportez-le à la déchèterie.",
+   "comment_eviter_de_le_produire": "S'il peut encore servir, donnez-lui une deuxième vie en le donnant aux associations et structures de réemploi."
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Lingette",
+   "qu_est_ce_que_j_en_fais": "ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre déchet ne peut pas être recyclé, ni réemployé. Il sera néanmoins valorisé sous forme d’énergie.",
+   "comment_eviter_de_le_produire": "Selon l'usage de la lingette, il peut s'avérer à la fois écologique et économique de la remplacer par des produits traditionnels (gants de toilettes, serpillères, chiffons humidifié...). Dans le cas des lingettes cosmétiques, veillez à choisir des produits portant un logo environnemental qui atteste que le produit intègre des composants naturels et issus de l'agriculture biologique. Certains garantissent également une gestion optimisée des déchets lors de la production."
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Radiographie médicales",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Métaux",
+   "produits": "Cartouche de protoxyde d'azote (syphon cuisine)",
+   "qu_est_ce_que_j_en_fais": "magasins de la grande distribution",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP08",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. Le point de vente pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Métaux",
+   "produits": "Vélo",
+   "qu_est_ce_que_j_en_fais": "associations , magasins de la grande distribution , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP10, TAP08, TAP04",
+   "que_va_t_il_devenir": "Votre équipement peut encore faire des heureux… Certaines associations, comme Emmaüs, Envie, seraient ravies de l’accueillir. Sinon, beaucoup d’éléments sont recyclables ; n’hésitez pas à le rapporter au magasin ou à la déchèterie.",
+   "comment_eviter_de_le_produire": "Assurez-vous à l'achat de votre équipement qu'il bénéficie d'une bonne garantie réparation et entretenez-le régulièrement afin de prolonger sa vie. Enfin, s'il peut encore servir, donnez-lui une deuxième vie en le donnant aux associations et structures de réemploi."
+  },
+  {
+   "typologie_des_dechets": "Métaux",
+   "produits": "Outil Manuel de Bricolage ou de Jardinage",
+   "qu_est_ce_que_j_en_fais": "associations , magasins de la grande distribution , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP10, TAP08, TAP04",
+   "que_va_t_il_devenir": "Votre équipement peut encore faire des heureux… Certaines associations, comme Emmaüs, Envie, seraient ravies de l’accueillir. Sinon, beaucoup d’éléments sont recyclables ; n’hésitez pas à le rapporter au magasin ou à la déchèterie.",
+   "comment_eviter_de_le_produire": "Assurez-vous à l'achat de votre équipement qu'il bénéficie d'une bonne garantie réparation et entretenez-le régulièrement afin de prolonger sa vie. Enfin, s'il peut encore servir, donnez-lui une deuxième vie en le donnant aux associations et structures de réemploi."
+  },
+  {
+   "typologie_des_dechets": "Métaux",
+   "produits": "Bouteille de Sirop, Bidon",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera fondu et servira à fabriquer des pièces en acier (chariots, pièces auto…) ou des emballages (boîtes de conserve).",
+   "comment_eviter_de_le_produire": "Privilégiez l'achat en vrac. Sinon, préférez les produits en grand conditionnement mais restant adaptés à votre consommation pour éviter le gaspillage. Ils vous permettront de produire moins de déchets mais également de réaliser des économies."
+  },
+  {
+   "typologie_des_dechets": "Métaux",
+   "produits": "Capsule de café, thé",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera fondu et servira à fabriquer des pièces en aluminium (outils, pièces auto…) ou des emballages (canettes).",
+   "comment_eviter_de_le_produire": "Il existe des capsules réutilisables/rechargeables, que vous remplissez vous-même du café ou du thé de votre choix. Sinon, évitez les produits vendus dans des emballages individuels ou en mini-doses. Préférez-leur les produits en grand conditionnement mais restant adaptés à votre consommation pour éviter le gaspillage. Vous produirez moins de déchets et vous ferez en plus des économies."
+  },
+  {
+   "typologie_des_dechets": "Métaux",
+   "produits": "Papier aluminium",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera fondu et servira à fabriquer des pièces en aluminium (outils, pièces auto…) ou des emballages (canettes).",
+   "comment_eviter_de_le_produire": "Conservez les aliments dans des boites hermetiques réutilisables. Au four, si possible, privilégiez la cuisson dans un plat adapté."
+  },
+  {
+   "typologie_des_dechets": "Papiers-Cartons",
+   "produits": "Publicité, prospectus",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera converti en pâte à papier et servira à la fabrication de cartons ondulés ou de papier journal.",
+   "comment_eviter_de_le_produire": "Apposez un autocollant stop pub sur votre boite aux lettres."
+  },
+  {
+   "typologie_des_dechets": "Papiers-Cartons",
+   "produits": "Brique alimentaire (lait, crème, jus de fruits...)",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera converti en pâte à papier et servira à la fabrication de cartons ondulés ou de papier journal.",
+   "comment_eviter_de_le_produire": "Privilégiez l'achat en vrac. Selon votre consommation et pour éviter le gaspillage, privilégiez les grands conditionnements aux petits formats, aux portions individuelles et suremballées."
+  },
+  {
+   "typologie_des_dechets": "Papiers-Cartons",
+   "produits": "Rouleau de papier toilette",
+   "qu_est_ce_que_j_en_fais": "composteur , tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP09, TAP01",
+   "que_va_t_il_devenir": "Votre déchet est biodégradable : sa décomposition peut servir à produire un amendement très utile pour le jardin. Si vous ne le mettez pas dans votre composteur, vous pouvez le déposer dans le bac/sac jaune avec le tri.",
+   "comment_eviter_de_le_produire": "Privilégiez les grands conditionnements."
+  },
+  {
+   "typologie_des_dechets": "Plastiques",
+   "produits": "Film d'emballage (pack, autour des revues…)",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera lavé, transformé en granules et servira à la fabrication de nouveaux objets (bouteilles, flacons produits d’entretien, pull polaire, tuyau, sacs poubelles etc.).",
+   "comment_eviter_de_le_produire": "Privilégiez les produits sans suremballage"
+  },
+  {
+   "typologie_des_dechets": "Plastiques",
+   "produits": "Pot de yaourt, pot de crème fraîche",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera lavé, transformé en granules et servira à la fabrication de nouveaux objets (bouteilles, flacons produits d’entretien, pull polaire, tuyau, sacs poubelles etc.).",
+   "comment_eviter_de_le_produire": "Privilégiez le fait maison et l'utilisation de contenants réutilisables. Dans le cas contraire, selon votre consommation et pour éviter le gaspillage, privilégiez les grands conditionnements aux portions individuelles et suremballées."
+  },
+  {
+   "typologie_des_dechets": "Plastiques",
+   "produits": "Flacon de produit de toilette (shampoing, douche)",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera lavé, transformé en granules et servira à la fabrication de nouveaux objets (bouteilles, flacons produits d’entretien, pull polaire, tuyau, sacs poubelles etc.).",
+   "comment_eviter_de_le_produire": "Privilégiez les grands conditionnements et les éco-recharges."
+  },
+  {
+   "typologie_des_dechets": "Plastiques",
+   "produits": "Tube ou flacon de cosmétique",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera lavé, transformé en granules et servira à la fabrication de nouveaux objets (bouteilles, flacons produits d’entretien, pull polaire, tuyau, sacs poubelles etc.).",
+   "comment_eviter_de_le_produire": "Privilégiez les grands conditionnements et les éco-recharges."
+  },
+  {
+   "typologie_des_dechets": "Plastiques",
+   "produits": "Bouteille d'huile en plastique (avec le bouchon)",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera lavé, transformé en granules et servira à la fabrication de nouveaux objets (bouteilles, flacons produits d’entretien, pull polaire, tuyau, sacs poubelles etc.).",
+   "comment_eviter_de_le_produire": "Privilégiez les contenants réutilisables (les distributeurs de liquides en libre-service tendent à se développer (huile, lessive, ...). Dans le cas contraire, selon votre consommation, privilégiez les grands conditionnements."
+  },
+  {
+   "typologie_des_dechets": "Plastiques",
+   "produits": "Polystyrène (calage)",
+   "qu_est_ce_que_j_en_fais": "déchèterie , tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04, TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera lavé, transformé en granules et servira à la fabrication de nouveaux objets (flacons produits d’entretien, pull polaire, tuyau, sacs poubelles etc.).",
+   "comment_eviter_de_le_produire": "Privilégiez des emballages réutilisables."
+  },
+  {
+   "typologie_des_dechets": "Plastiques",
+   "produits": "Boîte à œufs transparente",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera lavé, transformé en granules et servira à la fabrication de nouveaux objets (bouteilles, flacons produits d’entretien, pull polaire, tuyau, sacs poubelles etc.).",
+   "comment_eviter_de_le_produire": "Privilégiez l'achat en vrac et l'utilisation de boite à œufs réutilisables"
+  },
+  {
+   "typologie_des_dechets": "Plastiques",
+   "produits": "Crayons, stylos usés",
+   "qu_est_ce_que_j_en_fais": "ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre déchet ne peut pas être recyclé, ni réemployé. Il sera néanmoins valorisé sous forme d’énergie.",
+   "comment_eviter_de_le_produire": "Privilégiez les crayons rechargeables"
+  },
+  {
+   "typologie_des_dechets": "Verre",
+   "produits": "Ampoule de médicament",
+   "qu_est_ce_que_j_en_fais": "tri (conteneur verre)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP03",
+   "que_va_t_il_devenir": "Bonne nouvelle, le verre est recyclable à 100% et à l’infini ! Une fois trié, votre déchet pourra être fondu et servira à fabriquer de nouvelles bouteilles ou pots en verre.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Verre",
+   "produits": "Verre de table cassé",
+   "qu_est_ce_que_j_en_fais": "ordures ménagères , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02, TAP04",
+   "que_va_t_il_devenir": "Votre déchet ne peut pas être recyclé, ni réemployé. Il sera néanmoins valorisé sous forme d’énergie.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Verre",
+   "produits": "Bocal, pot en verre (confiture, miel…)",
+   "qu_est_ce_que_j_en_fais": "tri (conteneur verre)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP03",
+   "que_va_t_il_devenir": "Bonne nouvelle, le verre est recyclable à 100% et à l’infini ! Une fois trié, votre déchet pourra être fondu et servira à fabriquer de nouvelles bouteilles ou pots en verre.",
+   "comment_eviter_de_le_produire": "Privilégiez la consigne ou l'achat en vrac. Pensez à les réutiliser. Dans le cas contraire, lors des achats, préférez les produits en grand conditionnement mais restant adaptés à votre consommation pour éviter le gaspillage. Ils vous permettront de produire moins de déchets mais également de réaliser des économies."
+  },
+  {
+   "typologie_des_dechets": "Bois",
+   "produits": "Sapin de Noël",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "Vous pouvez broyer votre sapin et le composter. Vous pouvez également fabriquer votre propre sapin en bois réutilisable."
+  },
+  {
+   "typologie_des_dechets": "Bois",
+   "produits": "Morceaux de bois traité",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "Privilégiez le réemploi et le don"
+  },
+  {
+   "typologie_des_dechets": "Bois",
+   "produits": "Morceaux de bois non traité",
+   "qu_est_ce_que_j_en_fais": "bois de chauffage , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP11, TAP04",
+   "que_va_t_il_devenir": "Le bois brut peut encore vous faire passer de bons moments devant la cheminée ou se rendre utile en alimentant votre poêle à bois. Si vous n’avez pas l’équipement nécessaire, la déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "Privilégiez le réemploi et le don"
+  },
+  {
+   "typologie_des_dechets": "Déchets Dangereux",
+   "produits": "Briquet",
+   "qu_est_ce_que_j_en_fais": "ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre déchet ne peut pas être recyclé, ni réemployé. Il sera néanmoins valorisé sous forme d’énergie.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Déchets Dangereux",
+   "produits": "Liquide de frein, de refroidissement",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Déchets Dangereux",
+   "produits": "Acide et bases",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "Achetez ce produit seulement si vous en avez vraiment l'usage et vérifiez qu'il n'existe pas un produit équivalent moins nocif. N'achetez que la quantité nécessaire. Lisez bien la notice d'utilisation et ne dépassez pas la dose préconisée. Enfin, veuillez à bien utiliser le produit jusqu'au bout."
+  },
+  {
+   "typologie_des_dechets": "Déchets Dangereux",
+   "produits": "Médicament",
+   "qu_est_ce_que_j_en_fais": "pharmacie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP07",
+   "que_va_t_il_devenir": "Votre déchet contient certaines substances polluantes qui doivent être maniées avec précaution afin de ne pas nuire à l’environnement. Rapportez-les à votre pharmacien, qui leur permettra d’intégrer un circuit de traitement spécifique.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Déchets Dangereux",
+   "produits": "Produit Phytosanitaire (Insecticides, désherbant...)",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "Vous pouvez jardiner autrement. Réduisez l'usage des engrais tout en préservant le bon développement des végétaux avec le jardinage responsable. Si toutefois l'utilisation de ce produit est inévitable, vérifiez qu'il n'existe pas un produit équivalent moins nocif. N'achetez que la quantité nécessaire. Lisez bien la notice d'utilisation et ne dépassez pas la dose préconisée. Enfin, veuillez à bien utiliser le produit jusqu'au bout."
+  },
+  {
+   "typologie_des_dechets": "Déchets Dangereux",
+   "produits": "Huile de vidange",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Déchets Dangereux",
+   "produits": "Filtre à huile",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Déchets de cuisine",
+   "produits": "Coquillages, moules",
+   "qu_est_ce_que_j_en_fais": "bornes à biodéchets , ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre déchet est biodégradable dans des conditions industrielles : sa décomposition peut servir à produire du gaz, en méthanisation, ou du compost industriel. Si vous ne le mettez pas dans une borne à biodéchets, vous pouvez le déposer dans le bac/sac noir avec vos ordures ménagères. Pendant les fêtes de fin d'année, il est également possible de l'apporter à la déchèterie.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Déchets de jardin",
+   "produits": "Pelouse, gazon",
+   "qu_est_ce_que_j_en_fais": "composteur , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP09, TAP04",
+   "que_va_t_il_devenir": "Gazon, fleurs fanées, branchages… Voilà qui peut produire un bel amendement pour votre jardin ! Dans votre composteur ou à la déchèterie, pensez au compostage (en petites quantités) !",
+   "comment_eviter_de_le_produire": "Planter des végétaux à croissance lente (arbustes, gazon) limite fortement la production de résidus. La gestion différenciée des espaces permet de réserver certaines zones à un développement plus naturel générant moins de résidus (prairie fauchée une fois l'an...). Laisser les résidus sur place (feuilles, tontes broyées avec tondeuses mulcheuses)."
+  },
+  {
+   "typologie_des_dechets": "Déchets de jardin",
+   "produits": "Fleurs fanées",
+   "qu_est_ce_que_j_en_fais": "composteur , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP09, TAP04",
+   "que_va_t_il_devenir": "Gazon, fleurs fanées, branchages… Voilà qui peut produire un bel amendement pour votre jardin ! Dans votre composteur ou à la déchèterie, pensez au compostage (en petites quantités) !",
+   "comment_eviter_de_le_produire": "Certains déchets de jardin peuvent être valorisés par compostage (tontes de gazon, feuilles, fleurs fanées, mauvaises herbes...). Faire votre compost vous permettra d'obtenir un amendement naturel pour votre jardin ou vos plantes en pots."
+  },
+  {
+   "typologie_des_dechets": "Déchets de jardin",
+   "produits": "Feuilles mortes",
+   "qu_est_ce_que_j_en_fais": "composteur , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP09, TAP04",
+   "que_va_t_il_devenir": "Gazon, fleurs fanées, branchages… Voilà qui peut produire un bel amendement pour votre jardin ! Dans votre composteur ou à la déchèterie, pensez au compostage (en petites quantités) !",
+   "comment_eviter_de_le_produire": "Certains déchets de jardin peuvent être valorisés par compostage (tontes de gazon, feuilles, fleurs fanées, mauvaises herbes...). Faire votre compost vous permettra d'obtenir un amendement naturel pour votre jardin ou vos plantes en pots."
+  },
+  {
+   "typologie_des_dechets": "Déchets du Bâtiment",
+   "produits": "Fibrociment",
+   "qu_est_ce_que_j_en_fais": "RV avec une entreprise spécialisée",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP14",
+   "que_va_t_il_devenir": "Une fois prise en charge par des sociétés agréées,  l'amiante sera conditionnée puis stockée dans des centres règlementés. \nPlus d'informations sur la page déchèteries du site internet d'Angers Loire Métropole.",
+   "comment_eviter_de_le_produire": "L'utilisation d'amiante est interdite en France depuis le 1er janvier 1997. Toutefois, un nombre important de produits anciens sont encore en place. Les interventions sur ces produits, leur dépose, leur transport et leur traitement peuvent être source d'exposition aux fibres d'amiante."
+  },
+  {
+   "typologie_des_dechets": "Déchets Electriques et électroniques",
+   "produits": "Panneau photovoltaïque",
+   "qu_est_ce_que_j_en_fais": "RV avec une entreprise spécialisée",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP14",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. \nPlus d'informations sur la page déchèteries du site internet d'Angers Loire métropole.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Déchets Electriques et électroniques",
+   "produits": "TV, Hi-Fi, vidéo, console de jeux, lecteur CD ou DVD",
+   "qu_est_ce_que_j_en_fais": "associations , magasins de la grande distribution , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP10, TAP08, TAP04",
+   "que_va_t_il_devenir": "Votre équipement peut encore faire des heureux… Certaines associations, comme Emmaüs, Envie, seraient ravies de l’accueillir. Sinon, beaucoup d’éléments sont recyclables ; n’hésitez pas à le rapporter au magasin ou à la déchèterie.",
+   "comment_eviter_de_le_produire": "Assurez-vous à l'achat de votre équipement qu'il bénéficie d'une bonne garantie réparation et entretenez-le régulièrement afin de prolonger sa vie. Enfin, s'il peut encore servir, donnez-lui une deuxième vie en le donnant aux associations et structures de réemploi."
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Petit extincteur",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Coton tige",
+   "qu_est_ce_que_j_en_fais": "ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre déchet ne peut pas être recyclé, ni réemployé. Il sera néanmoins valorisé sous forme d’énergie.",
+   "comment_eviter_de_le_produire": "Veillez à choisir un produit portant un logo environnemental. Il atteste que le produit intègre des composants naturels et issus de l'agriculture biologique. Certains logos garantissent également une gestion optimisée des déchets lors de la production. Il existe aussi des coton tiges réutilisables."
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Vaisselle jetable souillée",
+   "qu_est_ce_que_j_en_fais": "ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre déchet ne peut pas être recyclé, ni réemployé. Il sera néanmoins valorisé sous forme d’énergie.",
+   "comment_eviter_de_le_produire": "Privilégiez la vaisselle lavable et réutilisable (verres, assiettes, couverts ...). A défaut, choisissez de la vaisselle jetable 100 % biodégradable."
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Mégots de cigarette",
+   "qu_est_ce_que_j_en_fais": "ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre déchet ne peut pas être recyclé, ni réemployé. Il sera néanmoins valorisé sous forme d’énergie.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Fournitures scolaires ou de bureau (hors papier)",
+   "qu_est_ce_que_j_en_fais": "ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre déchet ne peut pas être recyclé, ni réemployé. Il sera néanmoins valorisé sous forme d’énergie.",
+   "comment_eviter_de_le_produire": "Réutilisez ! Avant de partir faire vos courses, faites le point sur l'état du matériel de l'année passée (règles, rapporteur, trousse, stylos, classeurs, etc.). Vous n'avez peut-être pas besoin de tout racheter. Préférez des produits portant un logo environnemental. Certains vous garantissent l'utilisation de produits en matières recyclées ou recyclables, des emballages également recyclés ou recyclables et en quantité limitée."
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Lunettes",
+   "qu_est_ce_que_j_en_fais": "opticien , ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre opticien peut les récupérer et le donner à ceux qui en ont besoin. Sinon, vous pouvez le déposer dans le bac/sac noir avec vos ordures ménagères.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Métaux",
+   "produits": "Grillage",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "S'il peut encore servir, donnez-lui une deuxième vie en le donnant aux associations et structures de réemploi."
+  },
+  {
+   "typologie_des_dechets": "Métaux",
+   "produits": "Boîte en métal (thé, bonbons..)",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera fondu et servira à fabriquer des pièces en acier (chariots, pièces auto…) ou des emballages (boîtes de conserve).",
+   "comment_eviter_de_le_produire": "Privilégiez l'achat en vrac. Sinon, préférez les produits en grand conditionnement mais restant adaptés à votre consommation pour éviter le gaspillage. Ils vous permettront de produire moins de déchets mais également de réaliser des économies."
+  },
+  {
+   "typologie_des_dechets": "Mobilier",
+   "produits": "Salon de jardin",
+   "qu_est_ce_que_j_en_fais": "associations , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP10, TAP04",
+   "que_va_t_il_devenir": "Plusieurs associations locales (Emmaüs, Ressourceries les Biscottes…) peuvent le récupérer pour le transmettre à ceux qui en ont besoin. S’il est vraiment inutilisable, apportez-le à la déchèterie.",
+   "comment_eviter_de_le_produire": "S'il peut encore servir, donnez-lui une deuxième vie en le donnant aux associations et structures de réemploi."
+  },
+  {
+   "typologie_des_dechets": "Papiers-Cartons",
+   "produits": "Cahier, carnet, Bloc-Notes",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera converti en pâte à papier et servira à la fabrication de cartons ondulés ou de papier journal.",
+   "comment_eviter_de_le_produire": "Privilégiez les produits labellisés, à faible grammage. Ne jetez pas les produits à moitié utilisés, récupérez les feuilles vierges."
+  },
+  {
+   "typologie_des_dechets": "Papiers-Cartons",
+   "produits": "Boîte à œufs en carton",
+   "qu_est_ce_que_j_en_fais": "composteur , tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP09, TAP01",
+   "que_va_t_il_devenir": "Votre déchet est biodégradable : sa décomposition peut servir à produire un amendement très utile pour le jardin. Si vous ne le mettez pas dans votre composteur, vous pouvez le déposer dans le bac/sac jaune avec le tri.",
+   "comment_eviter_de_le_produire": "Privilégiez l'achat en vrac et l'utilisation de boite à œufs réutilisables"
+  },
+  {
+   "typologie_des_dechets": "Papiers-Cartons",
+   "produits": "Papier essuie-tout",
+   "qu_est_ce_que_j_en_fais": "composteur , ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP09, TAP02",
+   "que_va_t_il_devenir": "Votre déchet est biodégradable : sa décomposition peut servir à produire un amendement très utile pour le jardin. Si vous ne le mettez pas dans votre composteur, vous pouvez le déposer dans le bac/sac jaune avec le tri.",
+   "comment_eviter_de_le_produire": "Privilégiez les textiles réutilisables (serviettes, …)."
+  },
+  {
+   "typologie_des_dechets": "Papiers-Cartons",
+   "produits": "Feuille (imprimée ou non)",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera converti en pâte à papier et servira à la fabrication de cartons ondulés ou de papier journal.",
+   "comment_eviter_de_le_produire": "Imprimez le juste nécessaire. Privilégiez l'utilisation recto verso du papier. Préférez le papier labellisé."
+  },
+  {
+   "typologie_des_dechets": "Plastiques",
+   "produits": "Boîte de CD,DVD,K7",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera lavé, transformé en granules et servira à la fabrication de nouveaux objets (bouteilles, flacons produits d’entretien, pull polaire, tuyau, sacs poubelles etc.).",
+   "comment_eviter_de_le_produire": "Privilégiez l'emprunt, la location ou le téléchargement sur les sites autorisés."
+  },
+  {
+   "typologie_des_dechets": "Plastiques",
+   "produits": "Brosse à dents",
+   "qu_est_ce_que_j_en_fais": "ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre déchet ne peut pas être recyclé, ni réemployé. Il sera néanmoins valorisé sous forme d’énergie.",
+   "comment_eviter_de_le_produire": "Privilégiez les brosses à dents à tête interchangeable."
+  },
+  {
+   "typologie_des_dechets": "Plastiques",
+   "produits": "Gobelet en plastique",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera lavé, transformé en granules et servira à la fabrication de nouveaux objets (bouteilles, flacons produits d’entretien, pull polaire, tuyau, sacs poubelles etc.).",
+   "comment_eviter_de_le_produire": "Privilégiez les gobelets réutilisables. Angers Loire Métropole propose le prêt gratuit de gobelets réutilisables pour les associations, entreprises et particuliers du territoire. Plus d'informations sur le site d'Angers Loire Métropole"
+  },
+  {
+   "typologie_des_dechets": "Plastiques",
+   "produits": "Flacon de vinaigrette, sauce",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera lavé, transformé en granules et servira à la fabrication de nouveaux objets (bouteilles, flacons produits d’entretien, pull polaire, tuyau, sacs poubelles etc.).",
+   "comment_eviter_de_le_produire": "Si possible, privilégiez le fait maison. Utilisez des contenants réutilisables. Privilégiez l'achat en vrac. Dans le cas contraire, selon votre consommation, privilégiez les grands conditionnements aux portions individuelles et suremballées."
+  },
+  {
+   "typologie_des_dechets": "Plastiques",
+   "produits": "Flacon de produit ménager (lessive, crème récurrente, javel)",
+   "qu_est_ce_que_j_en_fais": "tri (sac , bac , point d'apport volontaire)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP01",
+   "que_va_t_il_devenir": "Une fois trié, votre déchet sera lavé, transformé en granules et servira à la fabrication de nouveaux objets (bouteilles, flacons produits d’entretien, pull polaire, tuyau, sacs poubelles etc.).",
+   "comment_eviter_de_le_produire": "Privilégiez des solutions d'entretien naturelles et multi-fonctions (vinaigre blanc, bicarbonate de soude, citron, …)"
+  },
+  {
+   "typologie_des_dechets": "Plastiques",
+   "produits": "Tuyau d'arrosage",
+   "qu_est_ce_que_j_en_fais": "associations , magasins de la grande distribution , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP10, TAP08, TAP04",
+   "que_va_t_il_devenir": "Votre équipement peut encore faire des heureux… Certaines associations, comme Emmaüs, Envie, seraient ravies de l’accueillir. Sinon, beaucoup d’éléments sont recyclables ; n’hésitez pas à le rapporter au magasin ou à la déchèterie.",
+   "comment_eviter_de_le_produire": "Assurez-vous à l'achat de votre équipement qu'il bénéficie d'une bonne garantie réparation et entretenez-le régulièrement afin de prolonger sa vie. Enfin, s'il peut encore servir, donnez-lui une deuxième vie en le donnant aux associations et structures de réemploi."
+  },
+  {
+   "typologie_des_dechets": "Textiles et cuir",
+   "produits": "Chaussures",
+   "qu_est_ce_que_j_en_fais": "associations , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP10, TAP04",
+   "que_va_t_il_devenir": "Plusieurs associations, comme Apivet, Emmaüs, la Ressourcerie des Biscottes, peuvent récupérer vos chaussures, linge, vêtements ou accessoires, pour les réutiliser (mise à disposition des personnes dans le besoin, transformation en isolant...). Sinon, apportez-le à la déchèterie.",
+   "comment_eviter_de_le_produire": "S'il peut encore servir, donnez-lui une deuxième vie en le donnant aux associations et structures de réemploi."
+  },
+  {
+   "typologie_des_dechets": "Textiles et cuir",
+   "produits": "Literie (oreiller, couette, edredon…)",
+   "qu_est_ce_que_j_en_fais": "magasins de la grande distribution , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP08, TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. Le point de vente ou la déchèterie pourront l'orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Verre",
+   "produits": "Bouteille en verre (vin,  jus de fruits, bière, huile)",
+   "qu_est_ce_que_j_en_fais": "tri (conteneur verre)",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP03",
+   "que_va_t_il_devenir": "Bonne nouvelle, le verre est recyclable à 100% et à l’infini ! Une fois trié, votre déchet pourra être fondu et servira à fabriquer de nouvelles bouteilles ou pots en verre.",
+   "comment_eviter_de_le_produire": "Privilégiez l'achat en vrac ou en consigne. Dans la mesure du possible, préférez les produits en grand conditionnement mais restant adaptés à votre consommation pour éviter le gaspillage. Ils vous permettront de produire moins de déchets mais également de réaliser des économies."
+  },
+  {
+   "typologie_des_dechets": "Déchets Dangereux",
+   "produits": "Petit extincteur",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Déchets Dangereux",
+   "produits": "Thermomètre",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Déchets Dangereux",
+   "produits": "Colle, résine",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "Achetez ce produit seulement si vous en avez vraiment l'usage et vérifiez qu'il n'existe pas un produit équivalent moins nocif. N'achetez que la quantité nécessaire. Lisez bien la notice d'utilisation et ne dépassez pas la dose préconisée. Enfin, veuillez à bien utiliser le produit jusqu'au bout."
+  },
+  {
+   "typologie_des_dechets": "Déchets Dangereux",
+   "produits": "Ampoule basse consommation, néon, lampe à LED",
+   "qu_est_ce_que_j_en_fais": "magasins de la grande distribution , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP08, TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. Le point de vente ou la déchèterie pourront l'orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "Privilégiez l'achat de lampes avec le logo environnemental de l'Écolabel Européen (Écolabel Européen - sources lumineuses), qui garantit de moindres impacts environnementaux des lampes tout au long de leur cycle de vie. Notamment, l'efficacité lumineuse doit être supérieure de 10 % en lumens par Watt à la valeur définie pour la catégorie A par la réglementation sur l'étiquetage énergétique des ampoules."
+  },
+  {
+   "typologie_des_dechets": "Déchets Dangereux",
+   "produits": "Pile",
+   "qu_est_ce_que_j_en_fais": "magasins de la grande distribution , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP08, TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. Le point de vente ou la déchèterie pourront l'orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "Achetez des produits sans piles quand ils existent (calculatrices à cellules solaires, jouets...) et limitez l'achat de « gadgets électroniques » non indispensables et dont la durée de vie est en général faible. Optez en priorité pour les appareils qui se branchent sur secteur (radioréveils, radios...) ou qui sont mécaniques (montres et réveils). Pour les appareils qui nécessitent obligatoirement des piles, préférez les piles rechargeables. Pour les produits peu énergivores (télécommande, horloge) pour lesquels les piles ne sont pas changées très souvent, il est préférable d'utiliser des piles jetables."
+  },
+  {
+   "typologie_des_dechets": "Déchets Dangereux",
+   "produits": "Engrais",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "Vous pouvez jardiner autrement. Réduisez l'usage des engrais tout en préservant le bon développement des végétaux avec le jardinage responsable. Si toutefois l'utilisation de ce produit est inévitable, vérifiez qu'il n'existe pas un produit équivalent moins nocif. N'achetez que la quantité nécessaire. Lisez bien la notice d'utilisation et ne dépassez pas la dose préconisée. Enfin, veuillez à bien utiliser le produit jusqu'au bout."
+  },
+  {
+   "typologie_des_dechets": "Déchets de cuisine",
+   "produits": "Reste de viande et de poisson",
+   "qu_est_ce_que_j_en_fais": "bornes à biodéchets , ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre déchet est biodégradable dans des conditions industrielles : sa décomposition peut servir à produire du gaz, en méthanisation, ou du compost industriel. Si vous ne le mettez dans une borne à biodéchets, vous pouvez le déposer dans le bac/sac noir avec vos ordures ménagères.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Déchets de cuisine",
+   "produits": "Restes de repas",
+   "qu_est_ce_que_j_en_fais": "bornes à biodéchets , ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre déchet est biodégradable dans des conditions industrielles : sa décomposition peut servir à produire du gaz, en méthanisation, ou du compost industriel. Si vous ne le mettez dans une borne à biodéchets, vous pouvez le déposer dans le bac/sac noir avec vos ordures ménagères.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Déchets de jardin",
+   "produits": "Tailles",
+   "qu_est_ce_que_j_en_fais": "composteur , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP09, TAP04",
+   "que_va_t_il_devenir": "Gazon, fleurs fanées, branchages… Voilà qui peut produire un bel amendement pour votre jardin ! Dans votre composteur ou à la déchèterie, pensez au compostage (en petites quantités) !",
+   "comment_eviter_de_le_produire": "Planter des végétaux à croissance lente (arbustes, gazon) limite fortement la production de résidus. La gestion différenciée des espaces permet de réserver certaines zones à un développement plus naturel générant moins de résidus (prairie fauchée une fois l'an...). Laisser les résidus sur place (feuilles, tontes broyées avec tondeuses mulcheuses)."
+  },
+  {
+   "typologie_des_dechets": "Déchets du Bâtiment",
+   "produits": "Matériaux d'isolation (laine de verre, de roche…)",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "S'il reste  des surplus, penser à les donner. En amont, bien estimer les quantités nécessaires."
+  },
+  {
+   "typologie_des_dechets": "Déchets du Bâtiment",
+   "produits": "Moquette, linoléum, tapis",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "S'il reste  des surplus, penser à les donner. En amont, bien estimer les quantités nécessaires."
+  },
+  {
+   "typologie_des_dechets": "Déchets Electriques et électroniques",
+   "produits": "Outil électrique (perceuse, visseuse-dévisseuse, scie circulaire, ponceuse, taille-haie, tondeuse,…)",
+   "qu_est_ce_que_j_en_fais": "associations , magasins de la grande distribution , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP10, TAP08, TAP04",
+   "que_va_t_il_devenir": "Votre équipement peut encore faire des heureux… Certaines associations, comme Emmaüs, Envie, seraient ravies de l’accueillir. Sinon, beaucoup d’éléments sont recyclables ; n’hésitez pas à le rapporter au magasin ou à la déchèterie.",
+   "comment_eviter_de_le_produire": "Assurez-vous à l'achat de votre équipement qu'il bénéficie d'une bonne garantie réparation et entretenez-le régulièrement afin de prolonger sa vie. Enfin, s'il peut encore servir, donnez-lui une deuxième vie en le donnant aux associations et structures de réemploi."
+  },
+  {
+   "typologie_des_dechets": "Déchets Electriques et électroniques",
+   "produits": "Équipement électrique (prise, adaptateur…)",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Déchets Electriques et électroniques",
+   "produits": "Petit électroménager (grille pain, mixeur, sèche-cheveux, aspirateur...)",
+   "qu_est_ce_que_j_en_fais": "associations , magasins de la grande distribution , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP10, TAP08, TAP04",
+   "que_va_t_il_devenir": "Votre équipement peut encore faire des heureux… Certaines associations, comme Emmaüs, Envie, seraient ravies de l’accueillir. Sinon, beaucoup d’éléments sont recyclables ; n’hésitez pas à le rapporter au magasin ou à la déchèterie.",
+   "comment_eviter_de_le_produire": "Assurez-vous à l'achat de votre équipement qu'il bénéficie d'une bonne garantie réparation et entretenez-le régulièrement afin de prolonger sa vie. Enfin, s'il peut encore servir, donnez-lui une deuxième vie en le donnant aux associations et structures de réemploi."
+  },
+  {
+   "typologie_des_dechets": "Déchets Electriques et électroniques",
+   "produits": "Matériel Informatique (écran, souris, clavier, casque audio, clé USB,…)",
+   "qu_est_ce_que_j_en_fais": "associations , magasins de la grande distribution , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP10, TAP08, TAP04",
+   "que_va_t_il_devenir": "Votre équipement peut encore faire des heureux… Certaines associations, comme Emmaüs, Envie, seraient ravies de l’accueillir. Sinon, beaucoup d’éléments sont recyclables ; n’hésitez pas à le rapporter au magasin ou à la déchèterie.",
+   "comment_eviter_de_le_produire": "Assurez-vous à l'achat de votre équipement qu'il bénéficie d'une bonne garantie réparation et entretenez-le régulièrement afin de prolonger sa vie. Enfin, s'il peut encore servir, donnez-lui une deuxième vie en le donnant aux associations et structures de réemploi."
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Pneu de vélo",
+   "qu_est_ce_que_j_en_fais": "magasins de la grande distribution , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP08, TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. Le point de vente ou la déchèterie pourront l'orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": null
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Cartouche d'encre, toner d'imprimante",
+   "qu_est_ce_que_j_en_fais": "magasins de la grande distribution , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP08, TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. Le point de vente ou la déchèterie pourront l'orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "Évitez de tout imprimer : les courriels, les documents de travail en intégralité, les présentations numériques... Sélectionnez seulement ce qu'il est indispensable de conserver. Préférez des produits porteurs d'un logo environnemental, qui garantit : - des cartouches d'encre pouvant être récupérées ou remanufacturées, - des cartouches remanufacturées ne comportant pas plus de 35 % d'éléments neufs, - des emballages constitués de matières issues de ressources renouvelables et/ou de matériaux recyclables."
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Cendres",
+   "qu_est_ce_que_j_en_fais": "ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre déchet ne peut pas être recyclé, ni réemployé. Il sera néanmoins valorisé sous forme d’énergie.",
+   "comment_eviter_de_le_produire": "Utiles au potager, les cendres sont un bon moyen pour repousser les limaces de nos belles salades !"
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Grillage",
+   "qu_est_ce_que_j_en_fais": "déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. La déchèterie pourra l’orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "S'il peut encore servir, lui donner une deuxième vie en le donnant aux associations et structures de réemploi."
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Serviette hygiénique",
+   "qu_est_ce_que_j_en_fais": "ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre déchet ne peut pas être recyclé, ni réemployé. Il sera néanmoins valorisé sous forme d’énergie.",
+   "comment_eviter_de_le_produire": "Privilégiez les alternatives réutilisables, comme les serviettes lavables, les culottes menstruelles ou les cups."
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Ampoule basse consommation, néon, lampe à LED",
+   "qu_est_ce_que_j_en_fais": "magasins de la grande distribution , déchèterie",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP08, TAP04",
+   "que_va_t_il_devenir": "Votre déchet est volumineux, peut contenir des substances dangereuses pour l’environnement ou peut être recyclé. Le point de vente ou la déchèterie pourront l'orienter dans la filière appropriée.",
+   "comment_eviter_de_le_produire": "Privilégiez l'achat de lampes avec le logo environnemental de l'Écolabel Européen (Écolabel Européen - sources lumineuses), qui garantit de moindres impacts environnementaux des lampes tout au long de leur cycle de vie. Notamment, l'efficacité lumineuse doit être supérieure de 10 % en lumens par Watt à la valeur définie pour la catégorie A par la réglementation sur l'étiquetage énergétique des ampoules."
+  },
+  {
+   "typologie_des_dechets": "Divers",
+   "produits": "Film photographique",
+   "qu_est_ce_que_j_en_fais": "ordures ménagères",
+   "qu_est_ce_que_j_en_fais_tri_a_proximite": "TAP02",
+   "que_va_t_il_devenir": "Votre déchet ne peut pas être recyclé, ni réemployé. Il sera néanmoins valorisé sous forme d’énergie.",
+   "comment_eviter_de_le_produire": null
+  }
+ ]
+}

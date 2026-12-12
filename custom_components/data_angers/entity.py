@@ -19,6 +19,7 @@ from .const import (
     CONF_STOP_NAME,
     DOMAIN,
     MODULE_AIR,
+    MODULE_DROPOFF,
     MODULE_POLLEN,
     MODULE_WASTE,
 )
@@ -31,7 +32,14 @@ _PUBLISHERS = {
     MODULE_WASTE: ("Angers Loire Métropole", "https://data.angers.fr"),
     MODULE_AIR: ("Air Pays de la Loire", "https://www.airpl.org"),
     MODULE_POLLEN: ("Air Pays de la Loire", "https://www.airpl.org"),
+    MODULE_DROPOFF: (
+        "Angers Loire Métropole",
+        "https://data.angers.fr/explore/dataset/point-apport-volontaire-dechets",
+    ),
 }
+# Model of each module's device (data.angers.fr by default): the cards pick
+# their device by it.
+_MODELS = {MODULE_DROPOFF: "Points d'apport volontaire"}
 
 
 def module_device(entry: DataAngersConfigEntry, module: str) -> DeviceInfo:
@@ -41,7 +49,7 @@ def module_device(entry: DataAngersConfigEntry, module: str) -> DeviceInfo:
         identifiers={(DOMAIN, f"{entry.entry_id}_{module}")},
         translation_key=module,
         manufacturer=manufacturer,
-        model="data.angers.fr",
+        model=_MODELS.get(module, "data.angers.fr"),
         entry_type=DeviceEntryType.SERVICE,
         configuration_url=url,
     )
@@ -100,6 +108,14 @@ class PollenEntity[CoordinatorT: DataUpdateCoordinator](DataAngersEntity[Coordin
     """An entity of the pollen module."""
 
     _module = MODULE_POLLEN
+
+
+class DropoffEntity[CoordinatorT: DataUpdateCoordinator](
+    DataAngersEntity[CoordinatorT]
+):
+    """An entity of the drop-off points device."""
+
+    _module = MODULE_DROPOFF
 
 
 class TransportEntity(CoordinatorEntity[TransportCoordinator]):

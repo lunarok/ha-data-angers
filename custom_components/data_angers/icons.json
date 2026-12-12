@@ -1,0 +1,7 @@
+{
+  "services": {
+    "where_to_dispose": {
+      "service": "mdi:recycle"
+    }
+  }
+}

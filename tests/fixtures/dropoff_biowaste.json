@@ -1,0 +1,50 @@
+{
+ "total_count": 313,
+ "results": [
+  {
+   "adresse": "RUE DU BOURG DE PAILLE",
+   "nom_commune": "BEAUCOUZE",
+   "bio_dechets": "B12",
+   "point_geo_pav": {
+    "lon": -0.63025,
+    "lat": 47.474521
+   }
+  },
+  {
+   "adresse": "52 RUE MONTESQUIEU",
+   "nom_commune": "ANGERS",
+   "bio_dechets": "A333",
+   "point_geo_pav": {
+    "lon": -0.5837,
+    "lat": 47.47249
+   }
+  },
+  {
+   "adresse": "44 AVENUE DU GENERAL PATTON",
+   "nom_commune": "ANGERS",
+   "bio_dechets": "A335",
+   "point_geo_pav": {
+    "lon": -0.58338,
+    "lat": 47.47377
+   }
+  },
+  {
+   "adresse": "36 RUE MONTESQUIEU",
+   "nom_commune": "ANGERS",
+   "bio_dechets": "A334",
+   "point_geo_pav": {
+    "lon": -0.58193,
+    "lat": 47.47289
+   }
+  },
+  {
+   "adresse": "4 AVENUE DU GENERAL PATTON",
+   "nom_commune": "ANGERS",
+   "bio_dechets": "A336",
+   "point_geo_pav": {
+    "lon": -0.58005,
+    "lat": 47.47387
+   }
+  }
+ ]
+}

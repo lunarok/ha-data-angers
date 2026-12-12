@@ -132,6 +132,24 @@ def _works(latitude: float, longitude: float, radius: int) -> dict[str, str]:
     }
 
 
+DROPOFF_COLUMNS = {
+    "glass": "verre",
+    "recycling": "tri",
+    "household": "ordures_menageres",
+    "biowaste": "bio_dechets",
+}
+
+
+def _dropoff(column: str, latitude: float, longitude: float) -> dict[str, str]:
+    point = f"geom'POINT({longitude} {latitude})'"
+    return {
+        "limit": "5",
+        "where": f'{column} is not null and {column} != "<null>"',
+        "select": f"adresse,nom_commune,{column},point_geo_pav",
+        "order_by": f"distance(point_geo_pav, {point})",
+    }
+
+
 def fixtures(today: date) -> dict[str, tuple[str, dict[str, str] | None]]:
     """Name -> (dataset, query parameters, or None for the dataset metadata)."""
     return {
@@ -280,6 +298,30 @@ def fixtures(today: date) -> dict[str, tuple[str, dict[str, str] | None]]:
         # the City of Angers) and around a zone at place du Ralliement.
         "works_place": ("info-travaux", _works(47.47413785, -0.63732946, 1000)),
         "works_ralliement": ("info-travaux", _works(47.4712, -0.5518, 1000)),
+        # Drop-off points closest to the square des Camélias, Beaucouzé.
+        **{
+            f"dropoff_{kind}": (
+                "point-apport-volontaire-dechets",
+                _dropoff(column, 47.47413785, -0.63732946),
+            )
+            for kind, column in DROPOFF_COLUMNS.items()
+        },
+        "dropoff_textile": (
+            "points-dapport-volontaire-textile",
+            {
+                "limit": "5",
+                "select": "adresse,nom_com,collecteur,geo_point_2d",
+                "order_by": (
+                    "distance(geo_point_2d, geom'POINT(-0.63732946 47.47413785)')"
+                ),
+            },
+        ),
+        # Sorting guide ("Où jeter ?"), two pages.
+        "sorting_guide_1": ("nomenclature-des-dechets", {"limit": "100"}),
+        "sorting_guide_2": (
+            "nomenclature-des-dechets",
+            {"limit": "100", "offset": "100"},
+        ),
     }
 
 

@@ -10,7 +10,7 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorStateClass,
 )
-from homeassistant.const import PERCENTAGE
+from homeassistant.const import PERCENTAGE, UnitOfLength
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
@@ -20,6 +20,7 @@ from .api import AirIndex, PollenLevel
 from .const import (
     AIR_LEVELS,
     CATEGORY_ICONS,
+    DROPOFF_TYPES,
     POLLEN_CONCENTRATION_UNIT,
     POLLEN_LEVELS,
     POLLEN_TAXA,
@@ -33,8 +34,10 @@ from .coordinator import (
     PollenIndexCoordinator,
     RecyclingCoordinator,
 )
+from .dropoff import DropoffCoordinator, DropoffPoint
 from .entity import (
     AirEntity,
+    DropoffEntity,
     ParkingEntity,
     PollenEntity,
     TransportEntity,
@@ -88,6 +91,10 @@ async def async_setup_entry(
         entities.extend(
             PollenConcentrationSensor(data.pollen_index, entry, taxon)
             for taxon in POLLEN_TAXA
+        )
+    if data.dropoff:
+        entities.extend(
+            DropoffSensor(data.dropoff, entry, kind) for kind in DROPOFF_TYPES
         )
     add_module_entities(entry, async_add_entities, entities)
     if data.transport:
@@ -704,3 +711,53 @@ class WorksUpcomingSensor(WorksEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         """The works, soonest first."""
         return {"works": [w.as_dict() for w in self._found()]}
+
+
+_DROPOFF_ICONS = {
+    "glass": "mdi:bottle-wine",
+    "recycling": "mdi:recycle",
+    "household": "mdi:trash-can",
+    "biowaste": "mdi:food-apple",
+    "textile": "mdi:tshirt-crew",
+}
+
+
+class DropoffSensor(DropoffEntity[DropoffCoordinator], SensorEntity):
+    """Distance to the closest drop-off point of a type."""
+
+    _attr_device_class = SensorDeviceClass.DISTANCE
+    _attr_native_unit_of_measurement = UnitOfLength.METERS
+    _attr_suggested_display_precision = 0
+
+    def __init__(
+        self, coordinator: DropoffCoordinator, entry: DataAngersConfigEntry, kind: str
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, entry, f"dropoff_{kind}")
+        self._kind = kind
+        self._attr_translation_key = f"dropoff_{kind}"
+        self._attr_icon = _DROPOFF_ICONS[kind]
+
+    @property
+    def _points(self) -> list[DropoffPoint]:
+        return (self.coordinator.data or {}).get(self._kind, [])
+
+    @property
+    def native_value(self) -> int | None:
+        """Distance in metres, as the crow flies."""
+        points = self._points
+        return round(points[0].distance) if points else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """The closest point, then the others."""
+        points = self._points
+        closest = points[0].as_dict() if points else {}
+        return {
+            "type": self._kind,
+            "address": closest.get("address"),
+            "commune": closest.get("commune"),
+            "latitude": closest.get("latitude"),
+            "longitude": closest.get("longitude"),
+            "points": [p.as_dict() for p in points],
+        }
