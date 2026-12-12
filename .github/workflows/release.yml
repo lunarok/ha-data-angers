@@ -1,29 +1,89 @@
 name: Release
 
-# Publishing a GitHub release (tag "v1.2.3" or "1.2.3") writes the version into
-# manifest.json and attaches data_angers.zip, which HACS installs.
+# Two ways to publish a version:
+# - Actions > Release > Run workflow, with a version such as 0.1.0: the workflow
+#   writes it into manifest.json, commits it, tags vX.Y.Z, creates the GitHub
+#   release with generated notes and attaches data_angers.zip.
+# - Or create a release by hand on GitHub (tag vX.Y.Z): the workflow then only
+#   builds and attaches data_angers.zip, with that version in manifest.json.
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish, e.g. 0.1.0 (without the v)"
+        required: true
+        type: string
+      prerelease:
+        description: "Mark as a pre-release (beta)"
+        required: false
+        type: boolean
+        default: false
   release:
     types: [published]
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
-    name: Build and attach the archive
+    name: Publish the release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || github.ref }}
+
+      - name: Work out the version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "release" ]; then version="${TAG#v}"; else version="${INPUT_VERSION#v}"; fi
+          if ! echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([.-]?(a|b|rc|beta|dev)[0-9]*)?$'; then
+            echo "::error::Invalid version '$version' (expected e.g. 0.1.0 or 0.2.0b1)"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check that the tag does not exist yet
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          git fetch --tags --quiet
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "::error::Tag $TAG already exists"; exit 1
+          fi
 
       - name: Set the version in manifest.json
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          version="${TAG#v}"
-          jq --arg v "$version" '.version = $v' custom_components/data_angers/manifest.json > manifest.tmp
+          jq --arg v "$VERSION" '.version = $v' custom_components/data_angers/manifest.json > manifest.tmp
           mv manifest.tmp custom_components/data_angers/manifest.json
           cat custom_components/data_angers/manifest.json
+
+      - name: Commit the version and create the release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add custom_components/data_angers/manifest.json
+          git diff --cached --quiet || git commit -m "Release $TAG"
+          git tag "$TAG"
+          git push origin HEAD "$TAG"
+          flags=(--title "$TAG" --generate-notes --verify-tag)
+          if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
+          gh release create "$TAG" "${flags[@]}"
 
       - name: Build data_angers.zip
         run: |
@@ -33,4 +93,5 @@ jobs:
       - name: Attach the archive to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" data_angers.zip --clobber
+          TAG: ${{ steps.version.outputs.tag }}
+        run: gh release upload "$TAG" data_angers.zip --clobber
