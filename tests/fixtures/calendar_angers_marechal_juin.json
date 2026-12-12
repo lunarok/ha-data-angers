@@ -1,0 +1,395 @@
+{
+ "total_count": 78,
+ "results": [
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2026-12-17",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2026-12-18",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20241231142554607297",
+   "date_collecte": "2026-12-26",
+   "exception": "O"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2026-12-31",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20241231142554607297",
+   "date_collecte": "2027-01-02",
+   "exception": "O"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-01-08",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-01-14",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-01-15",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-01-22",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-01-28",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-01-29",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-02-05",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-02-11",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-02-12",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-02-19",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-02-25",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-02-26",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-03-05",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-03-11",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-03-12",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-03-19",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-03-25",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-03-26",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20241231142554607297",
+   "date_collecte": "2027-04-03",
+   "exception": "O"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-04-08",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-04-09",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-04-16",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-04-22",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-04-23",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-04-30",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-05-06",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-05-07",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-05-14",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-05-21",
+   "exception": "O"
+  },
+  {
+   "id_secteur": "20241231142554607297",
+   "date_collecte": "2027-05-22",
+   "exception": "O"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-05-28",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-06-03",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-06-04",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-06-11",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-06-17",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-06-18",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-06-25",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-07-01",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-07-02",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-07-09",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-07-16",
+   "exception": "O"
+  },
+  {
+   "id_secteur": "20241231142554607297",
+   "date_collecte": "2027-07-17",
+   "exception": "O"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-07-23",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-07-29",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-07-30",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-08-06",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-08-12",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-08-13",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-08-20",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-08-26",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-08-27",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-09-03",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-09-09",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-09-10",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-09-17",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-09-23",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-09-24",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-10-01",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-10-07",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-10-08",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-10-15",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-10-21",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-10-22",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-10-29",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-11-05",
+   "exception": "O"
+  },
+  {
+   "id_secteur": "20241231142554607297",
+   "date_collecte": "2027-11-06",
+   "exception": "O"
+  },
+  {
+   "id_secteur": "20241231142554607297",
+   "date_collecte": "2027-11-13",
+   "exception": "O"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-11-18",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-11-19",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-11-26",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112654566512",
+   "date_collecte": "2027-12-02",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-12-03",
+   "exception": "N"
+  },
+  {
+   "id_secteur": "20160211112614566486",
+   "date_collecte": "2027-12-10",
+   "exception": "N"
+  }
+ ]
+}

@@ -1,0 +1,152 @@
+{
+ "total_count": 21,
+ "results": [
+  {
+   "jour": "2026-12-12",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "09:00:00",
+   "heure_fin_ouverture": "17:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-14",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "09:00:00",
+   "heure_fin_ouverture": "12:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-14",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "14:00:00",
+   "heure_fin_ouverture": "17:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-15",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "09:00:00",
+   "heure_fin_ouverture": "12:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-15",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "14:00:00",
+   "heure_fin_ouverture": "17:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-16",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "09:00:00",
+   "heure_fin_ouverture": "12:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-16",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "14:00:00",
+   "heure_fin_ouverture": "17:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-17",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "09:00:00",
+   "heure_fin_ouverture": "12:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-17",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "14:00:00",
+   "heure_fin_ouverture": "17:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-18",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "09:00:00",
+   "heure_fin_ouverture": "12:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-18",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "14:00:00",
+   "heure_fin_ouverture": "17:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-19",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "09:00:00",
+   "heure_fin_ouverture": "17:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-21",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "09:00:00",
+   "heure_fin_ouverture": "12:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-21",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "14:00:00",
+   "heure_fin_ouverture": "17:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-22",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "09:00:00",
+   "heure_fin_ouverture": "12:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-22",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "14:00:00",
+   "heure_fin_ouverture": "17:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-23",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "09:00:00",
+   "heure_fin_ouverture": "12:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-23",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "14:00:00",
+   "heure_fin_ouverture": "17:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-24",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "09:00:00",
+   "heure_fin_ouverture": "12:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-24",
+   "ouvert_on": "O",
+   "heure_debut_ouverture": "14:00:00",
+   "heure_fin_ouverture": "17:00:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  },
+  {
+   "jour": "2026-12-25",
+   "ouvert_on": "N",
+   "heure_debut_ouverture": "00:00:00",
+   "heure_fin_ouverture": "23:59:00",
+   "nom_equipement": "Sauloup (Saint-Jean-de-Linières)"
+  }
+ ]
+}

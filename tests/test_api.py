@@ -17,7 +17,7 @@ from custom_components.data_angers.const import API_BASE_URL, USER_AGENT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .conftest import BEAUCOUZE, OUTSIDE
+from .conftest import BEAUCOUZE, OUTSIDE, Portal
 
 URL = f"{API_BASE_URL}/ref_loc_adresse/records"
 
@@ -74,9 +74,7 @@ async def test_errors(
 # Parsing of recorded answers ------------------------------------------------
 
 
-async def test_nearest_address_recorded(
-    hass: HomeAssistant, portal: AiohttpClientMocker
-) -> None:
+async def test_nearest_address_recorded(hass: HomeAssistant, portal: Portal) -> None:
     """The register returns numbers and ids as integers: they are stored as text."""
     client = DataAngersClient(async_get_clientsession(hass))
 
@@ -96,16 +94,14 @@ async def test_nearest_address_recorded(
 
 
 async def test_nearest_address_outside_recorded(
-    hass: HomeAssistant, portal: AiohttpClientMocker
+    hass: HomeAssistant, portal: Portal
 ) -> None:
     """Nothing within 100 m outside the territory."""
     client = DataAngersClient(async_get_clientsession(hass))
     assert await client.async_nearest_address(*OUTSIDE) is None
 
 
-async def test_search_recorded(
-    hass: HomeAssistant, portal: AiohttpClientMocker
-) -> None:
+async def test_search_recorded(hass: HomeAssistant, portal: Portal) -> None:
     """Accents are ignored by the search, which also matches parts of words."""
     client = DataAngersClient(async_get_clientsession(hass))
 

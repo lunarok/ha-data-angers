@@ -21,17 +21,29 @@
       },
       "zone": {
         "title": "Zone Home Assistant",
-        "data": { "zone": "Zone" },
-        "data_description": { "zone": "L'adresse la plus proche du centre de la zone est retenue. Déplacer la zone ensuite ne la change pas : utilisez Reconfigurer." }
+        "data": {
+          "zone": "Zone"
+        },
+        "data_description": {
+          "zone": "L'adresse la plus proche du centre de la zone est retenue. Déplacer la zone ensuite ne la change pas : utilisez Reconfigurer."
+        }
       },
       "map": {
         "title": "Point sur la carte",
-        "data": { "location": "Position" },
-        "data_description": { "location": "L'adresse la plus proche (à moins de 100 m) du référentiel d'Angers Loire Métropole est retenue." }
+        "data": {
+          "location": "Position"
+        },
+        "data_description": {
+          "location": "L'adresse la plus proche (à moins de 100 m) du référentiel d'Angers Loire Métropole est retenue."
+        }
       },
       "address": {
         "title": "Adresse",
-        "data": { "number": "Numéro", "street": "Rue", "commune": "Commune" },
+        "data": {
+          "number": "Numéro",
+          "street": "Rue",
+          "commune": "Commune"
+        },
         "data_description": {
           "number": "Numéro dans la rue, par exemple 12.",
           "street": "Nom de la voie, par exemple rue du Mail. Une partie du nom suffit.",
@@ -40,7 +52,9 @@
       },
       "pick": {
         "title": "Plusieurs adresses correspondent",
-        "data": { "candidate": "Adresse" }
+        "data": {
+          "candidate": "Adresse"
+        }
       },
       "confirm": {
         "title": "Confirmer l'adresse",
@@ -48,8 +62,12 @@
       },
       "modules": {
         "title": "Modules",
-        "data": { "modules": "Modules à activer" },
-        "data_description": { "modules": "Chaque module crée son propre appareil. D'autres modules arriveront dans les prochaines versions." }
+        "data": {
+          "modules": "Modules à activer"
+        },
+        "data_description": {
+          "modules": "Chaque module crée son propre appareil. D'autres modules arriveront dans les prochaines versions."
+        }
       }
     },
     "error": {
@@ -67,8 +85,14 @@
     "step": {
       "init": {
         "title": "Modules",
-        "data": { "modules": "Modules à activer" },
-        "data_description": { "modules": "Chaque module crée son propre appareil. Un module désactivé ne fait aucune requête." }
+        "data": {
+          "modules": "Modules à activer",
+          "recycling_centre": "Déchèterie"
+        },
+        "data_description": {
+          "modules": "Chaque module crée son propre appareil. Un module désactivé ne fait aucune requête.",
+          "recycling_centre": "La plus proche de l'adresse, ou une déchèterie précise d'Angers Loire Métropole."
+        }
       }
     }
   },
@@ -81,6 +105,116 @@
         "parking": "Parkings",
         "works": "Travaux",
         "lez": "Zone à faibles émissions (ZFE)"
+      }
+    },
+    "recycling_centre": {
+      "options": {
+        "nearest": "La plus proche"
+      }
+    }
+  },
+  "device": {
+    "waste": {
+      "name": "Déchets"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "collection_today_household": {
+        "name": "Ordures ménagères aujourd'hui"
+      },
+      "collection_tomorrow_household": {
+        "name": "Ordures ménagères demain"
+      },
+      "collection_today_recycling": {
+        "name": "Tri aujourd'hui"
+      },
+      "collection_tomorrow_recycling": {
+        "name": "Tri demain"
+      },
+      "collection_today_other": {
+        "name": "Collecte {category} aujourd'hui"
+      },
+      "collection_tomorrow_other": {
+        "name": "Collecte {category} demain"
+      },
+      "recycling_centre_open": {
+        "name": "Déchèterie ouverte",
+        "state_attributes": {
+          "name": {
+            "name": "Nom"
+          },
+          "address": {
+            "name": "Adresse"
+          },
+          "phone": {
+            "name": "Téléphone"
+          },
+          "today": {
+            "name": "Horaires du jour"
+          }
+        }
+      }
+    },
+    "calendar": {
+      "collections": {
+        "name": "Collectes"
+      }
+    },
+    "sensor": {
+      "next_collection_household": {
+        "name": "Prochaine collecte ordures ménagères",
+        "state_attributes": {
+          "next_dates": {
+            "name": "Prochaines dates"
+          },
+          "days_until": {
+            "name": "Jours restants"
+          },
+          "exception": {
+            "name": "Jour décalé"
+          },
+          "sectors": {
+            "name": "Secteurs"
+          }
+        }
+      },
+      "next_collection_recycling": {
+        "name": "Prochaine collecte tri",
+        "state_attributes": {
+          "next_dates": {
+            "name": "Prochaines dates"
+          },
+          "days_until": {
+            "name": "Jours restants"
+          },
+          "exception": {
+            "name": "Jour décalé"
+          },
+          "sectors": {
+            "name": "Secteurs"
+          }
+        }
+      },
+      "next_collection_other": {
+        "name": "Prochaine collecte {category}",
+        "state_attributes": {
+          "next_dates": {
+            "name": "Prochaines dates"
+          },
+          "days_until": {
+            "name": "Jours restants"
+          },
+          "exception": {
+            "name": "Jour décalé"
+          },
+          "sectors": {
+            "name": "Secteurs"
+          }
+        }
+      },
+      "recycling_centre_next_change": {
+        "name": "Déchèterie : prochain changement"
       }
     }
   }

@@ -20,7 +20,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.setup import async_setup_component
 
-from .conftest import BEAUCOUZE, OUTSIDE, recorded_address
+from .conftest import BEAUCOUZE, OUTSIDE, Portal, recorded_address
 
 pytestmark = pytest.mark.usefixtures("mock_setup_entry")
 
@@ -52,7 +52,7 @@ async def _finish(hass: HomeAssistant, result: dict) -> dict:
     )
 
 
-async def test_zone(hass: HomeAssistant, portal: AiohttpClientMocker) -> None:
+async def test_zone(hass: HomeAssistant, portal: Portal) -> None:
     """A zone is turned into the closest address of the register."""
     hass.config.latitude, hass.config.longitude = BEAUCOUZE
     assert await async_setup_component(hass, "zone", {})
@@ -74,7 +74,7 @@ async def test_zone(hass: HomeAssistant, portal: AiohttpClientMocker) -> None:
     assert result["result"].unique_id == "49020_2323_2"
 
 
-async def test_map(hass: HomeAssistant, portal: AiohttpClientMocker) -> None:
+async def test_map(hass: HomeAssistant, portal: Portal) -> None:
     """A point on the map is turned into the closest address."""
     result = await _start(hass, "map")
     result = await hass.config_entries.flow.async_configure(
@@ -86,7 +86,7 @@ async def test_map(hass: HomeAssistant, portal: AiohttpClientMocker) -> None:
     assert result["data"][CONF_LOCATION_SOURCE] == "map"
 
 
-async def test_outside_area(hass: HomeAssistant, portal: AiohttpClientMocker) -> None:
+async def test_outside_area(hass: HomeAssistant, portal: Portal) -> None:
     """A point outside Angers Loire Métropole is refused, then corrected."""
     result = await _start(hass, "map")
     result = await hass.config_entries.flow.async_configure(
@@ -114,9 +114,7 @@ async def test_cannot_connect(
     assert result["errors"] == {"base": "cannot_connect"}
 
 
-async def test_address_single_match(
-    hass: HomeAssistant, portal: AiohttpClientMocker
-) -> None:
+async def test_address_single_match(hass: HomeAssistant, portal: Portal) -> None:
     """A typed address with one match goes straight to confirmation."""
     result = await _start(hass, "address")
     result = await hass.config_entries.flow.async_configure(
@@ -130,9 +128,7 @@ async def test_address_single_match(
     assert result["data"][CONF_LOCATION_SOURCE] == "address"
 
 
-async def test_address_several_matches(
-    hass: HomeAssistant, portal: AiohttpClientMocker
-) -> None:
+async def test_address_several_matches(hass: HomeAssistant, portal: Portal) -> None:
     """Several matches are offered in a list."""
     result = await _start(hass, "address")
     result = await hass.config_entries.flow.async_configure(
@@ -150,9 +146,7 @@ async def test_address_several_matches(
     assert result["title"] == "2 RUE MAILLE, ANGERS"
 
 
-async def test_address_not_found(
-    hass: HomeAssistant, portal: AiohttpClientMocker
-) -> None:
+async def test_address_not_found(hass: HomeAssistant, portal: Portal) -> None:
     """No match shows an error and keeps the form."""
     result = await _start(hass, "address")
     result = await hass.config_entries.flow.async_configure(
@@ -162,9 +156,7 @@ async def test_address_not_found(
     assert result["errors"] == {"base": "address_not_found"}
 
 
-async def test_already_configured(
-    hass: HomeAssistant, portal: AiohttpClientMocker
-) -> None:
+async def test_already_configured(hass: HomeAssistant, portal: Portal) -> None:
     """The same address cannot be added twice."""
     MockConfigEntry(domain=DOMAIN, unique_id=CAMELIAS.unique_id).add_to_hass(hass)
     result = await _start(hass, "map")
@@ -176,7 +168,7 @@ async def test_already_configured(
     assert result["reason"] == "already_configured"
 
 
-async def test_reconfigure(hass: HomeAssistant, portal: AiohttpClientMocker) -> None:
+async def test_reconfigure(hass: HomeAssistant, portal: Portal) -> None:
     """Reconfiguring stores the new address."""
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -204,8 +196,8 @@ async def test_reconfigure(hass: HomeAssistant, portal: AiohttpClientMocker) -> 
     assert entry.data[CONF_LOCATION_SOURCE] == "map"
 
 
-async def test_options(hass: HomeAssistant) -> None:
-    """Modules can be changed afterwards."""
+async def test_options(hass: HomeAssistant, portal: Portal) -> None:
+    """Modules and the recycling centre can be changed afterwards."""
     entry = MockConfigEntry(
         domain=DOMAIN,
         unique_id=CAMELIAS.unique_id,
@@ -215,8 +207,36 @@ async def test_options(hass: HomeAssistant) -> None:
     entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["step_id"] == "init"
+    selector = result["data_schema"].schema["recycling_centre"]
+    centres = [option["value"] for option in selector.config["options"]]
+    assert centres[0] == "nearest"
+    assert "Brunelleries (Bouchemaine)" in centres
+    assert len(centres) == 11
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {CONF_MODULES: []}
+        result["flow_id"],
+        {CONF_MODULES: [], "recycling_centre": "Brunelleries (Bouchemaine)"},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {CONF_MODULES: []}
+    assert entry.options == {
+        CONF_MODULES: [],
+        "recycling_centre": "Brunelleries (Bouchemaine)",
+    }
+
+
+async def test_options_offline(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Without the portal, only the closest centre is offered."""
+    aioclient_mock.get(
+        f"{API_BASE_URL}/decheterie-angers-loire-metropole/records", status=503
+    )
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=CAMELIAS.unique_id,
+        data={CONF_ADDRESS: CAMELIAS.as_dict(), CONF_LOCATION_SOURCE: "map"},
+        options={CONF_MODULES: ["waste"]},
+    )
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    selector = result["data_schema"].schema["recycling_centre"]
+    assert [o["value"] for o in selector.config["options"]] == ["nearest"]

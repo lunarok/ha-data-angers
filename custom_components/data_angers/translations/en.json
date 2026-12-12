@@ -21,17 +21,29 @@
       },
       "zone": {
         "title": "Home Assistant zone",
-        "data": { "zone": "Zone" },
-        "data_description": { "zone": "The closest address to the centre of this zone is used. Moving the zone later does not change it: use Reconfigure." }
+        "data": {
+          "zone": "Zone"
+        },
+        "data_description": {
+          "zone": "The closest address to the centre of this zone is used. Moving the zone later does not change it: use Reconfigure."
+        }
       },
       "map": {
         "title": "Point on the map",
-        "data": { "location": "Location" },
-        "data_description": { "location": "The closest address (within 100 m) in the Angers Loire Métropole address register is used." }
+        "data": {
+          "location": "Location"
+        },
+        "data_description": {
+          "location": "The closest address (within 100 m) in the Angers Loire Métropole address register is used."
+        }
       },
       "address": {
         "title": "Address",
-        "data": { "number": "Number", "street": "Street", "commune": "Commune" },
+        "data": {
+          "number": "Number",
+          "street": "Street",
+          "commune": "Commune"
+        },
         "data_description": {
           "number": "Street number, e.g. 12.",
           "street": "Street name, e.g. rue du Mail. Part of the name is enough.",
@@ -40,7 +52,9 @@
       },
       "pick": {
         "title": "Several addresses match",
-        "data": { "candidate": "Address" }
+        "data": {
+          "candidate": "Address"
+        }
       },
       "confirm": {
         "title": "Confirm the address",
@@ -48,8 +62,12 @@
       },
       "modules": {
         "title": "Modules",
-        "data": { "modules": "Modules to enable" },
-        "data_description": { "modules": "Each module creates its own device. More modules will come in future versions." }
+        "data": {
+          "modules": "Modules to enable"
+        },
+        "data_description": {
+          "modules": "Each module creates its own device. More modules will come in future versions."
+        }
       }
     },
     "error": {
@@ -67,8 +85,14 @@
     "step": {
       "init": {
         "title": "Modules",
-        "data": { "modules": "Modules to enable" },
-        "data_description": { "modules": "Each module creates its own device. Disabled modules make no request." }
+        "data": {
+          "modules": "Modules to enable",
+          "recycling_centre": "Recycling centre"
+        },
+        "data_description": {
+          "modules": "Each module creates its own device. Disabled modules make no request.",
+          "recycling_centre": "The one closest to the address, or a given recycling centre of Angers Loire Métropole."
+        }
       }
     }
   },
@@ -81,6 +105,116 @@
         "parking": "Car parks",
         "works": "Roadworks",
         "lez": "Low emission zone (ZFE)"
+      }
+    },
+    "recycling_centre": {
+      "options": {
+        "nearest": "The closest one"
+      }
+    }
+  },
+  "device": {
+    "waste": {
+      "name": "Waste"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "collection_today_household": {
+        "name": "Household waste today"
+      },
+      "collection_tomorrow_household": {
+        "name": "Household waste tomorrow"
+      },
+      "collection_today_recycling": {
+        "name": "Recycling today"
+      },
+      "collection_tomorrow_recycling": {
+        "name": "Recycling tomorrow"
+      },
+      "collection_today_other": {
+        "name": "{category} collection today"
+      },
+      "collection_tomorrow_other": {
+        "name": "{category} collection tomorrow"
+      },
+      "recycling_centre_open": {
+        "name": "Recycling centre open",
+        "state_attributes": {
+          "name": {
+            "name": "Name"
+          },
+          "address": {
+            "name": "Address"
+          },
+          "phone": {
+            "name": "Phone"
+          },
+          "today": {
+            "name": "Today's hours"
+          }
+        }
+      }
+    },
+    "calendar": {
+      "collections": {
+        "name": "Collections"
+      }
+    },
+    "sensor": {
+      "next_collection_household": {
+        "name": "Next household waste collection",
+        "state_attributes": {
+          "next_dates": {
+            "name": "Next dates"
+          },
+          "days_until": {
+            "name": "Days left"
+          },
+          "exception": {
+            "name": "Shifted day"
+          },
+          "sectors": {
+            "name": "Sectors"
+          }
+        }
+      },
+      "next_collection_recycling": {
+        "name": "Next recycling collection",
+        "state_attributes": {
+          "next_dates": {
+            "name": "Next dates"
+          },
+          "days_until": {
+            "name": "Days left"
+          },
+          "exception": {
+            "name": "Shifted day"
+          },
+          "sectors": {
+            "name": "Sectors"
+          }
+        }
+      },
+      "next_collection_other": {
+        "name": "Next {category} collection",
+        "state_attributes": {
+          "next_dates": {
+            "name": "Next dates"
+          },
+          "days_until": {
+            "name": "Days left"
+          },
+          "exception": {
+            "name": "Shifted day"
+          },
+          "sectors": {
+            "name": "Sectors"
+          }
+        }
+      },
+      "recycling_centre_next_change": {
+        "name": "Recycling centre next change"
       }
     }
   }

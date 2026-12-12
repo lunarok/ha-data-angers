@@ -38,9 +38,11 @@ from .const import (
     CONF_LOCATION_SOURCE,
     CONF_MODULES,
     CONF_NUMBER,
+    CONF_RECYCLING_CENTRE,
     CONF_STREET,
     CONF_ZONE,
     DOMAIN,
+    NEAREST_CENTRE,
     SOURCE_ADDRESS,
     SOURCE_MAP,
     SOURCE_ZONE,
@@ -317,7 +319,7 @@ class DataAngersConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class DataAngersOptionsFlow(OptionsFlow):
-    """Change the enabled modules."""
+    """Change the enabled modules and the recycling centre."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -325,7 +327,32 @@ class DataAngersOptionsFlow(OptionsFlow):
         """Manage the options."""
         if user_input is not None:
             return self.async_create_entry(data=user_input)
-        current = list(self.config_entry.options.get(CONF_MODULES, AVAILABLE_MODULES))
-        return self.async_show_form(
-            step_id="init", data_schema=_modules_schema(current)
+        options = self.config_entry.options
+        current = list(options.get(CONF_MODULES, AVAILABLE_MODULES))
+        centre = options.get(CONF_RECYCLING_CENTRE, NEAREST_CENTRE)
+        centres = [SelectOptionDict(value=NEAREST_CENTRE, label=NEAREST_CENTRE)]
+        try:
+            found = await DataAngersClient(
+                async_get_clientsession(self.hass)
+            ).async_recycling_centres()
+        except DataAngersError:
+            _LOGGER.warning("Could not list the recycling centres")
+            found = []
+        centres.extend(
+            SelectOptionDict(value=c.name, label=c.name)
+            for c in sorted(found, key=lambda c: c.name)
         )
+        if centre not in {option["value"] for option in centres}:
+            centres.append(SelectOptionDict(value=centre, label=centre))
+        schema = _modules_schema(current).extend(
+            {
+                vol.Required(CONF_RECYCLING_CENTRE, default=centre): SelectSelector(
+                    SelectSelectorConfig(
+                        options=centres,
+                        mode=SelectSelectorMode.DROPDOWN,
+                        translation_key=CONF_RECYCLING_CENTRE,
+                    )
+                )
+            }
+        )
+        return self.async_show_form(step_id="init", data_schema=schema)

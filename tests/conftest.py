@@ -52,10 +52,21 @@ def _recorder() -> ModuleType:
     return module
 
 
-RECORDED_QUERIES: dict[tuple[str, frozenset], str] = {
-    (dataset, frozenset(params.items())): name
-    for name, (dataset, params) in _recorder().fixtures(RECORDED_ON).items()
-}
+_DATE = re.compile(r"date'\d{4}-\d{2}-\d{2}'")
+
+
+def _key(dataset: str, params: Any, *, any_date: bool = False) -> tuple:
+    items = dict(params)
+    if any_date and "where" in items:
+        items["where"] = _DATE.sub("date'*'", items["where"])
+    return dataset, frozenset(items.items())
+
+
+_RECORDED = _recorder().fixtures(RECORDED_ON)
+RECORDED_QUERIES = {_key(d, p): name for name, (d, p) in _RECORDED.items()}
+# Same queries whatever the day: for tests where the clock moves on and the
+# integration refreshes with later dates.
+RECORDED_ANY_DAY = {_key(d, p, any_date=True): n for n, (d, p) in _RECORDED.items()}
 
 
 def recorded_address(name: str) -> Address:
@@ -68,19 +79,29 @@ def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Enable custom integrations in every test."""
 
 
+class Portal:
+    """Settings of the fake portal."""
+
+    # Answer dated queries recorded on another day (the clock moved on).
+    any_day = False
+
+
 @pytest.fixture
-def portal(aioclient_mock: AiohttpClientMocker) -> AiohttpClientMocker:
+def portal(aioclient_mock: AiohttpClientMocker) -> Portal:
     """Serve the recorded answers of data.angers.fr."""
+    settings = Portal()
 
     async def respond(method: str, url: URL, data: Any) -> AiohttpClientMockResponse:
         dataset = url.path.split("/")[-2]
-        name = RECORDED_QUERIES.get((dataset, frozenset(url.query.items())))
+        name = RECORDED_QUERIES.get(_key(dataset, url.query))
+        if name is None and settings.any_day:
+            name = RECORDED_ANY_DAY.get(_key(dataset, url.query, any_date=True))
         if name is None:
             raise AssertionError(f"No recorded answer for {url}")
         return AiohttpClientMockResponse(method, url, json=load_fixture(name))
 
     aioclient_mock.get(re.compile(re.escape(API_BASE_URL)), side_effect=respond)
-    return aioclient_mock
+    return settings
 
 
 @pytest.fixture
