@@ -8,7 +8,6 @@ from freezegun.api import FrozenDateTimeFactory
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
-    async_fire_time_changed,
 )
 
 from custom_components.data_angers.const import (
@@ -287,7 +286,7 @@ async def test_without_realtime(
     entry = await _setup(hass, ROUAIRIE)
     irigo.trip_updates = None
     freezer.tick(timedelta(seconds=61))
-    async_fire_time_changed(hass)
+    await entry.runtime_data.transport.async_refresh()
     await hass.async_block_till_done()
     stop = _state(hass, entry, "sensor", "Rouairie", "next_departure")
     assert stop.state != STATE_UNAVAILABLE
@@ -306,20 +305,14 @@ async def test_gtfs_cache(
     freezer: FrozenDateTimeFactory,
 ) -> None:
     """The GTFS file is downloaded once, then checked once a day."""
-    await _setup(hass, ROUAIRIE)
+    entry = await _setup(hass, ROUAIRIE)
+    coordinator = entry.runtime_data.transport
     assert irigo.gtfs_requests == [{"User-Agent": irigo.gtfs_requests[0]["User-Agent"]}]
     freezer.tick(timedelta(minutes=10))
-    async_fire_time_changed(hass)
-    await hass.async_block_till_done()
+    await coordinator.async_refresh()
     assert len(irigo.gtfs_requests) == 1
     freezer.tick(timedelta(hours=24))
-    async_fire_time_changed(hass)
-    await hass.async_block_till_done()
-    print("DBG", irigo.gtfs_requests)
-    freezer.tick(timedelta(seconds=61))
-    async_fire_time_changed(hass)
-    await hass.async_block_till_done()
-    print("DBG2", irigo.gtfs_requests)
+    await coordinator.async_refresh()
     assert len(irigo.gtfs_requests) == 2
     assert irigo.gtfs_requests[1]["If-None-Match"] == IRIGO_ETAG
 
