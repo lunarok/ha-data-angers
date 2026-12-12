@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 
 from .api import Address, AtmoDataClient, DataAngersClient
 from .const import (
@@ -18,6 +23,7 @@ from .const import (
     CONF_MODULES,
     CONF_POLLEN_SPECIES,
     CONF_RECYCLING_CENTRE,
+    DOMAIN,
     MODULE_AIR,
     MODULE_EPISODES,
     MODULE_POLLEN,
@@ -58,6 +64,29 @@ class DataAngersData:
 
 
 type DataAngersConfigEntry = ConfigEntry[DataAngersData]
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+# Lovelace cards shipped with the integration, served from frontend/.
+CARDS_URL = f"/{DOMAIN}/frontend"
+CARDS = ["data-angers-cards.js"]
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Serve the Lovelace cards and load them in every dashboard."""
+    integration = await async_get_integration(hass, DOMAIN)
+    await hass.http.async_register_static_paths(
+        [
+            StaticPathConfig(
+                CARDS_URL, str(Path(__file__).parent / "frontend"), cache_headers=False
+            )
+        ]
+    )
+    if "frontend" in hass.config.components:
+        for card in CARDS:
+            # The version makes browsers load the card again after an update.
+            add_extra_js_url(hass, f"{CARDS_URL}/{card}?v={integration.version}")
+    return True
 
 
 def _platforms(entry: DataAngersConfigEntry) -> list[Platform]:

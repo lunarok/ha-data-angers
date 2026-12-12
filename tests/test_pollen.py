@@ -215,10 +215,21 @@ async def test_pollen_index(
         "2026-12-13"
     )
     registry = er.async_get(hass)
-    entry = registry.async_get(
-        _entity_id(hass, "sensor", "pollen_index_birch_tomorrow")
-    )
-    assert entry.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    for key in (
+        "pollen_index_birch_tomorrow",
+        "pollen_index_day_after",
+        "pollen_index_value",
+    ):
+        entry = registry.async_get(_entity_id(hass, "sensor", key))
+        assert entry.disabled_by is er.RegistryEntryDisabler.INTEGRATION, key
+
+    # The concentration is a measurement, without device class.
+    concentration = _state(hass, "sensor", "pollen_concentration_ragweed")
+    assert concentration.state == "0.0"
+    assert concentration.attributes["unit_of_measurement"] == "grains/m³"
+    assert concentration.attributes["state_class"] == "measurement"
+    assert "device_class" not in concentration.attributes
+    assert concentration.entity_id == "sensor.pollen_ragweed_concentration"
 
     # Logged in once, then the token is sent with the query.
     logins = [c for c in aioclient_mock.mock_calls if c[1].path.endswith("/login")]
@@ -226,6 +237,25 @@ async def test_pollen_index(
     assert logins[0][2] == ACCOUNT | {"username": "test@example.com"}
     query = next(c for c in aioclient_mock.mock_calls if "pollens" in c[1].path)
     assert query[3]["Authorization"] == "Bearer test-token"
+
+
+@pytest.mark.usefixtures("paris")
+async def test_pollen_index_disabled_sensors(
+    hass: HomeAssistant, portal: Portal
+) -> None:
+    """The day after tomorrow and the numeric index, once enabled."""
+    registry = er.async_get(hass)
+    for key in ("pollen_index_day_after", "pollen_index_value"):
+        registry.async_get_or_create(
+            "sensor", DOMAIN, f"{CAMELIAS.unique_id}_{key}", disabled_by=None
+        )
+    await _setup(hass)
+    day_after = _state(hass, "sensor", "pollen_index_day_after")
+    assert day_after.state == "very_low"
+    assert day_after.attributes["date"] == "2026-12-14"
+    value = _state(hass, "sensor", "pollen_index_value")
+    assert value.state == "1"
+    assert value.attributes["state_class"] == "measurement"
 
 
 async def test_pollen_index_midnight(

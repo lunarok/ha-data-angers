@@ -9,7 +9,7 @@
 
 Une intégration Home Assistant qui rassemble les données publiques utiles au quotidien sur **Angers Loire Métropole** (29 communes), à partir du portail [data.angers.fr](https://data.angers.fr).
 
-> **État : en développement.** La 0.3.4 ajoute les épisodes de pollution et l'alerte pollen. Les transports Irigo arrivent en 0.4.0.
+> **État : en développement.** La 0.3.5 ajoute les cartes de tableau de bord Qualité de l'air et Pollen, les concentrations de pollen et les indices en nombre pour les statistiques. Les transports Irigo arrivent en 0.4.0.
 
 ## Fonctionnalités
 
@@ -22,7 +22,8 @@ Une intégration Home Assistant qui rassemble les données publiques utiles au q
 | Pollen | 0.3 | Indice pollen de votre commune et niveau de 6 pollens (compte Atmo Data gratuit), espèces en émission au pollinarium d'Angers. |
 | Transports Irigo | 0.4 | Prochains passages à vos arrêts (temps réel), perturbations. |
 | Parkings, travaux, ZFE | 0.5 | Places libres, chantiers à proximité, présence dans la ZFE. |
-| Cartes du tableau de bord | à venir | Une carte Lovelace fournie avec l'intégration pour chaque type d'appareil (déchets, qualité de l'air, pollens…). |
+| Cartes Qualité de l'air et Pollen | 0.3.5 | Cartes Lovelace fournies avec l'intégration, une par appareil : qualité de l'air et épisodes de pollution ; pollen et pollinarium. |
+| Autres cartes du tableau de bord | à venir | Une carte pour les autres types d'appareil (déchets, Irigo…). |
 
 Déchets, Qualité de l'air et Pollen sont des appareils du même lieu. Les transports Irigo seront un autre type d'appareil, un par arrêt suivi.
 
@@ -100,6 +101,7 @@ L'appareil **Qualité de l'air** rassemble :
 |---|---|
 | Indice / Indice demain | Indice de votre commune, par Air Pays de la Loire : bon, moyen, dégradé, mauvais, très mauvais, extrêmement mauvais (ou événement). Attributs : valeur numérique (1 à 6), couleur officielle, jour, dernière mise à jour. |
 | Indice PM2,5, PM10, O₃, NO₂, SO₂ | Sous-indice de chaque polluant aujourd'hui ; l'indice est le plus mauvais d'entre eux. Les mêmes pour demain, désactivés par défaut. |
+| Valeur de l'indice | L'indice du jour en nombre (1 à 6), avec des statistiques à long terme pour les graphiques d'historique. Désactivé par défaut. |
 
 - L'indice porte sur la commune de l'adresse ; les capteurs du jour prennent les valeurs du lendemain à minuit. Rafraîchi toutes les heures, sans compte.
 - À partir du **5 janvier 2027**, l'indice national change (seuils abaissés, valeurs horaires) : attendez-vous à plus de jours « dégradé », sans que l'air soit pour autant plus pollué.
@@ -124,6 +126,9 @@ L'appareil **Pollen** rassemble :
 |---|---|
 | Indice / Indice demain | Indice pollen de votre commune (Atmo France, calculé par Air Pays de la Loire) : très faible, faible, modéré, élevé, très élevé, extrêmement élevé. Attributs : valeur (1 à 6), pollens responsables (vide à « très faible » : Atmo France cite alors les six), alerte, source, jour, mise à jour. |
 | Indice aulne, bouleau, graminées, armoise, ambroisie, olivier | Niveau de chaque pollen aujourd'hui, avec la concentration modélisée et son unité (grains/m³) en attributs. Les mêmes pour demain, désactivés par défaut. |
+| Indice après-demain | Le même indice à deux jours. Désactivé par défaut. |
+| Valeur de l'indice | L'indice du jour en nombre (1 à 6), avec des statistiques à long terme. Désactivé par défaut. |
+| Concentration aulne, bouleau, graminées, armoise, ambroisie, olivier | Concentration modélisée du jour en grains/m³, avec des statistiques à long terme pour suivre une saison pollinique. |
 | Alerte | « Alerte » quand Atmo France déclenche une alerte pollen aujourd'hui pour votre commune. |
 | Espèces en émission | Nombre d'espèces qui émettent du pollen en ce moment au pollinarium sentinelle d'Angers (parc de Bellefontaine). Attributs : leurs noms, leurs groupes et la dernière mise à jour du pollinarium. |
 | *Espèce* en émission | « En émission » quand l'espèce émet du pollen, sinon « Pas d'émission ». Seulement pour les espèces cochées dans **Configurer** (16 espèces : aulne, noisetier, bouleau, chêne, cyprès, frêne, saule, graminées, plantain, armoise…). |
@@ -143,6 +148,22 @@ actions:
     data:
       message: "Début des pollens de bouleau à Angers."
 ```
+
+## Cartes du tableau de bord
+
+L'intégration fournit une carte par type d'appareil, chargée automatiquement (rien à ajouter dans **Ressources**). Dans un tableau de bord : **Ajouter une carte**, cherchez **Data Angers**, puis choisissez le lieu. Chaque carte trouve seule les capteurs de son appareil ; son titre est le nom de l'appareil, sauf si vous en saisissez un.
+
+- **Data Angers — Air quality** : indice aujourd'hui et demain dans sa couleur officielle, chaque polluant sur une barre à 6 niveaux, et un bandeau quand un épisode de pollution (information ou alerte) est annoncé.
+- **Data Angers — Pollen** : indice aujourd'hui et demain, chaque pollen sur une barre à 6 niveaux avec sa concentration, l'alerte pollen et les espèces en émission au pollinarium d'Angers.
+
+```yaml
+type: custom:data-angers-air-card   # ou custom:data-angers-pollen-card
+entry: <le lieu, choisi dans l'éditeur visuel>
+show_tomorrow: true
+show_pollinarium: true              # carte Pollen seulement
+```
+
+Après une mise à jour, rechargez la page (Ctrl+F5) si une carte ne change pas.
 
 ## Données et licences
 

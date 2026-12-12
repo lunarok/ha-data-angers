@@ -1,11 +1,15 @@
 {
   "domain": "data_angers",
   "name": "Data Angers",
+  "after_dependencies": [
+    "frontend"
+  ],
   "codeowners": [
     "@lunarok"
   ],
   "config_flow": true,
   "dependencies": [
+    "http",
     "zone"
   ],
   "documentation": "https://github.com/lunarok/ha-data-angers",
@@ -13,5 +17,5 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/lunarok/ha-data-angers/issues",
   "requirements": [],
-  "version": "0.3.4"
+  "version": "0.3.5"
 }
