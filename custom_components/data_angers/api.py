@@ -199,12 +199,16 @@ class AirIndex:
 
 @dataclass(frozen=True, slots=True)
 class AirForecast:
-    """The air quality index of a commune for one day."""
+    """The air quality index of a commune for one day.
+
+    updated is the publication time of the dataset when the portal gives it,
+    else the day of the record's last change (date_modif has no time).
+    """
 
     day: date
     index: AirIndex
     pollutants: dict[str, AirIndex]
-    updated: date | None
+    updated: datetime | date | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -296,6 +300,15 @@ def air_index(label: Any, value: Any, color: Any) -> AirIndex:
         value=number if level else None,
         color=_str_or_none(color) if level else None,
     )
+
+
+def parse_bool(value: Any) -> bool:
+    """A flag of an API: true/false, "true"/"false", "oui"/"non", 1/0."""
+    if isinstance(value, str):
+        return value.strip().casefold() in ("true", "1", "oui", "yes", "vrai")
+    if isinstance(value, (int, float)):
+        return value != 0
+    return value is True
 
 
 def _str_or_none(value: Any) -> str | None:
@@ -704,7 +717,7 @@ def parse_pollen_index(payload: Any) -> list[PollenForecast]:
                     for name in str(props.get("pollen_resp") or "").split()
                     if name in POLLEN_RESPONSIBLE
                 ],
-                alert=bool(props.get("alerte")),
+                alert=parse_bool(props.get("alerte")),
                 source=_str_or_none(props.get("source")),
                 updated=updated,
             )

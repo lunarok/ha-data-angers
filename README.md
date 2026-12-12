@@ -114,17 +114,17 @@ The **Pollen** device gathers:
 | Index / Index tomorrow | Pollen index of your commune (Atmo France, computed by Air Pays de la Loire): very low, low, moderate, high, very high, extremely high. Attributes: value (1 to 6), responsible pollen, alert, day, update. |
 | Alder, birch, grass, mugwort, ragweed, olive index | Level of each pollen today, with the modelled concentration (grains/m³) as an attribute. The same for tomorrow, disabled by default. |
 | Species emitting | Number of species releasing pollen now at the pollinarium sentinelle of Angers (Parc Bellefontaine). Attributes: their names, groups and when the pollinarium was last updated. |
-| *Species* emitting | On when the species releases pollen. Only for the species ticked in **Configure** (16 species: alder, hazel, birch, oak, cypress, ash, willow, grasses, plantain, mugwort…). |
+| *Species* emitting | "Emitting" when the species releases pollen, else "Not emitting". Only for the species ticked in **Configure** (16 species: alder, hazel, birch, oak, cypress, ash, willow, grasses, plantain, mugwort…). |
 
 - The two sources complement each other: the **index** is a modelled forecast by commune (today, tomorrow); the **pollinarium** tells which species gardeners see releasing pollen now in Angers, often before the index rises.
 - Refreshed every hour (index) and every 3 hours (pollinarium).
 
-Example, a notification when birch pollen starts:
+Example, a notification when birch pollen starts. Entity IDs follow the language of Home Assistant when they are created, and species keep their French name (Bouleau): in French, the ID is `binary_sensor.pollen_bouleau_en_emission`. Check yours in **Settings → Devices & services → Entities**.
 
 ```yaml
 triggers:
   - trigger: state
-    entity_id: binary_sensor.pollen_birch_emitting
+    entity_id: binary_sensor.pollen_bouleau_emitting
     to: "on"
 actions:
   - action: notify.notify

@@ -209,6 +209,10 @@
       },
       "pollen_species": {
         "name": "{species} en émission",
+        "state": {
+          "on": "En émission",
+          "off": "Pas d'émission"
+        },
         "state_attributes": {
           "latin_name": {
             "name": "Nom latin"

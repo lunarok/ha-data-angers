@@ -90,6 +90,16 @@ def _state(hass: HomeAssistant, domain: str, key: str):
     return state
 
 
+@pytest.mark.usefixtures("paris")
+async def test_air_quality_without_metadata(
+    hass: HomeAssistant, portal: Portal
+) -> None:
+    """Without the publication time of the portal, the day of the record."""
+    portal.overrides["air_dataset"] = {"metas": {}}
+    await _setup(hass)
+    assert _state(hass, "sensor", "air_quality").attributes["updated"] == ("2026-12-12")
+
+
 # Parsing -----------------------------------------------------------------
 
 
@@ -134,7 +144,7 @@ async def test_air_quality(hass: HomeAssistant, portal: Portal) -> None:
     assert today.attributes["value"] == 2
     assert today.attributes["color"] == "#50ccaa"
     assert today.attributes["date"] == "2026-12-12"
-    assert today.attributes["updated"] == "2026-12-12"
+    assert today.attributes["updated"] == "2026-12-12T08:52:58.823000+01:00"
     assert today.attributes["device_class"] == "enum"
     assert today.attributes["options"][0] == "good"
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 import logging
 import math
@@ -37,6 +37,7 @@ from .const import (
     CATEGORY_HOUSEHOLD,
     CATEGORY_RECYCLING,
     COLLECTION_DAYS,
+    DATASET_AIR_QUALITY,
     DATASET_POLLINARIUM,
     DOMAIN,
     NEAREST_CENTRE,
@@ -293,6 +294,20 @@ class AirQualityCoordinator(DataUpdateCoordinator[dict[date, AirForecast]]):
             forecasts = await self._client.async_air_quality(self._address.insee, today)
         except DataAngersError as err:
             raise UpdateFailed(f"Error fetching the air quality: {err}") from err
+        # date_modif has no time: the dataset metadata tells when it was
+        # published, which shows late publications. Optional.
+        try:
+            published = await self._client.async_dataset_modified(DATASET_AIR_QUALITY)
+        except DataAngersError:
+            published = None
+        if published is not None:
+            published = dt_util.as_local(published)
+            forecasts = [
+                replace(f, updated=published)
+                if f.updated is None or f.updated <= published.date()
+                else f
+                for f in forecasts
+            ]
         return {f.day: f for f in forecasts if (f.day - today).days < AIR_DAYS}
 
     def forecast(self, offset: int) -> AirForecast | None:
