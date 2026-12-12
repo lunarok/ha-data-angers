@@ -73,23 +73,23 @@
         "title": "Atmo Data account",
         "description": "The pollen module reads the pollen index from Atmo Data, the API of Atmo France. The account is free: [request it here]({url}). Atmo France may take a few days to validate it.",
         "data": {
-          "username": "E-mail",
+          "username": "Username",
           "password": "Password"
         },
         "data_description": {
-          "username": "The e-mail address of the Atmo Data account.",
+          "username": "The username chosen when signing up to Atmo Data, not the e-mail address.",
           "password": "The password of the Atmo Data account."
         }
       },
       "reauth_confirm": {
         "title": "Reconnect Atmo Data",
-        "description": "Atmo Data refused the account, or none is stored. Enter the e-mail and password again.",
+        "description": "Atmo Data refused the account, or none is stored. Enter the username and password again.",
         "data": {
-          "username": "E-mail",
+          "username": "Username",
           "password": "Password"
         },
         "data_description": {
-          "username": "The e-mail address of the Atmo Data account.",
+          "username": "The username chosen when signing up to Atmo Data, not the e-mail address.",
           "password": "The password of the Atmo Data account."
         }
       }
@@ -99,7 +99,7 @@
       "outside_area": "No address of Angers Loire Métropole within 100 m. Data Angers only covers the 29 communes of the metropolis.",
       "address_not_found": "No matching address in Angers Loire Métropole. Check the spelling or leave the number empty.",
       "invalid_zone": "This zone has no position.",
-      "invalid_auth": "Atmo Data refuses this e-mail or password. Check them, or wait for the account to be validated.",
+      "invalid_auth": "Atmo Data refuses this username or password. Check them (the username is not the e-mail address), or wait for the account to be validated.",
       "atmo_cannot_connect": "Cannot reach Atmo Data. Try again later."
     },
     "abort": {
@@ -127,17 +127,17 @@
         "title": "Atmo Data account",
         "description": "The pollen module reads the pollen index from Atmo Data, the API of Atmo France. The account is free: [request it here]({url}). Atmo France may take a few days to validate it.",
         "data": {
-          "username": "E-mail",
+          "username": "Username",
           "password": "Password"
         },
         "data_description": {
-          "username": "The e-mail address of the Atmo Data account.",
+          "username": "The username chosen when signing up to Atmo Data, not the e-mail address.",
           "password": "The password of the Atmo Data account."
         }
       }
     },
     "error": {
-      "invalid_auth": "Atmo Data refuses this e-mail or password. Check them, or wait for the account to be validated.",
+      "invalid_auth": "Atmo Data refuses this username or password. Check them (the username is not the e-mail address), or wait for the account to be validated.",
       "atmo_cannot_connect": "Cannot reach Atmo Data. Try again later."
     }
   },

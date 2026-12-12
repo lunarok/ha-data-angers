@@ -73,23 +73,23 @@
         "title": "Compte Atmo Data",
         "description": "Le module Pollens lit l'indice pollen sur Atmo Data, l'API d'Atmo France. Le compte est gratuit : [demandez-le ici]({url}). La validation par Atmo France peut prendre quelques jours.",
         "data": {
-          "username": "E-mail",
+          "username": "Identifiant",
           "password": "Mot de passe"
         },
         "data_description": {
-          "username": "L'adresse e-mail du compte Atmo Data.",
+          "username": "L'identifiant choisi à l'inscription sur Atmo Data, et non l'adresse e-mail.",
           "password": "Le mot de passe du compte Atmo Data."
         }
       },
       "reauth_confirm": {
         "title": "Reconnecter Atmo Data",
-        "description": "Atmo Data a refusé le compte, ou aucun compte n'est enregistré. Saisissez à nouveau l'e-mail et le mot de passe.",
+        "description": "Atmo Data a refusé le compte, ou aucun compte n'est enregistré. Saisissez à nouveau l'identifiant et le mot de passe.",
         "data": {
-          "username": "E-mail",
+          "username": "Identifiant",
           "password": "Mot de passe"
         },
         "data_description": {
-          "username": "L'adresse e-mail du compte Atmo Data.",
+          "username": "L'identifiant choisi à l'inscription sur Atmo Data, et non l'adresse e-mail.",
           "password": "Le mot de passe du compte Atmo Data."
         }
       }
@@ -99,7 +99,7 @@
       "outside_area": "Aucune adresse d'Angers Loire Métropole à moins de 100 m. Data Angers ne couvre que les 29 communes de la métropole.",
       "address_not_found": "Aucune adresse correspondante dans Angers Loire Métropole. Vérifiez l'orthographe ou laissez le numéro vide.",
       "invalid_zone": "Cette zone n'a pas de position.",
-      "invalid_auth": "Atmo Data refuse cet e-mail ou ce mot de passe. Vérifiez-les, ou attendez la validation du compte.",
+      "invalid_auth": "Atmo Data refuse cet identifiant ou ce mot de passe. Vérifiez-les (l'identifiant n'est pas l'adresse e-mail), ou attendez la validation du compte.",
       "atmo_cannot_connect": "Impossible de joindre Atmo Data. Réessayez plus tard."
     },
     "abort": {
@@ -127,17 +127,17 @@
         "title": "Compte Atmo Data",
         "description": "Le module Pollens lit l'indice pollen sur Atmo Data, l'API d'Atmo France. Le compte est gratuit : [demandez-le ici]({url}). La validation par Atmo France peut prendre quelques jours.",
         "data": {
-          "username": "E-mail",
+          "username": "Identifiant",
           "password": "Mot de passe"
         },
         "data_description": {
-          "username": "L'adresse e-mail du compte Atmo Data.",
+          "username": "L'identifiant choisi à l'inscription sur Atmo Data, et non l'adresse e-mail.",
           "password": "Le mot de passe du compte Atmo Data."
         }
       }
     },
     "error": {
-      "invalid_auth": "Atmo Data refuse cet e-mail ou ce mot de passe. Vérifiez-les, ou attendez la validation du compte.",
+      "invalid_auth": "Atmo Data refuse cet identifiant ou ce mot de passe. Vérifiez-les (l'identifiant n'est pas l'adresse e-mail), ou attendez la validation du compte.",
       "atmo_cannot_connect": "Impossible de joindre Atmo Data. Réessayez plus tard."
     }
   },
@@ -146,7 +146,7 @@
       "options": {
         "waste": "Collecte des déchets et déchèteries",
         "air": "Qualité de l'air (Air Pays de la Loire)",
-        "pollen": "Pollens : indice par commune et pollinarium d'Angers (compte Atmo Data gratuit)",
+        "pollen": "Pollen : indice par commune et pollinarium d'Angers (compte Atmo Data gratuit)",
         "transport": "Transports Irigo",
         "parking": "Parkings",
         "works": "Travaux",
@@ -167,7 +167,7 @@
       "name": "Qualité de l'air"
     },
     "pollen": {
-      "name": "Pollens"
+      "name": "Pollen"
     }
   },
   "entity": {

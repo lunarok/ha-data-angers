@@ -9,7 +9,7 @@
 
 Une intégration Home Assistant qui rassemble les données publiques utiles au quotidien sur **Angers Loire Métropole** (29 communes), à partir du portail [data.angers.fr](https://data.angers.fr).
 
-> **État : en développement.** La 0.3.1 ajoute les niveaux de pollen (module Pollens). Les transports Irigo arrivent en 0.4.0.
+> **État : en développement.** La 0.3.2 corrige la connexion Atmo Data du module Pollen (identifiant). Les transports Irigo arrivent en 0.4.0.
 
 ## Fonctionnalités
 
@@ -18,12 +18,12 @@ Une intégration Home Assistant qui rassemble les données publiques utiles au q
 | Lieu | 0.1 | Votre adresse, à partir d'une zone Home Assistant, d'une adresse saisie ou d'un point sur la carte. Un lieu hors d'Angers Loire Métropole est refusé. |
 | Déchets | 0.2 | Prochaine collecte par catégorie, capteurs « aujourd'hui » et « demain », calendrier des collectes, déchèterie la plus proche (ouverte ou fermée). |
 | Qualité de l'air | 0.3 | Indice de qualité de l'air et sous-indices de votre commune, aujourd'hui et demain. |
-| Pollens | 0.3 | Indice pollen de votre commune et niveau de 6 pollens (compte Atmo Data gratuit), espèces en émission au pollinarium d'Angers. |
+| Pollen | 0.3 | Indice pollen de votre commune et niveau de 6 pollens (compte Atmo Data gratuit), espèces en émission au pollinarium d'Angers. |
 | Transports Irigo | 0.4 | Prochains passages à vos arrêts (temps réel), perturbations. |
 | Parkings, travaux, ZFE | 0.5 | Places libres, chantiers à proximité, présence dans la ZFE. |
 | Cartes du tableau de bord | à venir | Une carte Lovelace fournie avec l'intégration pour chaque type d'appareil (déchets, qualité de l'air, pollens…). |
 
-Déchets, Qualité de l'air et Pollens sont des appareils du même lieu. Les transports Irigo seront un autre type d'appareil, un par arrêt suivi.
+Déchets, Qualité de l'air et Pollen sont des appareils du même lieu. Les transports Irigo seront un autre type d'appareil, un par arrêt suivi.
 
 ## Installation
 
@@ -103,11 +103,11 @@ L'appareil **Qualité de l'air** rassemble :
 - L'indice porte sur la commune de l'adresse ; les capteurs du jour prennent les valeurs du lendemain à minuit. Rafraîchi toutes les heures, sans compte.
 - À partir du **5 janvier 2027**, l'indice national change (seuils abaissés, valeurs horaires) : attendez-vous à plus de jours « dégradé », sans que l'air soit pour autant plus pollué.
 
-## Module Pollens
+## Module Pollen
 
-Le module Pollens demande un **compte Atmo Data**, gratuit : [demande de compte](https://admindata.atmo-france.org/inscription-api) (Atmo France le valide sous quelques jours). L'e-mail et le mot de passe sont demandés quand vous activez le module ; s'ils ne marchent plus, Home Assistant vous propose de les saisir à nouveau.
+Le module Pollen demande un **compte Atmo Data**, gratuit : [demande de compte](https://admindata.atmo-france.org/inscription-api) (Atmo France le valide sous quelques jours). L'identifiant (choisi à l'inscription, ce n'est pas l'adresse e-mail) et le mot de passe sont demandés quand vous activez le module ; s'ils ne marchent plus, Home Assistant vous propose de les saisir à nouveau.
 
-L'appareil **Pollens** rassemble :
+L'appareil **Pollen** rassemble :
 
 | Entité | Ce qu'elle indique |
 |---|---|
@@ -124,7 +124,7 @@ Exemple, une notification quand le bouleau commence à émettre :
 ```yaml
 triggers:
   - trigger: state
-    entity_id: binary_sensor.pollens_bouleau_en_emission
+    entity_id: binary_sensor.pollen_bouleau_en_emission
     to: "on"
 actions:
   - action: notify.notify

@@ -91,7 +91,7 @@ ATMO_DATA_SIGNUP = {"url": "https://admindata.atmo-france.org/inscription-api"}
 ATMO_DATA_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_USERNAME): TextSelector(
-            TextSelectorConfig(type=TextSelectorType.EMAIL, autocomplete="username")
+            TextSelectorConfig(type=TextSelectorType.TEXT, autocomplete="username")
         ),
         vol.Required(CONF_PASSWORD): TextSelector(
             TextSelectorConfig(
