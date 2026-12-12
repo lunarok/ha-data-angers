@@ -79,5 +79,5 @@ Les tests tournent sans réseau, sur des réponses enregistrées du portail.
 
 ### Publier une version
 
-1. Créez une release GitHub avec un tag du type `v0.1.0` (les notes peuvent être générées automatiquement).
-2. Le workflow **Release** écrit la version dans `manifest.json` et joint `data_angers.zip`, que HACS installe.
+- **Recommandé :** Actions → **Release** → **Run workflow**, saisissez une version du type `0.1.0` (cochez *pre-release* pour une bêta). Le workflow l'écrit dans `manifest.json`, la commite, crée le tag `v0.1.0` et la release GitHub avec des notes générées, puis joint `data_angers.zip`, que HACS installe.
+- Ou créez une release à la main sur GitHub avec un tag du type `v0.1.0` : le workflow construit alors et joint `data_angers.zip`.

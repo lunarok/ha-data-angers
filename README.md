@@ -79,5 +79,5 @@ Tests run without network access, on recorded answers of the portal.
 
 ### Releasing
 
-1. Create a GitHub release with a tag such as `v0.1.0` (release notes can be generated automatically).
-2. The **Release** workflow writes the version into `manifest.json` and attaches `data_angers.zip`, which HACS installs.
+- **Recommended:** Actions → **Release** → **Run workflow**, enter a version such as `0.1.0` (tick *pre-release* for a beta). The workflow writes it into `manifest.json`, commits it, tags `v0.1.0`, creates the GitHub release with generated notes and attaches `data_angers.zip`, which HACS installs.
+- Or create a release by hand on GitHub with a tag such as `v0.1.0`: the workflow then builds and attaches `data_angers.zip`.
