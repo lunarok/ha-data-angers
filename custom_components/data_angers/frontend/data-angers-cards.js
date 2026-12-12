@@ -49,6 +49,19 @@ const TEXT = {
     mugwort: "Armoise",
     ragweed: "Ambroisie",
     olive: "Olivier",
+    waste: "Déchets",
+    household: "Ordures ménagères",
+    recycling: "Tri sélectif",
+    in_days: "Dans {n} jours",
+    shifted: "Collecte décalée",
+    then: "Puis",
+    open: "Ouverte",
+    closed: "Fermée",
+    closes_at: "Ferme à {when}",
+    opens_at: "Ouvre {when}",
+    hours_today: "Aujourd'hui",
+    closed_today: "Fermée aujourd'hui",
+    show_recycling_centre: "Afficher la déchèterie",
     entry: "Lieu",
     show_tomorrow: "Afficher demain",
     show_pollinarium: "Afficher le pollinarium",
@@ -77,6 +90,19 @@ const TEXT = {
     mugwort: "Mugwort",
     ragweed: "Ragweed",
     olive: "Olive",
+    waste: "Waste",
+    household: "Household waste",
+    recycling: "Recycling",
+    in_days: "In {n} days",
+    shifted: "Collection moved",
+    then: "Then",
+    open: "Open",
+    closed: "Closed",
+    closes_at: "Closes {when}",
+    opens_at: "Opens {when}",
+    hours_today: "Today",
+    closed_today: "Closed today",
+    show_recycling_centre: "Show the recycling centre",
     entry: "Place",
     show_tomorrow: "Show tomorrow",
     show_pollinarium: "Show the pollinarium",
@@ -108,6 +134,58 @@ function entitiesOf(hass, entryId) {
     if (state) found[entity.translation_key] = state;
   }
   return found;
+}
+
+// Entities of a config entry as [translation key, state], all of them
+// (several waste categories may share the "other" key).
+function entityListOf(hass, entryId) {
+  const found = [];
+  if (!hass || !entryId) return found;
+  for (const entity of Object.values(hass.entities || {})) {
+    if (entity.platform !== DOMAIN || !entity.translation_key) continue;
+    const device = hass.devices && hass.devices[entity.device_id];
+    if (!device || !(device.config_entries || []).includes(entryId)) continue;
+    const state = hass.states[entity.entity_id];
+    if (state) found.push([entity.translation_key, state]);
+  }
+  return found;
+}
+
+function localDay(hass, iso) {
+  // A date sensor holds "YYYY-MM-DD": compare it with today's date there.
+  const timeZone = (hass.config && hass.config.time_zone) || undefined;
+  const today = new Date().toLocaleDateString("sv-SE", timeZone ? { timeZone } : {});
+  const days = Math.round((Date.parse(iso) - Date.parse(today)) / 86400000);
+  return Number.isNaN(days) ? undefined : days;
+}
+
+// Time of the next opening or closing: "18:00" today, else "lundi 09:00".
+function formatChange(hass, iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const language = (hass.locale && hass.locale.language) || "en";
+  const timeZone = (hass.config && hass.config.time_zone) || undefined;
+  const zone = timeZone ? { timeZone } : {};
+  const sameDay =
+    date.toLocaleDateString("sv-SE", zone) === new Date().toLocaleDateString("sv-SE", zone);
+  return date.toLocaleString(language, {
+    ...zone,
+    ...(sameDay ? {} : { weekday: "long" }),
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function formatDay(hass, iso, long = true) {
+  const language = (hass.locale && hass.locale.language) || "en";
+  const date = new Date(`${iso}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleDateString(language, {
+    weekday: long ? "long" : "short",
+    day: "numeric",
+    month: long ? "long" : "short",
+    timeZone: "UTC",
+  });
 }
 
 // Device of the first entity found: its name is the default title.
@@ -212,6 +290,8 @@ class DataAngersCard extends HTMLElement {
 
   static defaults = {};
 
+  static tomorrowOption = true;
+
   // Extra settings of the card, after the place, the title and "tomorrow".
   static extraSchema = [];
 
@@ -224,7 +304,7 @@ class DataAngersCard extends HTMLElement {
       schema: [
         { name: "entry", required: true, selector: { config_entry: { integration: DOMAIN } } },
         { name: "title", selector: { text: {} } },
-        { name: "show_tomorrow", selector: { boolean: {} } },
+        ...(this.tomorrowOption ? [{ name: "show_tomorrow", selector: { boolean: {} } }] : []),
         ...this.extraSchema,
       ],
       computeLabel: (schema, hass) => {
@@ -343,6 +423,104 @@ class DataAngersPollenCard extends DataAngersCard {
   }
 }
 
+
+// Colours of the bins of Angers Loire Métropole.
+const BINS = {
+  next_collection_household: { color: "#4f5b5e", icon: "mdi:trash-can-outline" },
+  next_collection_recycling: { color: "#f2c200", icon: "mdi:recycle" },
+  next_collection_other: { color: "#7a8a8c", icon: "mdi:delete-empty-outline" },
+};
+
+// Waste device: next collection of each category, recycling centre.
+class DataAngersWasteCard extends DataAngersCard {
+  static titleKey = "waste";
+
+  static tomorrowOption = false;
+
+  static defaults = { show_recycling_centre: true };
+
+  static extraSchema = [{ name: "show_recycling_centre", selector: { boolean: {} } }];
+
+  _collections() {
+    return entityListOf(this._hass, this._config.entry)
+      .filter(([key]) => key.startsWith("next_collection_"))
+      .sort((a, b) => String(a[1].state).localeCompare(String(b[1].state)));
+  }
+
+  _main(e) {
+    return [...this._collections().map(([, state]) => state), e.recycling_centre_open].filter(Boolean);
+  }
+
+  _name(key, state) {
+    if (key === "next_collection_household" || key === "next_collection_recycling") {
+      return text(this._hass, key.replace("next_collection_", ""));
+    }
+    return state.attributes.friendly_name || key;
+  }
+
+  _when(days, iso) {
+    const hass = this._hass;
+    if (days === 0) return text(hass, "today");
+    if (days === 1) return text(hass, "tomorrow");
+    if (days !== undefined && days < 7) return formatDay(hass, iso);
+    return days !== undefined ? text(hass, "in_days").replace("{n}", days) : "";
+  }
+
+  _collection(key, state) {
+    const hass = this._hass;
+    const bin = BINS[key] || BINS.next_collection_other;
+    const iso = state.state;
+    const known = /^\d{4}-\d{2}-\d{2}$/.test(iso);
+    const days = known ? localDay(hass, iso) : undefined;
+    const soon = days === 0 || days === 1;
+    const later = (state.attributes.next_dates || []).slice(1, 3).map((d) => formatDay(hass, d, false));
+    const shifted = state.attributes.exception ? `<span class="tag">${escape(text(hass, "shifted"))}</span>` : "";
+    return `
+      <div class="bin${soon ? " soon" : ""}" style="--bin:${bin.color}">
+        <span class="bin-icon"><ha-icon icon="${bin.icon}"></ha-icon></span>
+        <div class="bin-text">
+          <div class="bin-name">${escape(this._name(key, state))}</div>
+          <div class="bin-when">${known ? escape(this._when(days, iso)) : escape(formatState(hass, state))}
+            ${known && days !== undefined && days >= 7 ? `<span class="muted">· ${escape(formatDay(hass, iso, false))}</span>` : ""}
+            ${shifted}</div>
+          ${later.length ? `<div class="bin-next muted">${escape(text(hass, "then"))} ${escape(later.join(", "))}</div>` : ""}
+        </div>
+      </div>`;
+  }
+
+  _centre(open, change) {
+    const hass = this._hass;
+    if (!open || ["unavailable", "unknown"].includes(open.state)) return "";
+    const isOpen = open.state === "on";
+    const a = open.attributes;
+    let next = "";
+    if (change && !["unavailable", "unknown"].includes(change.state)) {
+      const when = formatChange(hass, change.state);
+      next = text(hass, isOpen ? "closes_at" : "opens_at").replace("{when}", when);
+    }
+    const hours = a.today && a.today.length
+      ? `${text(hass, "hours_today")} : ${a.today.join(", ")}`
+      : text(hass, "closed_today");
+    return `
+      <div class="centre">
+        <ha-icon icon="mdi:warehouse"></ha-icon>
+        <div class="bin-text">
+          <div class="bin-name">${escape(a.name || "")}
+            <span class="tag ${isOpen ? "open" : "closed"}">${escape(text(hass, isOpen ? "open" : "closed"))}</span></div>
+          <div class="muted">${escape(next)}${next ? " · " : ""}${escape(hours)}</div>
+        </div>
+      </div>`;
+  }
+
+  _body(e) {
+    const collections = this._collections().map(([key, state]) => this._collection(key, state)).join("");
+    const centre = this._config.show_recycling_centre
+      ? this._centre(e.recycling_centre_open, e.recycling_centre_next_change)
+      : "";
+    return `${collections}${centre}`;
+  }
+}
+
 const STYLE = `
   .content { padding: 0 16px 16px; }
   .content.no-header { padding-top: 16px; }
@@ -363,9 +541,27 @@ const STYLE = `
   .updated { margin-top: 8px; font-size: 0.8em; color: var(--secondary-text-color); }
   .empty { color: var(--secondary-text-color); }
   ha-icon { --mdc-icon-size: 20px; }
+  .bin, .centre { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; }
+  .bin + .bin, .centre { border-top: 1px solid var(--divider-color); }
+  .bin-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; background: var(--bin); color: #fff; flex: none; }
+  .bin.soon .bin-when { color: var(--primary-color); font-weight: 500; }
+  .bin-name { font-weight: 500; }
+  .bin-next { font-size: 0.85em; }
+  .centre ha-icon { width: 36px; text-align: center; color: var(--secondary-text-color); }
+  .tag { font-size: 0.75em; padding: 1px 6px; border-radius: 8px; margin-left: 6px;
+    background: var(--secondary-background-color, #eee); color: var(--secondary-text-color); font-weight: 400; }
+  .tag.open { background: rgba(67, 160, 71, 0.15); color: #2e7d32; }
+  .tag.closed { background: rgba(219, 68, 55, 0.12); color: var(--error-color); }
 `;
 
 const CARDS = [
+  {
+    type: "data-angers-waste-card",
+    element: DataAngersWasteCard,
+    name: "Data Angers — Waste",
+    description: "Next collections and recycling centre of a Data Angers place.",
+  },
   {
     type: "data-angers-air-card",
     element: DataAngersAirCard,
